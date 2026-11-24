@@ -34,6 +34,16 @@ change in a new month moves them into a section for the month they were last cha
   rules list it is in. The page of piebird-workflow-rules shows its new rules `workspace-layout`,
   `nix-copies-folder` and `worktree-beside-repo`, and the catalog in the README names them.
 
+### Fixed
+
+- The demo recorder opens Tern 0.9.32 again: it reads the sign-in gate from `tern ctl state`'s
+  `account` (Tern renamed it from `gate`, and the recorder said Tern wasn't signed in), and the
+  demo machine's window no longer opens under Tern's macOS permissions sheet.
+- Demos that continue a session (`omp -c`) record with omp 19 again: omp starts on the demo
+  model through its roles instead of `--model`, which omp 19 couldn't find once it had asked the
+  demo machine's gateway for its models. piebird-tern-ghostty-style's demo waits for the
+  continued turn's bash box, since omp 19 opens a continued session at its end.
+
 ## [2026.10] - 2026-10-31
 
 ### Added

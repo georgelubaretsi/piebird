@@ -101,8 +101,11 @@ export async function writeOmpHome(home: string, shell: { rc: string[]; env: str
 	await writeFile(join(agent, "config.yml"), `${config.join("\n")}\n`);
 	const version = (await run(["omp", "--version"], process.env)).trim().replace(/^omp\//, "");
 	await writeFile(join(agent, "last-changelog-version"), version);
-	// A short prompt with only the folder's name; omp starts on the demo model.
-	const rc = [`PROMPT='%F{cyan}%1~%f ❯ '`, `alias omp='omp --model ${DEMO_MODEL}'`, ...shell.rc];
+	// A short prompt with only the folder's name. omp starts on the demo model through its roles,
+	// not `--model`: omp 19 finds a provider's models from its `/v1/models`, which the demo
+	// machine's gateway leaves empty (vm/lend.ts), so once omp has asked, `--model <provider>/…`
+	// finds nothing there, and `omp -c` failed; a role falls back to the models omp ships with.
+	const rc = [`PROMPT='%F{cyan}%1~%f ❯ '`, ...shell.rc];
 	await writeFile(join(home, ".zshrc"), `${rc.join("\n")}\n`);
 	// `tern` on PATH, as Tern's users have it. Here, not in the shell wrapper: a system zshenv
 	// (nix-darwin's) may set PATH afresh in every shell.
@@ -113,7 +116,8 @@ export async function writeOmpHome(home: string, shell: { rc: string[]; env: str
 /**
  * Tern's settings for the demo window: dark, tabs on top, no update check, the demo's own over
  * them. An update check would put its toast in the video, and without an account (the demo
- * machine) its failure brings the sign-in sheet back.
+ * machine) its failure brings the sign-in sheet back. `permissions-offered` says Tern has shown
+ * its macOS permissions sheet already, which it otherwise opens over a first window.
  */
 export async function writeTernSettings(dir: string, own: Record<string, unknown> = {}): Promise<void> {
 	const settings = {
@@ -126,6 +130,7 @@ export async function writeTernSettings(dir: string, own: Record<string, unknown
 	};
 	await mkdir(dir, { recursive: true });
 	await writeFile(join(dir, "settings.json"), `${JSON.stringify(settings, null, 2)}\n`);
+	await writeFile(join(dir, "permissions-offered"), "");
 }
 
 /** Runs omp on the demo model in the sandbox's project, as a demo pane would: its output. */

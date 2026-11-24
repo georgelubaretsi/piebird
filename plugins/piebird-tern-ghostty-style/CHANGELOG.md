@@ -36,6 +36,10 @@ and this plugin adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- Bash calls are one box again, with omp 19 and Tern 0.9.32: an outline holding the title, the
+  command, its output and the foot, red when the command failed, as Ghostty draws them. omp
+  now draws bash inline, without the card the look boxed, and the look took away the command's
+  own box too, so bash stood unboxed on the page. Version 0.2.1, so omp replaces 0.2.0 in Tern.
 - Your messages are a dark bar again, not a white one you can't read, and tool boxes take omp's
   success, pending and error tints again, with omp 18.13.3 or Tern 0.9.7, which no longer pass
   omp's colours to Tern. The look brings omp dark-arctic's palette itself (`palette.css`).

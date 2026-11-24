@@ -34,11 +34,35 @@
 	box-shadow: inset 0 1px 0 var(--l2);
 }
 
+/* A run in a tool omp draws inline (bash since omp 19 and Tern 0.9.12: .inline, not .card):
+   Tern sets the head on the page and the run in a filled box under it. In Ghostty the call is
+   one outlined box, with no fill, holding its title, command, output and foot; it turns red
+   when the command failed. The body loses Tern's left rail and indent: the box replaces them. */
+.sf-chat-reader[data-surface^="omp."] .sf-tool.inline.clamp-children {
+	padding: 8px 12px;
+	border-radius: 10px;
+	box-shadow: inset 0 0 0 1px var(--og-grid);
+}
+
+.sf-chat-reader[data-surface^="omp."] .sf-tool.inline.clamp-children.st-error {
+	box-shadow: inset 0 0 0 1px var(--sf-p-error);
+}
+
+.sf-chat-reader[data-surface^="omp."] .sf-tool.inline.clamp-children > .sf-tool-body {
+	margin: 0;
+	padding: 0;
+	box-shadow: none;
+}
+
 /* Runs (omp 18.8.8+ on Tern 0.7.1+, .clamp-children): the command, its output and a foot
    (state · time · facts) arrive as their own omp.run box in the body. That box melts into
-   the card, so the head (title, intent, badges) and the run share one box; its sections
-   keep Tern's hairlines between them. Nothing a run carries is hidden. */
-.sf-chat-reader[data-surface^="omp."] .sf-tool.clamp-children [data-role="omp.run"] {
+   the tool's box above (a card's, or an inline run's), so the head (title, intent, badges)
+   and the run share one box; its sections keep Tern's hairlines between them. Nothing a run
+   carries is hidden. Melted only where one of those boxes holds it: a run anywhere else keeps
+   Tern's own box. */
+.sf-chat-reader[data-surface^="omp."]
+	:is(.sf-tool.card:not([data-role="omp.tool.wait"]), .sf-tool.inline).clamp-children
+	[data-role="omp.run"] {
 	--run-r: 0;
 	--run-px: 0;
 	--run-py: 6px;

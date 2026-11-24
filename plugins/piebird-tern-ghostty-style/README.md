@@ -1,8 +1,10 @@
 # piebird-tern-ghostty-style
 
 omp in [Tern](https://docs.stencil.so/tern/), drawn the way omp looks in Ghostty: one box per
-tool call, thoughts left open (or foldable, at a keystroke), bash as `$ command`, compact diffs
-and replies, and a composer wide enough that a full status line has room for the session cost.
+tool call that Ghostty boxes (bash with its title, command, output and foot), thoughts left open
+(or foldable, at a keystroke), bash as `$ command` where omp shows the plain command (your own
+`!` runs, or with omp's Shell Visualization off), compact diffs and replies, and a composer wide
+enough that a full status line has room for the session cost.
 Rendered Markdown files get room for wide tables. On Tern's phone apps, omp keeps its Send
 button, which Tern's phone layout otherwise hides along with keyboard shortcut hints.
 

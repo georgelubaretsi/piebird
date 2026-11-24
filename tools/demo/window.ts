@@ -64,11 +64,11 @@ export class TernWindow {
 		await this.ctl("css", "demo", HIDE_PEERS);
 	}
 
-	/** Waits up to 15 s for the sign-in gate (`tern ctl state`'s `gate`) to match `test`. */
+	/** Waits up to 15 s for the sign-in gate (`tern ctl state`'s `account`) to match `test`. */
 	async #gateIs(test: (gate: Record<string, unknown>) => boolean): Promise<boolean> {
 		for (let i = 0; i < 60; i++) {
 			const state = await this.ctl("state").catch(() => undefined);
-			const gate: unknown = state && typeof state === "object" ? Reflect.get(state, "gate") : undefined;
+			const gate: unknown = state && typeof state === "object" ? Reflect.get(state, "account") : undefined;
 			if (gate && typeof gate === "object" && test(Object.fromEntries(Object.entries(gate)))) return true;
 			await Bun.sleep(250);
 		}
@@ -77,10 +77,11 @@ export class TernWindow {
 
 	/**
 	 * Hides the sign-in sheet without signing in (`account signed-in`, Tern's script command for
-	 * screenshots), once Tern has looked for an account: hidden earlier, the sheet would come back.
+	 * screenshots), once Tern has looked for an account and shows its welcome: hidden earlier, the
+	 * sheet would come back.
 	 */
 	async #hideGate(): Promise<void> {
-		await this.#gateIs(g => g.phase === "signed-out" || g.signed_in === true);
+		await this.#gateIs(g => g.phase === "welcome" || g.phase === "signed-out" || g.signed_in === true);
 		await this.ctl("account", "signed-in", "piebird");
 	}
 
