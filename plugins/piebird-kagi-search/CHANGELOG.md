@@ -57,6 +57,13 @@ and this plugin adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   the plugin, in omp, Claude Code and Codex, from the vault's replies to pages captured from Kagi.
 - README, with a demo video: omp, Claude Code and Codex each answer a question about this week's
   software with Kagi search.
+- In omp, `kagi_search` and `kagi_batch_search` draw their own call instead of omp's generic
+  card (`queries=[3 items]` and the answer's raw text). In Tern, the head names the queries and
+  how many results came back, and the results are the source cards omp's own web search draws
+  (linked title, site and date, the excerpt while the call is open), under each query's name for
+  a batch. In a terminal, a numbered row per result with its site and date, five per query until
+  expanded, then every one with its excerpt. A page's text reaches the terminal without its
+  control characters.
 
 ### Changed
 

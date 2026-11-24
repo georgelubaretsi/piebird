@@ -1,7 +1,8 @@
 // A plugin's operations that the model gets as tools, registered with omp, each performed by core's
-// handler for it. The build copies kit/ into each plugin that needs it (plugins/<name>/kit/); edit
-// it in kit/.
+// handler for it, and drawn by the look the plugin gives it (views.ts) or omp's generic card. The
+// build copies kit/ into each plugin that needs it (plugins/<name>/kit/); edit it in kit/.
 import type { Handlers, Operations, Outcome, Tool } from "../core/operations";
+import type { ToolLook } from "./views";
 import { crashText, withoutNulls } from "../core/operations";
 
 export interface ToolResult {
@@ -10,7 +11,11 @@ export interface ToolResult {
 	isError?: boolean;
 }
 
-/** The fields of omp's ToolDefinition the kit sets; parameters are plain JSON Schema. */
+/**
+ * The fields of omp's ToolDefinition the kit sets; parameters are plain JSON Schema. A tool's look
+ * (views.ts) goes in too, but stays out of this type: omp checks its views against its own node
+ * types, which kit/ can't reach, so the views' tests and Tern check them instead of the compiler.
+ */
 export interface OmpTool<C> {
 	name: string;
 	label: string;
@@ -66,9 +71,12 @@ function definition<C>(
 	operations: Operations,
 	op: Operations["tools"][number],
 	handlersFor: HandlersFor<C>,
+	look: ToolLook | undefined,
 ): OmpTool<C> {
 	const { id, tool } = op;
 	return {
+		...look,
+		...(look?.describeResult === undefined ? {} : { mergeCallAndResult: true }),
 		name: tool.name,
 		label: tool.name,
 		description: tool.description.text,
@@ -90,11 +98,24 @@ function definition<C>(
 	};
 }
 
+/** How the plugin's tools look in omp, by operation id; a tool without one gets omp's generic card. */
+export type ToolLooks = Readonly<Record<string, ToolLook>>;
+
 /**
  * Registers one omp tool per operation in `operations.tools`. Each call is performed by the
  * handler for its operation (keyed by operation id) among `handlersFor(ctx)`; a handler that
- * throws, or an operation without one, answers with the catalog's error-crashed.
+ * throws, or an operation without one, answers with the catalog's error-crashed. `looks` draws
+ * the tools it names.
  */
-export function registerOperations<C>(pi: ToolHost<C>, operations: Operations, handlersFor: HandlersFor<C>): void {
-	for (const op of operations.tools) pi.registerTool(definition(operations, op, handlersFor));
+export function registerOperations<C>(
+	pi: ToolHost<C>,
+	operations: Operations,
+	handlersFor: HandlersFor<C>,
+	looks: ToolLooks = {},
+): void {
+	const ids = new Set(operations.tools.map(op => op.id));
+	const unknown = Object.keys(looks).filter(id => !ids.has(id));
+	if (unknown.length > 0) throw new Error(`looks for operations that aren't tools: ${unknown.join(", ")}`);
+	for (const op of operations.tools)
+		pi.registerTool(definition(operations, op, handlersFor, Object.hasOwn(looks, op.id) ? looks[op.id] : undefined));
 }

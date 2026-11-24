@@ -1,6 +1,7 @@
-// piebird-kagi-search in omp: the Kagi tools, performed by the plugin's vault, and the "search"
-// setting (core/search.ts) applied to omp's built-in web_search, which is hidden while it should
-// stay out of the way. The model's instructions about searching go into the system prompt.
+// piebird-kagi-search in omp: the Kagi tools, performed by the plugin's vault and drawn by
+// views.ts, and the "search" setting (core/search.ts) applied to omp's built-in web_search, which
+// is hidden while it should stay out of the way. The model's instructions about searching go into
+// the system prompt.
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import type { Io } from "../kit/core/io";
 import type { AgentChoice } from "../kit/core/settings";
@@ -15,6 +16,7 @@ import { vaultPath } from "../kit/core/vault";
 import { ompChoices } from "../kit/omp/settings";
 import { addToSystemPrompt } from "../kit/omp/prompt";
 import { registerOperations } from "../kit/omp/tools";
+import { looks } from "./views";
 
 /** omp's built-in search tool. */
 export const BUILT_IN = "web_search";
@@ -54,7 +56,7 @@ export function kagiInOmp(pi: ExtensionAPI, at: Surroundings): void {
 		void apply();
 	});
 	pi.setLabel("Kagi");
-	registerOperations(pi, operations, () => handlers);
+	registerOperations(pi, operations, () => handlers, looks);
 
 	// One omp process can go through several sessions, each in its own project with its own setting.
 	pi.on("session_start", async (_event, ctx) => {

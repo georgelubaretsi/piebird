@@ -21,6 +21,10 @@ change in a new month moves them into a section for the month they were last cha
 - Python for analysis work: `pyproject.toml` and `uv.lock` (uv, exact pins, the same 14-day wait
   as Bun, wheels only). `bun run lint`, `fmt`, `fmt:check`, `typecheck`, `test` and `audit` cover
   it with ruff, mypy (strict), pytest and `uv audit` (`docs/dependencies.md`).
+- The kit's omp part draws a plugin's tools its own way (`kit/omp/views.ts`, `docs/kit.md`):
+  `registerOperations` takes each tool's look, its view in Tern (a head and native nodes) and in
+  a terminal (rows cut to the width), built from pieces that drop the control characters of text
+  from outside. A tool without one keeps omp's generic card.
 
 ### Changed
 

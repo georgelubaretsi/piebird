@@ -179,3 +179,37 @@ describe("registerOperations", () => {
 		});
 	});
 });
+
+describe("looks", () => {
+	const view = { tool: { title: "Search" } };
+	const look = { describeCall: () => view, describeResult: () => view };
+
+	test("a tool gets its operation's look, and its result view replaces its call view", () => {
+		const pi = fakePi();
+		registerOperations(pi, operations, () => idle, { search: look });
+		const search: Record<string, unknown> = { ...tool(pi.tools, "web_search_kagi") };
+		expect(search.describeCall).toBe(look.describeCall);
+		expect(search.describeResult).toBe(look.describeResult);
+		expect(search.mergeCallAndResult).toBe(true);
+	});
+
+	test("a tool without a look gets none: omp draws its generic card", () => {
+		const pi = fakePi();
+		registerOperations(pi, operations, () => idle, { search: look });
+		const fetch: Record<string, unknown> = { ...tool(pi.tools, "fetch_page") };
+		expect(Object.keys(fetch)).not.toContainAnyValues(["describeCall", "describeResult", "mergeCallAndResult"]);
+	});
+
+	test("a call-only look doesn't ask omp to merge the call into a result view it lacks", () => {
+		const pi = fakePi();
+		registerOperations(pi, operations, () => idle, { search: { describeCall: () => view } });
+		expect(Object.keys(tool(pi.tools, "web_search_kagi"))).not.toContain("mergeCallAndResult");
+	});
+
+	test("a look for an operation that isn't a tool is refused: a misspelt id would draw nothing", () => {
+		const registering = (looks: Readonly<Record<string, typeof look>>) => () =>
+			registerOperations(fakePi(), operations, () => idle, looks);
+		expect(registering({ serach: look })).toThrow("serach");
+		expect(registering({ rotate: look })).toThrow("rotate");
+	});
+});

@@ -39,11 +39,19 @@ check of where relative imports lead), so it runs in omp, in a Claude Code mod a
 
 ## omp: the extension
 
-- `registerOperations(pi, operations, handlersFor)`: one tool per operation the model gets, kept
-  in front of tool search when its `alwaysLoad` hint says so. Each call is performed by the
-  handler `handlersFor(ctx)` gives for the calling session's context; a declared error comes back
-  as a tool error in its text, and a handler that throws, or an operation without one, as
-  `error-crashed`.
+- `registerOperations(pi, operations, handlersFor, looks?)`: one tool per operation the model
+  gets, kept in front of tool search when its `alwaysLoad` hint says so. Each call is performed by
+  the handler `handlersFor(ctx)` gives for the calling session's context; a declared error comes
+  back as a tool error in its text, and a handler that throws, or an operation without one, as
+  `error-crashed`. `looks` draws the tools it names (by operation id); the others get omp's
+  generic card, which writes the arguments as `name key=value` and lists as `[N items]`.
+- `views.ts`: what a look is made of. In Tern, omp's native view (`describeCall`,
+  `describeResult`): a head (title, the argument that matters, short facts) and a body of nodes
+  in omp's wire format, built with `node`, `text`, `span` and `note`; in a terminal, rows
+  (`renderCall`, `renderResult`), cut to the width with `fit` and kept per width by `lines`.
+  Text from outside goes through `plain`, which drops the control characters a terminal would
+  act on. omp's own node types are out of kit's reach, so a look's tests and Tern check its
+  shape, not the compiler.
 - `ompPlace(ctx, dir)`; `ompChoices(plugin, cwd)`: omp's own choices for the plugin's settings,
   the person's (the plugins lock file: the agent level of `readSettings`) and the project's
   (`.omp/plugin-overrides.json`, which a repo can hold: it ranks with the project's settings
