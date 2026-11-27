@@ -70,13 +70,15 @@ function load(extension: (pi: never, setup: Setup) => void, setup: Setup): Loade
 	return loaded;
 }
 
-async function start(loaded: Loaded, scenario: Scenario, ctx: unknown): Promise<Seen[]> {
+/** `loadIds`: the messages the extension formatted as it loaded, which a tool's description may add. */
+async function start(loaded: Loaded, scenario: Scenario, ctx: unknown, loadIds: readonly string[]): Promise<Seen[]> {
 	for (const handler of loaded.sessionStarts) await handler({ type: "session_start" }, ctx);
 	const seen: Seen[] = [...loaded.tools.values()].map(tool =>
 		describedTool(
 			{ name: tool.name, plain: tool.name, description: tool.description, schema: tool.parameters },
 			scenario.operations,
 			tool.loadMode === "essential" ? "always" : "on search",
+			loadIds,
 		),
 	);
 	for (const handler of loaded.starts) {
@@ -110,13 +112,13 @@ export async function recordOmp(
 	scenario: Scenario,
 	setup: Setup,
 ): Promise<Seen[][]> {
-	const loaded = load(extension, setup);
+	const { value: loaded, ids: loadIds } = await scenario.traceMessages(async () => load(extension, setup));
 	const ctx = contextOf(setup);
 	const out: Seen[][] = [];
 	for (const step of scenario.steps) {
 		out.push(
 			step.kind === "start"
-				? await start(loaded, scenario, ctx)
+				? await start(loaded, scenario, ctx, loadIds)
 				: await call(loaded.tools.get(step.tool), step, scenario, ctx),
 		);
 	}

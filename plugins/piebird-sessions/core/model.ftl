@@ -13,6 +13,9 @@ read = Read an agent's session journal (.jsonl), omp's, Claude Code's or Codex's
     .tools = Include tool calls and results
     .raw = Return exact journal lines instead of readable text
 
+# Added to read's description in omp only: omp's own archive searches all of its sessions, which find doesn't.
+read-in-omp = To find which of omp's own sessions mention something, search them all with archive.search(query) in eval (project: "*" for every project) rather than jq over the journals; then read and cite what it finds with session_read, by session id and line.
+
 # The call to make next, as the output suggests it.
 next-call = session_read { $arguments }
 # find without a session: the line before the list of sessions to pick from.

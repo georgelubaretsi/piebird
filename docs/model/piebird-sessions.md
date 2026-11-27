@@ -35,7 +35,39 @@ Don't edit it: change the catalog or the scenario.
 
 ## 1. The session starts
 
-### The tool: `session_read` in omp, in every prompt; `mcp__piebird-sessions__session_read` in Claude Code, in every prompt; `session_read` in Codex / desktop apps, in every prompt
+### The tool: `session_read` in omp, in every prompt
+
+```text
+Read an agent's session journal (.jsonl), omp's, Claude Code's or Codex's, by session id, id prefix or path, and line. Read-only: it changes nothing. Without a session (and nothing but find): this project's sessions, or every agent's where the project isn't known, newest first, with each one's id, start, title and first prompt, to find an earlier session to read. With only a line: that entry and what it relates to (the agent text a user's message answered, an ask with its options and what was picked or typed). Without a line or find: the session from its start. before/after page by messages around the line (tool entries only with tools); find searches one session (from line when given); user keeps only the user's words; thinking/tools add the agent's thinking and tool calls; raw returns the exact journal lines (JSONL). The output ends with the next call to make. Use it to read, check or page through a session instead of opening the journal file, whose lines run to tens of thousands of characters.
+
+For filtering it doesn't do (by role, tool, time, field, or across sessions), run jq or python over the journal file; a call with only a line prints the journal's path first. Journals: omp's under ~/.omp/agent/sessions/<project>/<time>_<id>.jsonl, Claude Code's under ~/.claude/projects/<project>/<id>.jsonl, Codex's under ~/.codex/sessions/<year>/<month>/<day>/rollout-<time>-<id>.jsonl. Each line is one JSON entry; print only the fields you need, never whole lines.
+
+To find which of omp's own sessions mention something, search them all with archive.search(query) in eval (project: "*" for every project) rather than jq over the journals; then read and cite what it finds with session_read, by session id and line.
+```
+
+| Argument | What the model reads |
+| --- | --- |
+| `session` | Session id, id prefix (13+ characters avoid collisions) or .jsonl path; omit to list this project's sessions |
+| `line` | 1-based journal line |
+| `before` | Messages to show before the line |
+| `after` | Messages to show after the line, or from the start when no line (default 5) |
+| `find` | Case-insensitive text to search one session for; without a session, the sessions to pick it from |
+| `user` | Only the user's messages and ask answers |
+| `thinking` | Include the agent's thinking |
+| `tools` | Include tool calls and results |
+| `raw` | Return exact journal lines instead of readable text |
+
+From [`read`](../../plugins/piebird-sessions/core/model.ftl#L3), [`read-in-omp`](../../plugins/piebird-sessions/core/model.ftl#L17), [`read.session`](../../plugins/piebird-sessions/core/model.ftl#L6), [`read.line`](../../plugins/piebird-sessions/core/model.ftl#L7), [`read.before`](../../plugins/piebird-sessions/core/model.ftl#L8), [`read.after`](../../plugins/piebird-sessions/core/model.ftl#L9), [`read.find`](../../plugins/piebird-sessions/core/model.ftl#L10), [`read.user`](../../plugins/piebird-sessions/core/model.ftl#L11), [`read.thinking`](../../plugins/piebird-sessions/core/model.ftl#L12), [`read.tools`](../../plugins/piebird-sessions/core/model.ftl#L13), [`read.raw`](../../plugins/piebird-sessions/core/model.ftl#L14).
+
+### A message in the chat before the turn in omp
+
+```text
+This session: 01a2b3d0-1111-7222-8333-444455556666 (~/.omp/agent/sessions/-shop-api/2026-10-12T09-00-00-000Z_01a2b3d0-1111-7222-8333-444455556666.jsonl)
+```
+
+From [`self`](../../plugins/piebird-sessions/core/model.ftl#L132).
+
+### The tool: `mcp__piebird-sessions__session_read` in Claude Code, in every prompt; `session_read` in Codex / desktop apps, in every prompt
 
 ```text
 Read an agent's session journal (.jsonl), omp's, Claude Code's or Codex's, by session id, id prefix or path, and line. Read-only: it changes nothing. Without a session (and nothing but find): this project's sessions, or every agent's where the project isn't known, newest first, with each one's id, start, title and first prompt, to find an earlier session to read. With only a line: that entry and what it relates to (the agent text a user's message answered, an ask with its options and what was picked or typed). Without a line or find: the session from its start. before/after page by messages around the line (tool entries only with tools); find searches one session (from line when given); user keeps only the user's words; thinking/tools add the agent's thinking and tool calls; raw returns the exact journal lines (JSONL). The output ends with the next call to make. Use it to read, check or page through a session instead of opening the journal file, whose lines run to tens of thousands of characters.
@@ -57,21 +89,13 @@ For filtering it doesn't do (by role, tool, time, field, or across sessions), ru
 
 From [`read`](../../plugins/piebird-sessions/core/model.ftl#L3), [`read.session`](../../plugins/piebird-sessions/core/model.ftl#L6), [`read.line`](../../plugins/piebird-sessions/core/model.ftl#L7), [`read.before`](../../plugins/piebird-sessions/core/model.ftl#L8), [`read.after`](../../plugins/piebird-sessions/core/model.ftl#L9), [`read.find`](../../plugins/piebird-sessions/core/model.ftl#L10), [`read.user`](../../plugins/piebird-sessions/core/model.ftl#L11), [`read.thinking`](../../plugins/piebird-sessions/core/model.ftl#L12), [`read.tools`](../../plugins/piebird-sessions/core/model.ftl#L13), [`read.raw`](../../plugins/piebird-sessions/core/model.ftl#L14).
 
-### A message in the chat before the turn in omp
-
-```text
-This session: 01a2b3d0-1111-7222-8333-444455556666 (~/.omp/agent/sessions/-shop-api/2026-10-12T09-00-00-000Z_01a2b3d0-1111-7222-8333-444455556666.jsonl)
-```
-
-From [`self`](../../plugins/piebird-sessions/core/model.ftl#L129).
-
 ### A block of the context, under # piebird-sessions in Claude Code
 
 ```text
 This session: 0c1a0de0-1111-4222-8333-444455556666 (~/.claude/projects/-home-user-shop-api/0c1a0de0-1111-4222-8333-444455556666.jsonl)
 ```
 
-From [`self`](../../plugins/piebird-sessions/core/model.ftl#L129).
+From [`self`](../../plugins/piebird-sessions/core/model.ftl#L132).
 
 ### The SessionStart hook's context, where Codex runs plugin hooks in Codex / desktop apps
 
@@ -79,7 +103,7 @@ From [`self`](../../plugins/piebird-sessions/core/model.ftl#L129).
 This session: 019f0000-1111-7222-8333-444455556666 (~/.codex/sessions/2026/10/12/rollout-2026-10-12T09-10-00-019f0000-1111-7222-8333-444455556666.jsonl)
 ```
 
-From [`self`](../../plugins/piebird-sessions/core/model.ftl#L129).
+From [`self`](../../plugins/piebird-sessions/core/model.ftl#L132).
 
 ## 2. The latest sessions
 
@@ -95,7 +119,7 @@ Sessions in ~/.omp/agent/sessions/-shop-api, newest first:
 read one: session_read {"session":"01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b","user":true,"after":20}
 ```
 
-From [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L114), [`list-this`](../../plugins/piebird-sessions/core/model.ftl#L115), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L123), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L24), [`list-title`](../../plugins/piebird-sessions/core/model.ftl#L122), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L17), [`list-read`](../../plugins/piebird-sessions/core/model.ftl#L124), [`list-header`](../../plugins/piebird-sessions/core/model.ftl#L110).
+From [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L117), [`list-this`](../../plugins/piebird-sessions/core/model.ftl#L118), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L126), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L27), [`list-title`](../../plugins/piebird-sessions/core/model.ftl#L125), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`list-read`](../../plugins/piebird-sessions/core/model.ftl#L127), [`list-header`](../../plugins/piebird-sessions/core/model.ftl#L113).
 
 ### The tool's result in Claude Code
 
@@ -104,7 +128,7 @@ Sessions in ~/.claude/projects/-home-user-shop-api, newest first:
 - 0c1a0de0-1111-4222-8333-444455556666 · 2026-10-12T09:05:00.000Z · this session · first prompt: What did we decide about the cache yesterday?
 ```
 
-From [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L114), [`list-this`](../../plugins/piebird-sessions/core/model.ftl#L115), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L123), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L24), [`list-header`](../../plugins/piebird-sessions/core/model.ftl#L110).
+From [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L117), [`list-this`](../../plugins/piebird-sessions/core/model.ftl#L118), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L126), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L27), [`list-header`](../../plugins/piebird-sessions/core/model.ftl#L113).
 
 ### The tool's result in Codex / desktop apps
 
@@ -118,7 +142,7 @@ Sessions of every agent and project, newest first:
 read one: session_read {"session":"019f0000-1111-7222-8333-444455556666","user":true,"after":20}
 ```
 
-From [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L114), [`list-agent`](../../plugins/piebird-sessions/core/model.ftl#L116), [`list-project`](../../plugins/piebird-sessions/core/model.ftl#L121), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L123), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L24), [`list-title`](../../plugins/piebird-sessions/core/model.ftl#L122), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L17), [`list-read`](../../plugins/piebird-sessions/core/model.ftl#L124), [`list-header-all`](../../plugins/piebird-sessions/core/model.ftl#L112).
+From [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L117), [`list-agent`](../../plugins/piebird-sessions/core/model.ftl#L119), [`list-project`](../../plugins/piebird-sessions/core/model.ftl#L124), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L126), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L27), [`list-title`](../../plugins/piebird-sessions/core/model.ftl#L125), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`list-read`](../../plugins/piebird-sessions/core/model.ftl#L127), [`list-header-all`](../../plugins/piebird-sessions/core/model.ftl#L115).
 
 ## 3. A session from its start
 
@@ -159,7 +183,7 @@ lines 3–9 · 5 entries
 earlier: start of session · later: session_read {"session":"01a2b3c4-5d6e","line":9,"after":5}
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L54), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L56), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L55), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L41), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L59), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`page-lines`](../../plugins/piebird-sessions/core/model.ftl#L80), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L17), [`page-earlier-start`](../../plugins/piebird-sessions/core/model.ftl#L85), [`page-later`](../../plugins/piebird-sessions/core/model.ftl#L86), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L24).
+From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L44), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L37), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`header`](../../plugins/piebird-sessions/core/model.ftl#L33), [`page-lines`](../../plugins/piebird-sessions/core/model.ftl#L83), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`page-earlier-start`](../../plugins/piebird-sessions/core/model.ftl#L88), [`page-later`](../../plugins/piebird-sessions/core/model.ftl#L89), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L27).
 
 ## 4. What a user's message answered
 
@@ -177,7 +201,7 @@ Done: product pages are cached in Redis for 60 seconds and skipped when a sessio
 around: session_read {"session":"01a2b3c4-5d6e","line":10,"before":5,"after":5}
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L54), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L56), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L55), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L59), [`cite-text`](../../plugins/piebird-sessions/core/model.ftl#L68), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`cite-answers`](../../plugins/piebird-sessions/core/model.ftl#L66), [`cite-file`](../../plugins/piebird-sessions/core/model.ftl#L65), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L17), [`cite-around`](../../plugins/piebird-sessions/core/model.ftl#L76).
+From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L37), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`cite-text`](../../plugins/piebird-sessions/core/model.ftl#L71), [`header`](../../plugins/piebird-sessions/core/model.ftl#L33), [`cite-answers`](../../plugins/piebird-sessions/core/model.ftl#L69), [`cite-file`](../../plugins/piebird-sessions/core/model.ftl#L68), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`cite-around`](../../plugins/piebird-sessions/core/model.ftl#L79).
 
 ## 5. What a user's message followed
 
@@ -195,7 +219,7 @@ Thanks. Also log cache hits so we can see the hit rate.
 around: session_read {"session":"01a2b3c4-5d6e","line":11,"before":5,"after":5}
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L54), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L56), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L55), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L59), [`cite-text`](../../plugins/piebird-sessions/core/model.ftl#L68), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`cite-follows`](../../plugins/piebird-sessions/core/model.ftl#L67), [`cite-file`](../../plugins/piebird-sessions/core/model.ftl#L65), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L17), [`cite-around`](../../plugins/piebird-sessions/core/model.ftl#L76).
+From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L37), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`cite-text`](../../plugins/piebird-sessions/core/model.ftl#L71), [`header`](../../plugins/piebird-sessions/core/model.ftl#L33), [`cite-follows`](../../plugins/piebird-sessions/core/model.ftl#L70), [`cite-file`](../../plugins/piebird-sessions/core/model.ftl#L68), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`cite-around`](../../plugins/piebird-sessions/core/model.ftl#L79).
 
 ## 6. An ask, from its question
 
@@ -219,7 +243,7 @@ answered on line 8 · 2026-10-11T09:05:00.000Z
 around: session_read {"session":"01a2b3c4-5d6e","line":6,"before":5,"after":5}
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`cite-text`](../../plugins/piebird-sessions/core/model.ftl#L68), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L54), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L56), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L55), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L59), [`cite-answered`](../../plugins/piebird-sessions/core/model.ftl#L73), [`kind-ask-question`](../../plugins/piebird-sessions/core/model.ftl#L33), [`cite-file`](../../plugins/piebird-sessions/core/model.ftl#L65), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L17), [`cite-around`](../../plugins/piebird-sessions/core/model.ftl#L76).
+From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`cite-text`](../../plugins/piebird-sessions/core/model.ftl#L71), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`cite-answered`](../../plugins/piebird-sessions/core/model.ftl#L76), [`kind-ask-question`](../../plugins/piebird-sessions/core/model.ftl#L36), [`cite-file`](../../plugins/piebird-sessions/core/model.ftl#L68), [`header`](../../plugins/piebird-sessions/core/model.ftl#L33), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`cite-around`](../../plugins/piebird-sessions/core/model.ftl#L79).
 
 ## 7. An ask, from its answer
 
@@ -242,7 +266,7 @@ ttl: How long may a cached page be stale?
 around: session_read {"session":"01a2b3c4-5d6e","line":8,"before":5,"after":5}
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`kind-ask-question`](../../plugins/piebird-sessions/core/model.ftl#L33), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`cite-asked`](../../plugins/piebird-sessions/core/model.ftl#L71), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L54), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L56), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L55), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L59), [`cite-file`](../../plugins/piebird-sessions/core/model.ftl#L65), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L17), [`cite-around`](../../plugins/piebird-sessions/core/model.ftl#L76).
+From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`kind-ask-question`](../../plugins/piebird-sessions/core/model.ftl#L36), [`header`](../../plugins/piebird-sessions/core/model.ftl#L33), [`cite-asked`](../../plugins/piebird-sessions/core/model.ftl#L74), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L37), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`cite-file`](../../plugins/piebird-sessions/core/model.ftl#L68), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`cite-around`](../../plugins/piebird-sessions/core/model.ftl#L79).
 
 ## 8. An entry no reader shows
 
@@ -257,7 +281,7 @@ line 7 · other (tool_execution_start) · 2026-10-11T09:04:30.000Z
 around: session_read {"session":"01a2b3c4-5d6e","line":7,"before":5,"after":5}
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`kind-other`](../../plugins/piebird-sessions/core/model.ftl#L37), [`cite-text`](../../plugins/piebird-sessions/core/model.ftl#L68), [`cite-file`](../../plugins/piebird-sessions/core/model.ftl#L65), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L17), [`cite-around`](../../plugins/piebird-sessions/core/model.ftl#L76).
+From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`kind-other`](../../plugins/piebird-sessions/core/model.ftl#L40), [`cite-text`](../../plugins/piebird-sessions/core/model.ftl#L71), [`cite-file`](../../plugins/piebird-sessions/core/model.ftl#L68), [`header`](../../plugins/piebird-sessions/core/model.ftl#L33), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`cite-around`](../../plugins/piebird-sessions/core/model.ftl#L79).
 
 ## 9. A page with thinking and tool calls
 
@@ -288,7 +312,7 @@ lines 4–6 · 3 entries
 earlier: session_read {"session":"01a2b3c4-5d6e","line":4,"before":2,"thinking":true,"tools":true} · later: session_read {"session":"01a2b3c4-5d6e","line":6,"after":2,"thinking":true,"tools":true}
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`part-thinking`](../../plugins/piebird-sessions/core/model.ftl#L40), [`part-tool-call`](../../plugins/piebird-sessions/core/model.ftl#L43), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`kind-tool-result`](../../plugins/piebird-sessions/core/model.ftl#L35), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L54), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L56), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L55), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L41), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L59), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`page-lines`](../../plugins/piebird-sessions/core/model.ftl#L80), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L17), [`page-earlier`](../../plugins/piebird-sessions/core/model.ftl#L84), [`page-later`](../../plugins/piebird-sessions/core/model.ftl#L86), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L24).
+From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`part-thinking`](../../plugins/piebird-sessions/core/model.ftl#L43), [`part-tool-call`](../../plugins/piebird-sessions/core/model.ftl#L46), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`kind-tool-result`](../../plugins/piebird-sessions/core/model.ftl#L38), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L44), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L37), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`header`](../../plugins/piebird-sessions/core/model.ftl#L33), [`page-lines`](../../plugins/piebird-sessions/core/model.ftl#L83), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`page-earlier`](../../plugins/piebird-sessions/core/model.ftl#L87), [`page-later`](../../plugins/piebird-sessions/core/model.ftl#L89), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L27).
 
 ## 10. A long message, cut in the middle
 
@@ -316,7 +340,7 @@ lines 11–12 · 2 entries
 earlier: session_read {"session":"01a2b3c4-5d6e","line":11,"before":1} · later: end of session (12 lines)
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L54), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L56), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L55), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L41), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L59), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`part-cut`](../../plugins/piebird-sessions/core/model.ftl#L46), [`page-lines`](../../plugins/piebird-sessions/core/model.ftl#L80), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L17), [`page-earlier`](../../plugins/piebird-sessions/core/model.ftl#L84), [`page-later-end`](../../plugins/piebird-sessions/core/model.ftl#L87), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L24).
+From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L44), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L37), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`header`](../../plugins/piebird-sessions/core/model.ftl#L33), [`part-cut`](../../plugins/piebird-sessions/core/model.ftl#L49), [`page-lines`](../../plugins/piebird-sessions/core/model.ftl#L83), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`page-earlier`](../../plugins/piebird-sessions/core/model.ftl#L87), [`page-later-end`](../../plugins/piebird-sessions/core/model.ftl#L90), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L27).
 
 ## 11. Only the user's words
 
@@ -347,7 +371,7 @@ lines 3–11 · 4 entries
 earlier: start of session · later: end of session (12 lines)
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L54), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L56), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L55), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L59), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`page-lines`](../../plugins/piebird-sessions/core/model.ftl#L80), [`page-earlier-start`](../../plugins/piebird-sessions/core/model.ftl#L85), [`page-later-end`](../../plugins/piebird-sessions/core/model.ftl#L87), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L24).
+From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L37), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`header`](../../plugins/piebird-sessions/core/model.ftl#L33), [`page-lines`](../../plugins/piebird-sessions/core/model.ftl#L83), [`page-earlier-start`](../../plugins/piebird-sessions/core/model.ftl#L88), [`page-later-end`](../../plugins/piebird-sessions/core/model.ftl#L90), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L27).
 
 ## 12. A search
 
@@ -377,7 +401,7 @@ Here is the plan for logging cache hits. 1. In src/cache/products.ts, the read-t
 read one: session_read {"session":"01a2b3c4-5d6e","line":3,"before":3,"after":3}
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L54), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L56), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L55), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L41), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L59), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`find-snippet`](../../plugins/piebird-sessions/core/model.ftl#L92), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L17), [`find-read`](../../plugins/piebird-sessions/core/model.ftl#L106), [`find-count`](../../plugins/piebird-sessions/core/model.ftl#L99).
+From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L44), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L37), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`header`](../../plugins/piebird-sessions/core/model.ftl#L33), [`find-snippet`](../../plugins/piebird-sessions/core/model.ftl#L95), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`find-read`](../../plugins/piebird-sessions/core/model.ftl#L109), [`find-count`](../../plugins/piebird-sessions/core/model.ftl#L102).
 
 ## 13. A search, as raw lines
 
@@ -393,7 +417,7 @@ The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","find":"Redis","
 read one: session_read {"session":"01a2b3c4-5d6e","line":6,"before":3,"after":3,"raw":true}
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L54), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L56), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L55), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L41), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L59), [`raw-line`](../../plugins/piebird-sessions/core/model.ftl#L50), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L17), [`find-read`](../../plugins/piebird-sessions/core/model.ftl#L106), [`find-count`](../../plugins/piebird-sessions/core/model.ftl#L99).
+From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L44), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L37), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`raw-line`](../../plugins/piebird-sessions/core/model.ftl#L53), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`find-read`](../../plugins/piebird-sessions/core/model.ftl#L109), [`find-count`](../../plugins/piebird-sessions/core/model.ftl#L102).
 
 ## 14. An id two sessions start with
 
@@ -407,7 +431,7 @@ session 01a2b3c4 matches 2 sessions; give a longer id:
   /home/user/.omp/agent/sessions/-shop-api/2026-10-11T09-00-00-000Z_01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b.jsonl — Add a response cache
 ```
 
-From [`error-ambiguous`](../../plugins/piebird-sessions/core/model.ftl#L138), [`ambiguous-file-titled`](../../plugins/piebird-sessions/core/model.ftl#L143).
+From [`error-ambiguous`](../../plugins/piebird-sessions/core/model.ftl#L141), [`ambiguous-file-titled`](../../plugins/piebird-sessions/core/model.ftl#L146).
 
 ## 15. No such session
 
@@ -419,7 +443,7 @@ The agent calls `session_read` with `{"session":"01a9","line":1}`.
 session 01a9 is not in ~/.omp/agent/sessions or ~/.claude/projects or ~/.codex/sessions
 ```
 
-From [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`join-or`](../../plugins/piebird-sessions/core/model.ftl#L25), [`error-not-found`](../../plugins/piebird-sessions/core/model.ftl#L137).
+From [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`join-or`](../../plugins/piebird-sessions/core/model.ftl#L28), [`error-not-found`](../../plugins/piebird-sessions/core/model.ftl#L140).
 
 ## 16. A line past the end
 
@@ -431,7 +455,7 @@ The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","line":40}`.
 /home/user/.omp/agent/sessions/-shop-api/2026-10-11T09-00-00-000Z_01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b.jsonl has 12 lines
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L54), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L56), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L55), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L59), [`error-past-end`](../../plugins/piebird-sessions/core/model.ftl#L144).
+From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L37), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`error-past-end`](../../plugins/piebird-sessions/core/model.ftl#L147).
 
 ## 17. The user's words with tool calls
 
@@ -443,7 +467,7 @@ The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","user":true,"too
 user shows only the user's words: leave out thinking and tools
 ```
 
-From [`error-user-with-details`](../../plugins/piebird-sessions/core/model.ftl#L148).
+From [`error-user-with-details`](../../plugins/piebird-sessions/core/model.ftl#L151).
 
 ## 18. A search with before
 
@@ -455,7 +479,7 @@ The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","find":"cache","
 find searches from line (or the start); it takes no before or after: leave them out to search, or leave find out to read a page around the line
 ```
 
-From [`error-find-with-page`](../../plugins/piebird-sessions/core/model.ftl#L146).
+From [`error-find-with-page`](../../plugins/piebird-sessions/core/model.ftl#L149).
 
 ## 19. before without a line
 
@@ -467,7 +491,7 @@ The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","before":2}`.
 before pages back from a line: give the line too (without a line, the session is read from the start)
 ```
 
-From [`error-before-without-line`](../../plugins/piebird-sessions/core/model.ftl#L145).
+From [`error-before-without-line`](../../plugins/piebird-sessions/core/model.ftl#L148).
 
 ## 20. A list with a search
 
@@ -484,7 +508,7 @@ Sessions in ~/.omp/agent/sessions/-shop-api, newest first:
 read one: session_read {"session":"01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b","user":true,"after":20}
 ```
 
-From [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L114), [`list-this`](../../plugins/piebird-sessions/core/model.ftl#L115), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L123), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L24), [`list-title`](../../plugins/piebird-sessions/core/model.ftl#L122), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L17), [`list-read`](../../plugins/piebird-sessions/core/model.ftl#L124), [`list-header`](../../plugins/piebird-sessions/core/model.ftl#L110), [`find-without-session`](../../plugins/piebird-sessions/core/model.ftl#L19).
+From [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L117), [`list-this`](../../plugins/piebird-sessions/core/model.ftl#L118), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L126), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L27), [`list-title`](../../plugins/piebird-sessions/core/model.ftl#L125), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`list-read`](../../plugins/piebird-sessions/core/model.ftl#L127), [`list-header`](../../plugins/piebird-sessions/core/model.ftl#L113), [`find-without-session`](../../plugins/piebird-sessions/core/model.ftl#L22).
 
 ### The tool's result in Claude Code
 
@@ -494,7 +518,7 @@ Sessions in ~/.claude/projects/-home-user-shop-api, newest first:
 - 0c1a0de0-1111-4222-8333-444455556666 · 2026-10-12T09:05:00.000Z · this session · first prompt: What did we decide about the cache yesterday?
 ```
 
-From [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L114), [`list-this`](../../plugins/piebird-sessions/core/model.ftl#L115), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L123), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L24), [`list-header`](../../plugins/piebird-sessions/core/model.ftl#L110), [`find-without-session`](../../plugins/piebird-sessions/core/model.ftl#L19).
+From [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L117), [`list-this`](../../plugins/piebird-sessions/core/model.ftl#L118), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L126), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L27), [`list-header`](../../plugins/piebird-sessions/core/model.ftl#L113), [`find-without-session`](../../plugins/piebird-sessions/core/model.ftl#L22).
 
 ### The tool's result in Codex / desktop apps
 
@@ -509,7 +533,7 @@ Sessions of every agent and project, newest first:
 read one: session_read {"session":"019f0000-1111-7222-8333-444455556666","user":true,"after":20}
 ```
 
-From [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L114), [`list-agent`](../../plugins/piebird-sessions/core/model.ftl#L116), [`list-project`](../../plugins/piebird-sessions/core/model.ftl#L121), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L123), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L24), [`list-title`](../../plugins/piebird-sessions/core/model.ftl#L122), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L17), [`list-read`](../../plugins/piebird-sessions/core/model.ftl#L124), [`list-header-all`](../../plugins/piebird-sessions/core/model.ftl#L112), [`find-without-session`](../../plugins/piebird-sessions/core/model.ftl#L19).
+From [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L117), [`list-agent`](../../plugins/piebird-sessions/core/model.ftl#L119), [`list-project`](../../plugins/piebird-sessions/core/model.ftl#L124), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L126), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L27), [`list-title`](../../plugins/piebird-sessions/core/model.ftl#L125), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`list-read`](../../plugins/piebird-sessions/core/model.ftl#L127), [`list-header-all`](../../plugins/piebird-sessions/core/model.ftl#L115), [`find-without-session`](../../plugins/piebird-sessions/core/model.ftl#L22).
 
 ## 21. An argument of the wrong kind
 
@@ -521,7 +545,7 @@ The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","line":"ten"}`.
 line takes a whole number of 1 or more
 ```
 
-From [`error-bad-argument`](../../plugins/piebird-sessions/core/model.ftl#L149).
+From [`error-bad-argument`](../../plugins/piebird-sessions/core/model.ftl#L152).
 
 ### A tool error in Codex / desktop apps
 
@@ -529,4 +553,4 @@ From [`error-bad-argument`](../../plugins/piebird-sessions/core/model.ftl#L149).
 the arguments don't fit session_read: data/line must be integer
 ```
 
-From [`error-arguments`](../../plugins/piebird-sessions/core/model.ftl#L136).
+From [`error-arguments`](../../plugins/piebird-sessions/core/model.ftl#L139).

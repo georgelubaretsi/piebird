@@ -37,6 +37,9 @@ change in a new month moves them into a section for the month they were last cha
   no prompt, with the calls omp watches and what it matches; a rule read on demand names whose
   rules list it is in. The page of piebird-workflow-rules shows its new rules `workspace-layout`,
   `nix-copies-folder` and `worktree-beside-repo`, and the catalog in the README names them.
+- The model pages (`docs/model/`) name the messages an omp shell adds to a tool's description as
+  it registers the tool (`tools/model-page/`): piebird-sessions's page shows `session_read`'s omp
+  description, which points at omp's `archive.search`, apart from Claude Code's and Codex's.
 
 ### Fixed
 

@@ -22,17 +22,24 @@ export interface ToolShape {
 	readonly schema: unknown;
 }
 
-/** The tool as the model gets it, with the catalog messages of its description and arguments. */
+/**
+ * The tool as the model gets it, with the catalog messages of its description and arguments.
+ * `added`: messages the shell formatted as it registered its tools, counted as the description's
+ * when it isn't the catalog's alone (a shell that adds to it); with several such tools in one
+ * plugin, each would name them all.
+ */
 export function describedTool(
 	tool: ToolShape,
 	operations: Operations | undefined,
 	shown: "always" | "on search",
+	added: readonly string[] = [],
 ): Seen {
 	const properties = record(record(tool.schema)?.properties) ?? {};
 	const parameters = Object.fromEntries(
 		Object.entries(properties).map(([name, schema]) => [name, textOf(record(schema)?.description)]),
 	);
 	const op = operations?.tools.find(o => o.tool.name === tool.plain);
-	const ids = op === undefined ? [] : [op.id, ...Object.keys(parameters).map(name => `${op.id}.${name}`)];
+	const own = op === undefined || tool.description === op.tool.description.text ? [] : added;
+	const ids = op === undefined ? [] : [op.id, ...own, ...Object.keys(parameters).map(name => `${op.id}.${name}`)];
 	return { kind: "tool", name: tool.name, description: tool.description, parameters, shown, ids };
 }

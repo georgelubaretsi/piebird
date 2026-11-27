@@ -28,7 +28,8 @@ Codex, ChatGPT and Claude on a Mac or a Windows PC: the piebird installer
   one entry and what it relates to (the message a reply answers, a question with its options and
   what you picked or typed); pages of messages around a line; a search; only your own words; or
   the raw lines. Each answer ends with the next call to make. It reads every agent's journals,
-  whichever agent asks.
+  whichever agent asks. In omp, its description points the agent at omp's own `archive.search`
+  to find which sessions mention something across all of them.
 - A line telling the agent its own session id and journal, so it can cite where you said
   something: in omp, in the chat before the agent's first turn and after a fork or compaction; in
   Claude Code, in the conversation's context.

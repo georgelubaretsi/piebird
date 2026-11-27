@@ -42,6 +42,10 @@ and this plugin adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - `session_read` with a session and no line or `find` reads the session from its start, 5
   messages unless `after` gives another count: the agent asking for "the user's words" with
   `user` alone no longer gets an error first.
+- In omp, `session_read`'s description adds that omp's own `archive.search(query)`, in eval,
+  finds which of omp's sessions mention something across all of them, rather than jq over the
+  journals, and that `session_read` then reads and cites what it finds by session id and line.
+  Claude Code and Codex get the description as before.
 - README, with a demo video: a new session finds what an earlier one decided and quotes your
   words.
 
