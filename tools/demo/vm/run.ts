@@ -66,10 +66,10 @@ async function recordIn(demo: string, gateway: Lent, opts: RunOptions): Promise<
 	try {
 		// SSH can answer before macOS has mounted the Nix store's volume.
 		await guest.shell(`for i in $(seq 1 120); do [ -e ${NIX_PROFILE} ] && exit 0; sleep 1; done; exit 1`);
-		const code = await guest.attached(guest.keychainUnlocked(recorder(demo, gateway, opts.flags)), {
-			lend: [gateway.port],
-			stdin,
-		});
+		// Tern's session daemon and the omp in its pane outlive the recorder and keep the SSH session
+		// open; the clone is thrown away, so they are ended once the recorder is done.
+		const command = `${guest.keychainUnlocked(recorder(demo, gateway, opts.flags))}; code=$?; pkill -x tern; pkill -x omp; exit $code`;
+		const code = await guest.attached(command, { lend: [gateway.port], stdin });
 		// A failed run still brings its report, the clue to what went wrong; what the window last
 		// showed and omp's journals go beside the gateway's logs.
 		const folder = join(PLUGINS, "demos", demo);

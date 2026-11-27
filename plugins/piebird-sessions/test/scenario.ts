@@ -81,9 +81,9 @@ const STEPS: readonly Step[] = [
 	{ kind: "call", title: "An entry no reader shows", tool: "session_read", input: { session: SESSION, line: 7 } },
 	{
 		kind: "call",
-		title: "A page with thinking and tool calls",
+		title: "A page with tool calls whole",
 		tool: "session_read",
-		input: { session: SESSION, line: 6, before: 2, thinking: true, tools: true },
+		input: { session: SESSION, line: 6, before: 2, tools: true },
 	},
 	{
 		kind: "call",
@@ -106,6 +106,25 @@ const STEPS: readonly Step[] = [
 	},
 	{
 		kind: "call",
+		title: "A search with the entries around each match",
+		tool: "session_read",
+		input: { session: SESSION, find: "Redis", before: 1, after: 1 },
+	},
+	{
+		kind: "call",
+		title: "A search whose matches the flags hide",
+		tool: "session_read",
+		input: { session: SESSION, find: "getProducts" },
+	},
+	{
+		kind: "call",
+		title: "A search for several phrases",
+		tool: "session_read",
+		input: { session: SESSION, find: ["Redis", "stale"] },
+	},
+	{ kind: "call", title: "A search across sessions", tool: "session_read", input: { find: "cache" } },
+	{
+		kind: "call",
 		title: "An id two sessions start with",
 		tool: "session_read",
 		input: { session: "01a2b3c4", line: 1 },
@@ -118,14 +137,13 @@ const STEPS: readonly Step[] = [
 		tool: "session_read",
 		input: { session: SESSION, user: true, tools: true, after: 3 },
 	},
+	{ kind: "call", title: "before without a line", tool: "session_read", input: { session: SESSION, before: 2 } },
 	{
 		kind: "call",
-		title: "A search with before",
+		title: "A line in a search across sessions",
 		tool: "session_read",
-		input: { session: SESSION, find: "cache", before: 2 },
+		input: { find: "cache", line: 3 },
 	},
-	{ kind: "call", title: "before without a line", tool: "session_read", input: { session: SESSION, before: 2 } },
-	{ kind: "call", title: "A list with a search", tool: "session_read", input: { find: "cache" } },
 	{
 		kind: "call",
 		title: "An argument of the wrong kind",

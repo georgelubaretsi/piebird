@@ -11,99 +11,100 @@ Don't edit it: change the catalog or the scenario.
 
 | Step | omp | Claude Code | Codex / desktop apps |
 | --- | --- | --- | --- |
-| 1. The session starts | tool `session_read`; This session: 01a2b3d0-1111-7222-8333-444455556666… | tool `mcp__piebird-sessions__session_read`; This session: 0c1a0de0-1111-4222-8333-444455556666… | tool `session_read`; This session: 019f0000-1111-7222-8333-444455556666… |
+| 1. The session starts | tool `session_read`; The session you are in now: 01a2b3d0-1111 (~/.omp/… | tool `mcp__piebird-sessions__session_read`; The session you are in now: 0c1a0de0-1111 (~/.clau… | tool `session_read`; The session you are in now: 019f0000-1111 (~/.code… |
 | 2. The latest sessions | Sessions in ~/.omp/agent/sessions/-shop-api, newes… | Sessions in ~/.claude/projects/-home-user-shop-api… | Sessions of every agent and project, newest first: |
-| 3. A session from its start | line 3 · user message · 2026-10-11T09:01:00.000Z | line 3 · user message · 2026-10-11T09:01:00.000Z | line 3 · user message · 2026-10-11T09:01:00.000Z |
-| 4. What a user's message answered | /home/user/.omp/agent/sessions/-shop-api/2026-10-1… | /home/user/.omp/agent/sessions/-shop-api/2026-10-1… | /home/user/.omp/agent/sessions/-shop-api/2026-10-1… |
-| 5. What a user's message followed | /home/user/.omp/agent/sessions/-shop-api/2026-10-1… | /home/user/.omp/agent/sessions/-shop-api/2026-10-1… | /home/user/.omp/agent/sessions/-shop-api/2026-10-1… |
-| 6. An ask, from its question | /home/user/.omp/agent/sessions/-shop-api/2026-10-1… | /home/user/.omp/agent/sessions/-shop-api/2026-10-1… | /home/user/.omp/agent/sessions/-shop-api/2026-10-1… |
-| 7. An ask, from its answer | /home/user/.omp/agent/sessions/-shop-api/2026-10-1… | /home/user/.omp/agent/sessions/-shop-api/2026-10-1… | /home/user/.omp/agent/sessions/-shop-api/2026-10-1… |
-| 8. An entry no reader shows | /home/user/.omp/agent/sessions/-shop-api/2026-10-1… | /home/user/.omp/agent/sessions/-shop-api/2026-10-1… | /home/user/.omp/agent/sessions/-shop-api/2026-10-1… |
-| 9. A page with thinking and tool calls | line 4 · assistant · 2026-10-11T09:02:00.000Z | line 4 · assistant · 2026-10-11T09:02:00.000Z | line 4 · assistant · 2026-10-11T09:02:00.000Z |
-| 10. A long message, cut in the middle | line 11 · user message · 2026-10-11T09:10:00.000Z | line 11 · user message · 2026-10-11T09:10:00.000Z | line 11 · user message · 2026-10-11T09:10:00.000Z |
-| 11. Only the user's words | line 3 · user message · 2026-10-11T09:01:00.000Z | line 3 · user message · 2026-10-11T09:01:00.000Z | line 3 · user message · 2026-10-11T09:01:00.000Z |
-| 12. A search | line 3 · user message · 2026-10-11T09:01:00.000Z | line 3 · user message · 2026-10-11T09:01:00.000Z | line 3 · user message · 2026-10-11T09:01:00.000Z |
-| 13. A search, as raw lines | {"type":"message","timestamp":"2026-10-11T09:04:00… | {"type":"message","timestamp":"2026-10-11T09:04:00… | {"type":"message","timestamp":"2026-10-11T09:04:00… |
-| 14. An id two sessions start with | error: session 01a2b3c4 matches 2 sessions; give a longer… | error: session 01a2b3c4 matches 2 sessions; give a longer… | error: session 01a2b3c4 matches 2 sessions; give a longer… |
-| 15. No such session | error: session 01a9 is not in ~/.omp/agent/sessions or ~/… | error: session 01a9 is not in ~/.omp/agent/sessions or ~/… | error: session 01a9 is not in ~/.omp/agent/sessions or ~/… |
-| 16. A line past the end | error: /home/user/.omp/agent/sessions/-shop-api/2026-10-1… | error: /home/user/.omp/agent/sessions/-shop-api/2026-10-1… | error: /home/user/.omp/agent/sessions/-shop-api/2026-10-1… |
-| 17. The user's words with tool calls | error: user shows only the user's words: leave out thinki… | error: user shows only the user's words: leave out thinki… | error: user shows only the user's words: leave out thinki… |
-| 18. A search with before | error: find searches from line (or the start); it takes n… | error: find searches from line (or the start); it takes n… | error: find searches from line (or the start); it takes n… |
-| 19. before without a line | error: before pages back from a line: give the line too (… | error: before pages back from a line: give the line too (… | error: before pages back from a line: give the line too (… |
-| 20. A list with a search | find searches one session: pick it below, then cal… | find searches one session: pick it below, then cal… | find searches one session: pick it below, then cal… |
-| 21. An argument of the wrong kind | error: line takes a whole number of 1 or more | error: line takes a whole number of 1 or more | error: the arguments don't fit session_read: data/line mu… |
+| 3. A session from its start | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e |
+| 4. What a user's message answered | ~/.omp/agent/sessions/-shop-api/2026-10-11T09-00-0… | ~/.omp/agent/sessions/-shop-api/2026-10-11T09-00-0… | ~/.omp/agent/sessions/-shop-api/2026-10-11T09-00-0… |
+| 5. What a user's message followed | ~/.omp/agent/sessions/-shop-api/2026-10-11T09-00-0… | ~/.omp/agent/sessions/-shop-api/2026-10-11T09-00-0… | ~/.omp/agent/sessions/-shop-api/2026-10-11T09-00-0… |
+| 6. An ask, from its question | ~/.omp/agent/sessions/-shop-api/2026-10-11T09-00-0… | ~/.omp/agent/sessions/-shop-api/2026-10-11T09-00-0… | ~/.omp/agent/sessions/-shop-api/2026-10-11T09-00-0… |
+| 7. An ask, from its answer | ~/.omp/agent/sessions/-shop-api/2026-10-11T09-00-0… | ~/.omp/agent/sessions/-shop-api/2026-10-11T09-00-0… | ~/.omp/agent/sessions/-shop-api/2026-10-11T09-00-0… |
+| 8. An entry no reader shows | ~/.omp/agent/sessions/-shop-api/2026-10-11T09-00-0… | ~/.omp/agent/sessions/-shop-api/2026-10-11T09-00-0… | ~/.omp/agent/sessions/-shop-api/2026-10-11T09-00-0… |
+| 9. A page with tool calls whole | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e |
+| 10. A long message, cut in the middle | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e |
+| 11. Only the user's words | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e |
+| 12. A search | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e |
+| 13. A search, as raw lines | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e |
+| 14. A search with the entries around each match | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e |
+| 15. A search whose matches the flags hide | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e |
+| 16. A search for several phrases | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e |
+| 17. A search across sessions | "cache" is in 1 of the 2 other sessions in ~/.omp/… | "cache" is in none of the 0 other sessions in ~/.c… | "cache" is in 4 of the 5 sessions of every agent, … |
+| 18. An id two sessions start with | error: session 01a2b3c4 matches 2 sessions; give a longer… | error: session 01a2b3c4 matches 2 sessions; give a longer… | error: session 01a2b3c4 matches 2 sessions; give a longer… |
+| 19. No such session | error: session 01a9 is not in ~/.omp/agent/sessions or ~/… | error: session 01a9 is not in ~/.omp/agent/sessions or ~/… | error: session 01a9 is not in ~/.omp/agent/sessions or ~/… |
+| 20. A line past the end | error: /home/user/.omp/agent/sessions/-shop-api/2026-10-1… | error: /home/user/.omp/agent/sessions/-shop-api/2026-10-1… | error: /home/user/.omp/agent/sessions/-shop-api/2026-10-1… |
+| 21. The user's words with tool calls | error: user shows only the user's words: leave out tools | error: user shows only the user's words: leave out tools | error: user shows only the user's words: leave out tools |
+| 22. before without a line | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e |
+| 23. A line in a search across sessions | error: without a session, session_read lists this project… | error: without a session, session_read lists this project… | error: without a session, session_read lists this project… |
+| 24. An argument of the wrong kind | error: line takes a whole number of 1 or more | error: line takes a whole number of 1 or more | error: the arguments don't fit session_read: data/line mu… |
 
 ## 1. The session starts
 
 ### The tool: `session_read` in omp, in every prompt
 
 ```text
-Read an agent's session journal (.jsonl), omp's, Claude Code's or Codex's, by session id, id prefix or path, and line. Read-only: it changes nothing. Without a session (and nothing but find): this project's sessions, or every agent's where the project isn't known, newest first, with each one's id, start, title and first prompt, to find an earlier session to read. With only a line: that entry and what it relates to (the agent text a user's message answered, an ask with its options and what was picked or typed). Without a line or find: the session from its start. before/after page by messages around the line (tool entries only with tools); find searches one session (from line when given); user keeps only the user's words; thinking/tools add the agent's thinking and tool calls; raw returns the exact journal lines (JSONL). The output ends with the next call to make. Use it to read, check or page through a session instead of opening the journal file, whose lines run to tens of thousands of characters.
+Read an agent's session journal (.jsonl), omp's, Claude Code's or Codex's, by session id, id prefix, subagent name or path, and line. Read-only: it changes nothing. To find what an earlier session said or decided, search them all first (find without a session), then read the line a match names; the session line names the session you are in now, not an earlier one. Without a session: this project's sessions (in a subagent, the project's, with the session it runs under marked), or every agent's where the project isn't known, newest first, with each one's id, start, title and first prompt; with find, it searches them (the project's but the session you are in; the newest 100 where the project isn't known) and lists those that hold it. It shows everything the user and the model wrote: the agent's text and thinking, each tool call as its name and the intent the agent gave it, asks with what was answered; tools adds the calls' arguments and their results; user keeps only the user's words; raw returns the exact journal lines (JSONL). With only a line: that entry whole and what it relates to (the agent text a user's message answered, an ask with its answer). Without a line or find: the session from its start, or with before alone, its last messages. before/after page by messages around the line; a part a page cuts names the call that shows its entry whole. find searches a session (from line when given; with before/after, the messages around each match) and counts matches in parts the flags hide; searches leave out earlier session_read calls and results. Every output names its session first and ends with the next call to make. Besides the text, each answer carries records for code to use: the sessions, matches, entries and lines it shows, with their kinds, and each suggested next call as arguments to pass back as they are; omp's eval gets them as the details of tool.session_read's result, the plugin's CLI prints them as output, MCP clients get only the text. Use it to read, check or page through a session instead of opening the journal file, whose lines run to tens of thousands of characters.
 
-For filtering it doesn't do (by role, tool, time, field, or across sessions), run jq or python over the journal file; a call with only a line prints the journal's path first. Journals: omp's under ~/.omp/agent/sessions/<project>/<time>_<id>.jsonl, Claude Code's under ~/.claude/projects/<project>/<id>.jsonl, Codex's under ~/.codex/sessions/<year>/<month>/<day>/rollout-<time>-<id>.jsonl. Each line is one JSON entry; print only the fields you need, never whole lines.
+For filtering it doesn't do (by role, tool, time, field, or inside subagents' journals), run jq or python over the journal file. Journals: omp's under ~/.omp/agent/sessions/<project>/<time>_<id>.jsonl (its subagents' in the folder beside it, <time>_<id>/<name>.jsonl), Claude Code's under ~/.claude/projects/<project>/<id>.jsonl, Codex's under ~/.codex/sessions/<year>/<month>/<day>/rollout-<time>-<id>.jsonl. Each line is one JSON entry; print only the fields you need, never whole lines.
 
-To find which of omp's own sessions mention something, search them all with archive.search(query) in eval (project: "*" for every project) rather than jq over the journals; then read and cite what it finds with session_read, by session id and line.
+To search omp's sessions of every project, not just this one, use archive.search(query) in eval with project: "*" rather than jq over the journals; then read and cite what it finds with session_read, by session id and line.
 ```
 
 | Argument | What the model reads |
 | --- | --- |
-| `session` | Session id, id prefix (13+ characters avoid collisions) or .jsonl path; omit to list this project's sessions |
-| `line` | 1-based journal line |
-| `before` | Messages to show before the line |
-| `after` | Messages to show after the line, or from the start when no line (default 5) |
-| `find` | Case-insensitive text to search one session for; without a session, the sessions to pick it from |
+| `session` | Session id, id prefix (13+ characters avoid collisions), subagent name or .jsonl path; omit to list this project's sessions, or with find to search them all |
+| `line` | 1-based journal line; alone, that entry whole |
+| `before` | Messages to show before the line, or before each match with find; without a line or find, the session's last messages (with after too, both count from the start) |
+| `after` | Messages to show after the line, or after each match with find, or from the start when no line (default 5) |
+| `find` | Case-insensitive text to search for, or a list of texts (any matches); in a session, from line when given; without a session, every session of this project |
 | `user` | Only the user's messages and ask answers |
-| `thinking` | Include the agent's thinking |
-| `tools` | Include tool calls and results |
+| `tools` | Include tool calls' arguments and their results (without it, each call shows as its name and intent) |
 | `raw` | Return exact journal lines instead of readable text |
 
-From [`read`](../../plugins/piebird-sessions/core/model.ftl#L3), [`read-in-omp`](../../plugins/piebird-sessions/core/model.ftl#L17), [`read.session`](../../plugins/piebird-sessions/core/model.ftl#L6), [`read.line`](../../plugins/piebird-sessions/core/model.ftl#L7), [`read.before`](../../plugins/piebird-sessions/core/model.ftl#L8), [`read.after`](../../plugins/piebird-sessions/core/model.ftl#L9), [`read.find`](../../plugins/piebird-sessions/core/model.ftl#L10), [`read.user`](../../plugins/piebird-sessions/core/model.ftl#L11), [`read.thinking`](../../plugins/piebird-sessions/core/model.ftl#L12), [`read.tools`](../../plugins/piebird-sessions/core/model.ftl#L13), [`read.raw`](../../plugins/piebird-sessions/core/model.ftl#L14).
+From [`read`](../../plugins/piebird-sessions/core/model.ftl#L3), [`read-in-omp`](../../plugins/piebird-sessions/core/model.ftl#L16), [`read.session`](../../plugins/piebird-sessions/core/model.ftl#L6), [`read.line`](../../plugins/piebird-sessions/core/model.ftl#L7), [`read.before`](../../plugins/piebird-sessions/core/model.ftl#L8), [`read.after`](../../plugins/piebird-sessions/core/model.ftl#L9), [`read.find`](../../plugins/piebird-sessions/core/model.ftl#L10), [`read.user`](../../plugins/piebird-sessions/core/model.ftl#L11), [`read.tools`](../../plugins/piebird-sessions/core/model.ftl#L12), [`read.raw`](../../plugins/piebird-sessions/core/model.ftl#L13).
 
 ### A message in the chat before the turn in omp
 
 ```text
-This session: 01a2b3d0-1111-7222-8333-444455556666 (~/.omp/agent/sessions/-shop-api/2026-10-12T09-00-00-000Z_01a2b3d0-1111-7222-8333-444455556666.jsonl)
+The session you are in now: 01a2b3d0-1111 (~/.omp/agent/sessions/-shop-api/2026-10-12T09-00-00-000Z_01a2b3d0-1111-7222-8333-444455556666.jsonl)
 ```
 
-From [`self`](../../plugins/piebird-sessions/core/model.ftl#L132).
+From [`self`](../../plugins/piebird-sessions/core/model.ftl#L199).
 
 ### The tool: `mcp__piebird-sessions__session_read` in Claude Code, in every prompt; `session_read` in Codex / desktop apps, in every prompt
 
 ```text
-Read an agent's session journal (.jsonl), omp's, Claude Code's or Codex's, by session id, id prefix or path, and line. Read-only: it changes nothing. Without a session (and nothing but find): this project's sessions, or every agent's where the project isn't known, newest first, with each one's id, start, title and first prompt, to find an earlier session to read. With only a line: that entry and what it relates to (the agent text a user's message answered, an ask with its options and what was picked or typed). Without a line or find: the session from its start. before/after page by messages around the line (tool entries only with tools); find searches one session (from line when given); user keeps only the user's words; thinking/tools add the agent's thinking and tool calls; raw returns the exact journal lines (JSONL). The output ends with the next call to make. Use it to read, check or page through a session instead of opening the journal file, whose lines run to tens of thousands of characters.
+Read an agent's session journal (.jsonl), omp's, Claude Code's or Codex's, by session id, id prefix, subagent name or path, and line. Read-only: it changes nothing. To find what an earlier session said or decided, search them all first (find without a session), then read the line a match names; the session line names the session you are in now, not an earlier one. Without a session: this project's sessions (in a subagent, the project's, with the session it runs under marked), or every agent's where the project isn't known, newest first, with each one's id, start, title and first prompt; with find, it searches them (the project's but the session you are in; the newest 100 where the project isn't known) and lists those that hold it. It shows everything the user and the model wrote: the agent's text and thinking, each tool call as its name and the intent the agent gave it, asks with what was answered; tools adds the calls' arguments and their results; user keeps only the user's words; raw returns the exact journal lines (JSONL). With only a line: that entry whole and what it relates to (the agent text a user's message answered, an ask with its answer). Without a line or find: the session from its start, or with before alone, its last messages. before/after page by messages around the line; a part a page cuts names the call that shows its entry whole. find searches a session (from line when given; with before/after, the messages around each match) and counts matches in parts the flags hide; searches leave out earlier session_read calls and results. Every output names its session first and ends with the next call to make. Besides the text, each answer carries records for code to use: the sessions, matches, entries and lines it shows, with their kinds, and each suggested next call as arguments to pass back as they are; omp's eval gets them as the details of tool.session_read's result, the plugin's CLI prints them as output, MCP clients get only the text. Use it to read, check or page through a session instead of opening the journal file, whose lines run to tens of thousands of characters.
 
-For filtering it doesn't do (by role, tool, time, field, or across sessions), run jq or python over the journal file; a call with only a line prints the journal's path first. Journals: omp's under ~/.omp/agent/sessions/<project>/<time>_<id>.jsonl, Claude Code's under ~/.claude/projects/<project>/<id>.jsonl, Codex's under ~/.codex/sessions/<year>/<month>/<day>/rollout-<time>-<id>.jsonl. Each line is one JSON entry; print only the fields you need, never whole lines.
+For filtering it doesn't do (by role, tool, time, field, or inside subagents' journals), run jq or python over the journal file. Journals: omp's under ~/.omp/agent/sessions/<project>/<time>_<id>.jsonl (its subagents' in the folder beside it, <time>_<id>/<name>.jsonl), Claude Code's under ~/.claude/projects/<project>/<id>.jsonl, Codex's under ~/.codex/sessions/<year>/<month>/<day>/rollout-<time>-<id>.jsonl. Each line is one JSON entry; print only the fields you need, never whole lines.
 ```
 
 | Argument | What the model reads |
 | --- | --- |
-| `session` | Session id, id prefix (13+ characters avoid collisions) or .jsonl path; omit to list this project's sessions |
-| `line` | 1-based journal line |
-| `before` | Messages to show before the line |
-| `after` | Messages to show after the line, or from the start when no line (default 5) |
-| `find` | Case-insensitive text to search one session for; without a session, the sessions to pick it from |
+| `session` | Session id, id prefix (13+ characters avoid collisions), subagent name or .jsonl path; omit to list this project's sessions, or with find to search them all |
+| `line` | 1-based journal line; alone, that entry whole |
+| `before` | Messages to show before the line, or before each match with find; without a line or find, the session's last messages (with after too, both count from the start) |
+| `after` | Messages to show after the line, or after each match with find, or from the start when no line (default 5) |
+| `find` | Case-insensitive text to search for, or a list of texts (any matches); in a session, from line when given; without a session, every session of this project |
 | `user` | Only the user's messages and ask answers |
-| `thinking` | Include the agent's thinking |
-| `tools` | Include tool calls and results |
+| `tools` | Include tool calls' arguments and their results (without it, each call shows as its name and intent) |
 | `raw` | Return exact journal lines instead of readable text |
 
-From [`read`](../../plugins/piebird-sessions/core/model.ftl#L3), [`read.session`](../../plugins/piebird-sessions/core/model.ftl#L6), [`read.line`](../../plugins/piebird-sessions/core/model.ftl#L7), [`read.before`](../../plugins/piebird-sessions/core/model.ftl#L8), [`read.after`](../../plugins/piebird-sessions/core/model.ftl#L9), [`read.find`](../../plugins/piebird-sessions/core/model.ftl#L10), [`read.user`](../../plugins/piebird-sessions/core/model.ftl#L11), [`read.thinking`](../../plugins/piebird-sessions/core/model.ftl#L12), [`read.tools`](../../plugins/piebird-sessions/core/model.ftl#L13), [`read.raw`](../../plugins/piebird-sessions/core/model.ftl#L14).
+From [`read`](../../plugins/piebird-sessions/core/model.ftl#L3), [`read.session`](../../plugins/piebird-sessions/core/model.ftl#L6), [`read.line`](../../plugins/piebird-sessions/core/model.ftl#L7), [`read.before`](../../plugins/piebird-sessions/core/model.ftl#L8), [`read.after`](../../plugins/piebird-sessions/core/model.ftl#L9), [`read.find`](../../plugins/piebird-sessions/core/model.ftl#L10), [`read.user`](../../plugins/piebird-sessions/core/model.ftl#L11), [`read.tools`](../../plugins/piebird-sessions/core/model.ftl#L12), [`read.raw`](../../plugins/piebird-sessions/core/model.ftl#L13).
 
 ### A block of the context, under # piebird-sessions in Claude Code
 
 ```text
-This session: 0c1a0de0-1111-4222-8333-444455556666 (~/.claude/projects/-home-user-shop-api/0c1a0de0-1111-4222-8333-444455556666.jsonl)
+The session you are in now: 0c1a0de0-1111 (~/.claude/projects/-home-user-shop-api/0c1a0de0-1111-4222-8333-444455556666.jsonl)
 ```
 
-From [`self`](../../plugins/piebird-sessions/core/model.ftl#L132).
+From [`self`](../../plugins/piebird-sessions/core/model.ftl#L199).
 
 ### The SessionStart hook's context, where Codex runs plugin hooks in Codex / desktop apps
 
 ```text
-This session: 019f0000-1111-7222-8333-444455556666 (~/.codex/sessions/2026/10/12/rollout-2026-10-12T09-10-00-019f0000-1111-7222-8333-444455556666.jsonl)
+The session you are in now: 019f0000-1111 (~/.codex/sessions/2026/10/12/rollout-2026-10-12T09-10-00-019f0000-1111-7222-8333-444455556666.jsonl)
 ```
 
-From [`self`](../../plugins/piebird-sessions/core/model.ftl#L132).
+From [`self`](../../plugins/piebird-sessions/core/model.ftl#L199).
 
 ## 2. The latest sessions
 
@@ -113,36 +114,36 @@ The agent calls `session_read` with `{}`.
 
 ```text
 Sessions in ~/.omp/agent/sessions/-shop-api, newest first:
-- 01a2b3d0-1111-7222-8333-444455556666 · 2026-10-12T09:00:00.000Z · this session · first prompt: What did we decide about the cache yesterday?
-- 01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b · 2026-10-11T09:00:00.000Z · Add a response cache · first prompt: The /products endpoint is slow. Can you add a cache?
-- 01a2b3c4-9999-7aaa-8bbb-ccccdddd0000 · 2026-10-11T08:30:00.000Z · Fix checkout totals
-read one: session_read {"session":"01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b","user":true,"after":20}
+- 01a2b3d0-1111 · 2026-10-12T09:00:00.000Z · this session · first prompt: What did we decide about the cache yesterday?
+- 01a2b3c4-5d6e · 2026-10-11T09:00:00.000Z · Add a response cache · first prompt: The /products endpoint is slow. Can you add a cache?
+- 01a2b3c4-9999 · 2026-10-11T08:30:00.000Z · Fix checkout totals
+read one: session_read {"session":"01a2b3c4-5d6e","user":true,"after":20}
 ```
 
-From [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L117), [`list-this`](../../plugins/piebird-sessions/core/model.ftl#L118), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L126), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L27), [`list-title`](../../plugins/piebird-sessions/core/model.ftl#L125), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`list-read`](../../plugins/piebird-sessions/core/model.ftl#L127), [`list-header`](../../plugins/piebird-sessions/core/model.ftl#L113).
+From [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L182), [`list-this`](../../plugins/piebird-sessions/core/model.ftl#L183), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L193), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L24), [`list-title`](../../plugins/piebird-sessions/core/model.ftl#L192), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L19), [`list-read`](../../plugins/piebird-sessions/core/model.ftl#L194), [`list-header`](../../plugins/piebird-sessions/core/model.ftl#L178).
 
 ### The tool's result in Claude Code
 
 ```text
 Sessions in ~/.claude/projects/-home-user-shop-api, newest first:
-- 0c1a0de0-1111-4222-8333-444455556666 · 2026-10-12T09:05:00.000Z · this session · first prompt: What did we decide about the cache yesterday?
+- 0c1a0de0-1111 · 2026-10-12T09:05:00.000Z · this session · first prompt: What did we decide about the cache yesterday?
 ```
 
-From [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L117), [`list-this`](../../plugins/piebird-sessions/core/model.ftl#L118), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L126), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L27), [`list-header`](../../plugins/piebird-sessions/core/model.ftl#L113).
+From [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L182), [`list-this`](../../plugins/piebird-sessions/core/model.ftl#L183), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L193), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L24), [`list-header`](../../plugins/piebird-sessions/core/model.ftl#L178).
 
 ### The tool's result in Codex / desktop apps
 
 ```text
 Sessions of every agent and project, newest first:
-- 019f0000-1111-7222-8333-444455556666 · 2026-10-12T09:10:01.000Z · Codex · in ~/shop-api · first prompt: What did we decide about the cache yesterday?
-- 0c1a0de0-1111-4222-8333-444455556666 · 2026-10-12T09:05:00.000Z · Claude Code · in ~/shop-api · first prompt: What did we decide about the cache yesterday?
-- 01a2b3d0-1111-7222-8333-444455556666 · 2026-10-12T09:00:00.000Z · omp · in ~/shop-api · first prompt: What did we decide about the cache yesterday?
-- 01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b · 2026-10-11T09:00:00.000Z · omp · in ~/shop-api · Add a response cache · first prompt: The /products endpoint is slow. Can you add a cache?
-- 01a2b3c4-9999-7aaa-8bbb-ccccdddd0000 · 2026-10-11T08:30:00.000Z · omp · Fix checkout totals
-read one: session_read {"session":"019f0000-1111-7222-8333-444455556666","user":true,"after":20}
+- 019f0000-1111 · 2026-10-12T09:10:01.000Z · Codex · in ~/shop-api · first prompt: What did we decide about the cache yesterday?
+- 0c1a0de0-1111 · 2026-10-12T09:05:00.000Z · Claude Code · in ~/shop-api · first prompt: What did we decide about the cache yesterday?
+- 01a2b3d0-1111 · 2026-10-12T09:00:00.000Z · omp · in ~/shop-api · first prompt: What did we decide about the cache yesterday?
+- 01a2b3c4-5d6e · 2026-10-11T09:00:00.000Z · omp · in ~/shop-api · Add a response cache · first prompt: The /products endpoint is slow. Can you add a cache?
+- 01a2b3c4-9999 · 2026-10-11T08:30:00.000Z · omp · Fix checkout totals
+read one: session_read {"session":"019f0000-1111","user":true,"after":20}
 ```
 
-From [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L117), [`list-agent`](../../plugins/piebird-sessions/core/model.ftl#L119), [`list-project`](../../plugins/piebird-sessions/core/model.ftl#L124), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L126), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L27), [`list-title`](../../plugins/piebird-sessions/core/model.ftl#L125), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`list-read`](../../plugins/piebird-sessions/core/model.ftl#L127), [`list-header-all`](../../plugins/piebird-sessions/core/model.ftl#L115).
+From [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L182), [`list-agent`](../../plugins/piebird-sessions/core/model.ftl#L186), [`list-project`](../../plugins/piebird-sessions/core/model.ftl#L191), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L193), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L24), [`list-title`](../../plugins/piebird-sessions/core/model.ftl#L192), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L19), [`list-read`](../../plugins/piebird-sessions/core/model.ftl#L194), [`list-header-all`](../../plugins/piebird-sessions/core/model.ftl#L180).
 
 ## 3. A session from its start
 
@@ -151,31 +152,35 @@ The agent calls `session_read` with `{"session":"01a2b3c4-5d6e"}`.
 ### The tool's result in omp, Claude Code and Codex / desktop apps
 
 ```text
+session 01a2b3c4-5d6e
 line 3 · user message · 2026-10-11T09:01:00.000Z
 The /products endpoint is slow. Can you add a cache?
 
 line 4 · assistant · 2026-10-11T09:02:00.000Z
+[thinking] The handler queries Postgres on every request; a read-through cache keyed by the query string should do.
 Let me look at how the handler fetches products.
+[bash] Finding where products are fetched
 
 line 6 · assistant · 2026-10-11T09:04:00.000Z
 Every request hits the database. Two choices before I write it:
 [ask]
-store: Where should the cache live?
-  - In memory: fastest, lost on restart
+Where should the cache live?
+  - In memory: fastest, lost on restart (preselected)
   - Redis: shared across instances
-ttl: How long may a cached page be stale?
-  - 30 seconds
+How long may a cached page be stale?
+  - 30 seconds (preselected)
   - 5 minutes
 
 line 8 · ask answer · 2026-10-11T09:05:00.000Z
-store: Where should the cache live?
-  - In memory: fastest, lost on restart
+Where should the cache live?
+  - In memory: fastest, lost on restart (preselected)
   - Redis: shared across instances
-  picked: Redis
-ttl: How long may a cached page be stale?
-  - 30 seconds
+How long may a cached page be stale?
+  - 30 seconds (preselected)
   - 5 minutes
-  typed: "1 minute, but never for logged-in users"
+answers:
+  Where should the cache live? → Redis: shared across instances
+  How long may a cached page be stale? → Other: 1 minute, but never for logged-in users
 
 line 9 · assistant · 2026-10-11T09:09:00.000Z
 Done: product pages are cached in Redis for 60 seconds and skipped when a session cookie is present. Tests pass.
@@ -183,7 +188,7 @@ lines 3–9 · 5 entries
 earlier: start of session · later: session_read {"session":"01a2b3c4-5d6e","line":9,"after":5}
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L44), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L37), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`header`](../../plugins/piebird-sessions/core/model.ftl#L33), [`page-lines`](../../plugins/piebird-sessions/core/model.ftl#L83), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`page-earlier-start`](../../plugins/piebird-sessions/core/model.ftl#L88), [`page-later`](../../plugins/piebird-sessions/core/model.ftl#L89), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L27).
+From [`journal-file`](../../plugins/piebird-sessions/core/model.ftl#L85), [`journal-session`](../../plugins/piebird-sessions/core/model.ftl#L86), [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`part-thinking`](../../plugins/piebird-sessions/core/model.ftl#L40), [`part-tool-intent`](../../plugins/piebird-sessions/core/model.ftl#L45), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`ask-form-line`](../../plugins/piebird-sessions/core/model.ftl#L73), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L41), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-form-answers`](../../plugins/piebird-sessions/core/model.ftl#L74), [`ask-form-answer`](../../plugins/piebird-sessions/core/model.ftl#L76), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`page-lines`](../../plugins/piebird-sessions/core/model.ftl#L101), [`page-earlier-start`](../../plugins/piebird-sessions/core/model.ftl#L106), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L19), [`page-later`](../../plugins/piebird-sessions/core/model.ftl#L107), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L24).
 
 ## 4. What a user's message answered
 
@@ -192,7 +197,7 @@ The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","line":10}`.
 ### The tool's result in omp, Claude Code and Codex / desktop apps
 
 ```text
-/home/user/.omp/agent/sessions/-shop-api/2026-10-11T09-00-00-000Z_01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b.jsonl
+~/.omp/agent/sessions/-shop-api/2026-10-11T09-00-00-000Z_01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b.jsonl
 line 10 · user message · 2026-10-11T09:10:00.000Z
 Thanks. Also log cache hits so we can see the hit rate.
 
@@ -201,7 +206,7 @@ Done: product pages are cached in Redis for 60 seconds and skipped when a sessio
 around: session_read {"session":"01a2b3c4-5d6e","line":10,"before":5,"after":5}
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L37), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`cite-text`](../../plugins/piebird-sessions/core/model.ftl#L71), [`header`](../../plugins/piebird-sessions/core/model.ftl#L33), [`cite-answers`](../../plugins/piebird-sessions/core/model.ftl#L69), [`cite-file`](../../plugins/piebird-sessions/core/model.ftl#L68), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`cite-around`](../../plugins/piebird-sessions/core/model.ftl#L79).
+From [`journal-file`](../../plugins/piebird-sessions/core/model.ftl#L85), [`journal-session`](../../plugins/piebird-sessions/core/model.ftl#L86), [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-form-line`](../../plugins/piebird-sessions/core/model.ftl#L73), [`ask-form-answers`](../../plugins/piebird-sessions/core/model.ftl#L74), [`ask-form-answer`](../../plugins/piebird-sessions/core/model.ftl#L76), [`cite-text`](../../plugins/piebird-sessions/core/model.ftl#L89), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`cite-answers`](../../plugins/piebird-sessions/core/model.ftl#L87), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L19), [`cite-around`](../../plugins/piebird-sessions/core/model.ftl#L97).
 
 ## 5. What a user's message followed
 
@@ -210,7 +215,7 @@ The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","line":11}`.
 ### The tool's result in omp, Claude Code and Codex / desktop apps
 
 ```text
-/home/user/.omp/agent/sessions/-shop-api/2026-10-11T09-00-00-000Z_01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b.jsonl
+~/.omp/agent/sessions/-shop-api/2026-10-11T09-00-00-000Z_01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b.jsonl
 line 11 · user message · 2026-10-11T09:10:00.000Z
 Use the existing logger, not console.log.
 
@@ -219,7 +224,7 @@ Thanks. Also log cache hits so we can see the hit rate.
 around: session_read {"session":"01a2b3c4-5d6e","line":11,"before":5,"after":5}
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L37), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`cite-text`](../../plugins/piebird-sessions/core/model.ftl#L71), [`header`](../../plugins/piebird-sessions/core/model.ftl#L33), [`cite-follows`](../../plugins/piebird-sessions/core/model.ftl#L70), [`cite-file`](../../plugins/piebird-sessions/core/model.ftl#L68), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`cite-around`](../../plugins/piebird-sessions/core/model.ftl#L79).
+From [`journal-file`](../../plugins/piebird-sessions/core/model.ftl#L85), [`journal-session`](../../plugins/piebird-sessions/core/model.ftl#L86), [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-form-line`](../../plugins/piebird-sessions/core/model.ftl#L73), [`ask-form-answers`](../../plugins/piebird-sessions/core/model.ftl#L74), [`ask-form-answer`](../../plugins/piebird-sessions/core/model.ftl#L76), [`cite-text`](../../plugins/piebird-sessions/core/model.ftl#L89), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`cite-follows`](../../plugins/piebird-sessions/core/model.ftl#L88), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L19), [`cite-around`](../../plugins/piebird-sessions/core/model.ftl#L97).
 
 ## 6. An ask, from its question
 
@@ -228,22 +233,23 @@ The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","line":6}`.
 ### The tool's result in omp, Claude Code and Codex / desktop apps
 
 ```text
-/home/user/.omp/agent/sessions/-shop-api/2026-10-11T09-00-00-000Z_01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b.jsonl
+~/.omp/agent/sessions/-shop-api/2026-10-11T09-00-00-000Z_01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b.jsonl
 line 6 · ask question · 2026-10-11T09:04:00.000Z
 Every request hits the database. Two choices before I write it:
-store: Where should the cache live?
-  - In memory: fastest, lost on restart
+Where should the cache live?
+  - In memory: fastest, lost on restart (preselected)
   - Redis: shared across instances
-  picked: Redis
-ttl: How long may a cached page be stale?
-  - 30 seconds
+How long may a cached page be stale?
+  - 30 seconds (preselected)
   - 5 minutes
-  typed: "1 minute, but never for logged-in users"
+answers:
+  Where should the cache live? → Redis: shared across instances
+  How long may a cached page be stale? → Other: 1 minute, but never for logged-in users
 answered on line 8 · 2026-10-11T09:05:00.000Z
 around: session_read {"session":"01a2b3c4-5d6e","line":6,"before":5,"after":5}
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`cite-text`](../../plugins/piebird-sessions/core/model.ftl#L71), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`cite-answered`](../../plugins/piebird-sessions/core/model.ftl#L76), [`kind-ask-question`](../../plugins/piebird-sessions/core/model.ftl#L36), [`cite-file`](../../plugins/piebird-sessions/core/model.ftl#L68), [`header`](../../plugins/piebird-sessions/core/model.ftl#L33), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`cite-around`](../../plugins/piebird-sessions/core/model.ftl#L79).
+From [`journal-file`](../../plugins/piebird-sessions/core/model.ftl#L85), [`journal-session`](../../plugins/piebird-sessions/core/model.ftl#L86), [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`cite-text`](../../plugins/piebird-sessions/core/model.ftl#L89), [`ask-form-line`](../../plugins/piebird-sessions/core/model.ftl#L73), [`ask-form-answers`](../../plugins/piebird-sessions/core/model.ftl#L74), [`ask-form-answer`](../../plugins/piebird-sessions/core/model.ftl#L76), [`cite-answered`](../../plugins/piebird-sessions/core/model.ftl#L94), [`kind-ask-question`](../../plugins/piebird-sessions/core/model.ftl#L33), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L19), [`cite-around`](../../plugins/piebird-sessions/core/model.ftl#L97).
 
 ## 7. An ask, from its answer
 
@@ -252,21 +258,22 @@ The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","line":8}`.
 ### The tool's result in omp, Claude Code and Codex / desktop apps
 
 ```text
-/home/user/.omp/agent/sessions/-shop-api/2026-10-11T09-00-00-000Z_01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b.jsonl
+~/.omp/agent/sessions/-shop-api/2026-10-11T09-00-00-000Z_01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b.jsonl
 line 8 · ask answer · 2026-10-11T09:05:00.000Z
 answers line 6 · ask question · 2026-10-11T09:04:00.000Z
-store: Where should the cache live?
-  - In memory: fastest, lost on restart
+Where should the cache live?
+  - In memory: fastest, lost on restart (preselected)
   - Redis: shared across instances
-  picked: Redis
-ttl: How long may a cached page be stale?
-  - 30 seconds
+How long may a cached page be stale?
+  - 30 seconds (preselected)
   - 5 minutes
-  typed: "1 minute, but never for logged-in users"
+answers:
+  Where should the cache live? → Redis: shared across instances
+  How long may a cached page be stale? → Other: 1 minute, but never for logged-in users
 around: session_read {"session":"01a2b3c4-5d6e","line":8,"before":5,"after":5}
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`kind-ask-question`](../../plugins/piebird-sessions/core/model.ftl#L36), [`header`](../../plugins/piebird-sessions/core/model.ftl#L33), [`cite-asked`](../../plugins/piebird-sessions/core/model.ftl#L74), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L37), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`cite-file`](../../plugins/piebird-sessions/core/model.ftl#L68), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`cite-around`](../../plugins/piebird-sessions/core/model.ftl#L79).
+From [`journal-file`](../../plugins/piebird-sessions/core/model.ftl#L85), [`journal-session`](../../plugins/piebird-sessions/core/model.ftl#L86), [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`kind-ask-question`](../../plugins/piebird-sessions/core/model.ftl#L33), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`cite-asked`](../../plugins/piebird-sessions/core/model.ftl#L92), [`ask-form-line`](../../plugins/piebird-sessions/core/model.ftl#L73), [`ask-form-answers`](../../plugins/piebird-sessions/core/model.ftl#L74), [`ask-form-answer`](../../plugins/piebird-sessions/core/model.ftl#L76), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L19), [`cite-around`](../../plugins/piebird-sessions/core/model.ftl#L97).
 
 ## 8. An entry no reader shows
 
@@ -275,21 +282,22 @@ The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","line":7}`.
 ### The tool's result in omp, Claude Code and Codex / desktop apps
 
 ```text
-/home/user/.omp/agent/sessions/-shop-api/2026-10-11T09-00-00-000Z_01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b.jsonl
+~/.omp/agent/sessions/-shop-api/2026-10-11T09-00-00-000Z_01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b.jsonl
 line 7 · other (tool_execution_start) · 2026-10-11T09:04:30.000Z
 
 around: session_read {"session":"01a2b3c4-5d6e","line":7,"before":5,"after":5}
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`kind-other`](../../plugins/piebird-sessions/core/model.ftl#L40), [`cite-text`](../../plugins/piebird-sessions/core/model.ftl#L71), [`cite-file`](../../plugins/piebird-sessions/core/model.ftl#L68), [`header`](../../plugins/piebird-sessions/core/model.ftl#L33), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`cite-around`](../../plugins/piebird-sessions/core/model.ftl#L79).
+From [`journal-file`](../../plugins/piebird-sessions/core/model.ftl#L85), [`journal-session`](../../plugins/piebird-sessions/core/model.ftl#L86), [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`kind-other`](../../plugins/piebird-sessions/core/model.ftl#L37), [`cite-text`](../../plugins/piebird-sessions/core/model.ftl#L89), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L19), [`cite-around`](../../plugins/piebird-sessions/core/model.ftl#L97).
 
-## 9. A page with thinking and tool calls
+## 9. A page with tool calls whole
 
-The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","line":6,"before":2,"thinking":true,"tools":true}`.
+The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","line":6,"before":2,"tools":true}`.
 
 ### The tool's result in omp, Claude Code and Codex / desktop apps
 
 ```text
+session 01a2b3c4-5d6e
 line 4 · assistant · 2026-10-11T09:02:00.000Z
 [thinking] The handler queries Postgres on every request; a read-through cache keyed by the query string should do.
 Let me look at how the handler fetches products.
@@ -302,17 +310,17 @@ src/db/products.ts:4:export async function getProducts(db, query) {
 line 6 · assistant · 2026-10-11T09:04:00.000Z
 Every request hits the database. Two choices before I write it:
 [ask]
-store: Where should the cache live?
-  - In memory: fastest, lost on restart
+Where should the cache live?
+  - In memory: fastest, lost on restart (preselected)
   - Redis: shared across instances
-ttl: How long may a cached page be stale?
-  - 30 seconds
+How long may a cached page be stale?
+  - 30 seconds (preselected)
   - 5 minutes
 lines 4–6 · 3 entries
-earlier: session_read {"session":"01a2b3c4-5d6e","line":4,"before":2,"thinking":true,"tools":true} · later: session_read {"session":"01a2b3c4-5d6e","line":6,"after":2,"thinking":true,"tools":true}
+earlier: session_read {"session":"01a2b3c4-5d6e","line":4,"before":2,"tools":true} · later: session_read {"session":"01a2b3c4-5d6e","line":6,"after":2,"tools":true}
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`part-thinking`](../../plugins/piebird-sessions/core/model.ftl#L43), [`part-tool-call`](../../plugins/piebird-sessions/core/model.ftl#L46), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`kind-tool-result`](../../plugins/piebird-sessions/core/model.ftl#L38), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L44), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L37), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`header`](../../plugins/piebird-sessions/core/model.ftl#L33), [`page-lines`](../../plugins/piebird-sessions/core/model.ftl#L83), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`page-earlier`](../../plugins/piebird-sessions/core/model.ftl#L87), [`page-later`](../../plugins/piebird-sessions/core/model.ftl#L89), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L27).
+From [`journal-file`](../../plugins/piebird-sessions/core/model.ftl#L85), [`journal-session`](../../plugins/piebird-sessions/core/model.ftl#L86), [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`part-thinking`](../../plugins/piebird-sessions/core/model.ftl#L40), [`part-tool-call`](../../plugins/piebird-sessions/core/model.ftl#L43), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`kind-tool-result`](../../plugins/piebird-sessions/core/model.ftl#L35), [`ask-form-line`](../../plugins/piebird-sessions/core/model.ftl#L73), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L41), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-form-answers`](../../plugins/piebird-sessions/core/model.ftl#L74), [`ask-form-answer`](../../plugins/piebird-sessions/core/model.ftl#L76), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`page-lines`](../../plugins/piebird-sessions/core/model.ftl#L101), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L19), [`page-earlier`](../../plugins/piebird-sessions/core/model.ftl#L105), [`page-later`](../../plugins/piebird-sessions/core/model.ftl#L107), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L24).
 
 ## 10. A long message, cut in the middle
 
@@ -321,6 +329,7 @@ The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","line":12,"befor
 ### The tool's result in omp, Claude Code and Codex / desktop apps
 
 ```text
+session 01a2b3c4-5d6e
 line 11 · user message · 2026-10-11T09:10:00.000Z
 Use the existing logger, not console.log.
 
@@ -330,7 +339,7 @@ Here is the plan for logging cache hits.
 2. The existing logger in src/log.ts writes JSON lines, so the hit rate can be read with the same query the dashboard uses for request latency: count hits and misses per minute and divide.
 3. Misses that fall through to Postgres keep their current span, so the slow path stays visible in traces; hits get no span, because they take under a millisecond and would only add noise.
 4. Logged-in requests skip the cache entirely, so they log 
-… [122 characters left out] …
+… [122 characters left out; whole: session_read {"session":"01a2b3c4-5d6e","line":12}] …
 ducts.test.ts will stub the logger and check one hit and one miss are logged with the right fields.
 6. No new dependency is needed, and the log volume is one line per request to /products, which the current retention handles: the busiest hour last week had about 40,000 requests.
 7. The dashboard gets a new panel, Products cache hit rate, next to the latency panel, with the same one-minute buckets and a 24-hour window by default.
@@ -340,7 +349,7 @@ lines 11–12 · 2 entries
 earlier: session_read {"session":"01a2b3c4-5d6e","line":11,"before":1} · later: end of session (12 lines)
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L44), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L37), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`header`](../../plugins/piebird-sessions/core/model.ftl#L33), [`part-cut`](../../plugins/piebird-sessions/core/model.ftl#L49), [`page-lines`](../../plugins/piebird-sessions/core/model.ftl#L83), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`page-earlier`](../../plugins/piebird-sessions/core/model.ftl#L87), [`page-later-end`](../../plugins/piebird-sessions/core/model.ftl#L90), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L27).
+From [`journal-file`](../../plugins/piebird-sessions/core/model.ftl#L85), [`journal-session`](../../plugins/piebird-sessions/core/model.ftl#L86), [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`part-thinking`](../../plugins/piebird-sessions/core/model.ftl#L40), [`part-tool-intent`](../../plugins/piebird-sessions/core/model.ftl#L45), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`ask-form-line`](../../plugins/piebird-sessions/core/model.ftl#L73), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L41), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-form-answers`](../../plugins/piebird-sessions/core/model.ftl#L74), [`ask-form-answer`](../../plugins/piebird-sessions/core/model.ftl#L76), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L19), [`part-cut-whole`](../../plugins/piebird-sessions/core/model.ftl#L53), [`page-lines`](../../plugins/piebird-sessions/core/model.ftl#L101), [`page-earlier`](../../plugins/piebird-sessions/core/model.ftl#L105), [`page-later-end`](../../plugins/piebird-sessions/core/model.ftl#L108), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L24).
 
 ## 11. Only the user's words
 
@@ -349,18 +358,20 @@ The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","user":true,"aft
 ### The tool's result in omp, Claude Code and Codex / desktop apps
 
 ```text
+session 01a2b3c4-5d6e
 line 3 · user message · 2026-10-11T09:01:00.000Z
 The /products endpoint is slow. Can you add a cache?
 
 line 8 · ask answer · 2026-10-11T09:05:00.000Z
-store: Where should the cache live?
-  - In memory: fastest, lost on restart
+Where should the cache live?
+  - In memory: fastest, lost on restart (preselected)
   - Redis: shared across instances
-  picked: Redis
-ttl: How long may a cached page be stale?
-  - 30 seconds
+How long may a cached page be stale?
+  - 30 seconds (preselected)
   - 5 minutes
-  typed: "1 minute, but never for logged-in users"
+answers:
+  Where should the cache live? → Redis: shared across instances
+  How long may a cached page be stale? → Other: 1 minute, but never for logged-in users
 
 line 10 · user message · 2026-10-11T09:10:00.000Z
 Thanks. Also log cache hits so we can see the hit rate.
@@ -371,7 +382,7 @@ lines 3–11 · 4 entries
 earlier: start of session · later: end of session (12 lines)
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L37), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`header`](../../plugins/piebird-sessions/core/model.ftl#L33), [`page-lines`](../../plugins/piebird-sessions/core/model.ftl#L83), [`page-earlier-start`](../../plugins/piebird-sessions/core/model.ftl#L88), [`page-later-end`](../../plugins/piebird-sessions/core/model.ftl#L90), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L27).
+From [`journal-file`](../../plugins/piebird-sessions/core/model.ftl#L85), [`journal-session`](../../plugins/piebird-sessions/core/model.ftl#L86), [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-form-line`](../../plugins/piebird-sessions/core/model.ftl#L73), [`ask-form-answers`](../../plugins/piebird-sessions/core/model.ftl#L74), [`ask-form-answer`](../../plugins/piebird-sessions/core/model.ftl#L76), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`page-lines`](../../plugins/piebird-sessions/core/model.ftl#L101), [`page-earlier-start`](../../plugins/piebird-sessions/core/model.ftl#L106), [`page-later-end`](../../plugins/piebird-sessions/core/model.ftl#L108), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L24).
 
 ## 12. A search
 
@@ -380,14 +391,18 @@ The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","find":"cache"}`
 ### The tool's result in omp, Claude Code and Codex / desktop apps
 
 ```text
+session 01a2b3c4-5d6e
 line 3 · user message · 2026-10-11T09:01:00.000Z
 The /products endpoint is slow. Can you add a cache?
 
+line 4 · assistant · 2026-10-11T09:02:00.000Z
+[thinking] The handler queries Postgres on every request; a read-through cache keyed by the query string should do. Let me look at how the handler fetches products. [bash] Finding where products are…
+
 line 6 · assistant · 2026-10-11T09:04:00.000Z
-Every request hits the database. Two choices before I write it: [ask] store: Where should the cache live? - In memory: fastest, lost on restart - Redis: shared across instances ttl: How long may a cached page be sta…
+Every request hits the database. Two choices before I write it: [ask] Where should the cache live? - In memory: fastest, lost on restart (preselected) - Redis: shared across instances How long may a cached pa…
 
 line 8 · ask answer · 2026-10-11T09:05:00.000Z
-store: Where should the cache live? - In memory: fastest, lost on restart - Redis: shared across instances picked: Redis ttl: How long may a ca…
+Where should the cache live? - In memory: fastest, lost on restart (preselected) - Redis: shared across instances How long may a cached pa…
 
 line 9 · assistant · 2026-10-11T09:09:00.000Z
 Done: product pages are cached in Redis for 60 seconds and skipped when a session cookie is present. Tests pass.
@@ -397,11 +412,12 @@ Thanks. Also log cache hits so we can see the hit rate.
 
 line 12 · assistant · 2026-10-11T09:12:00.000Z
 Here is the plan for logging cache hits. 1. In src/cache/products.ts, the read-through wrapper already knows whether a key was found; it will call logger.…
-6 matches
-read one: session_read {"session":"01a2b3c4-5d6e","line":3,"before":3,"after":3}
+7 matches
++1 elsewhere in the journal (on line 2; raw: true shows it)
+read one: session_read {"session":"01a2b3c4-5d6e","line":3}
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L44), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L37), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`header`](../../plugins/piebird-sessions/core/model.ftl#L33), [`find-snippet`](../../plugins/piebird-sessions/core/model.ftl#L95), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`find-read`](../../plugins/piebird-sessions/core/model.ftl#L109), [`find-count`](../../plugins/piebird-sessions/core/model.ftl#L102).
+From [`journal-file`](../../plugins/piebird-sessions/core/model.ftl#L85), [`journal-session`](../../plugins/piebird-sessions/core/model.ftl#L86), [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`part-thinking`](../../plugins/piebird-sessions/core/model.ftl#L40), [`part-tool-intent`](../../plugins/piebird-sessions/core/model.ftl#L45), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`ask-form-line`](../../plugins/piebird-sessions/core/model.ftl#L73), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L41), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-form-answers`](../../plugins/piebird-sessions/core/model.ftl#L74), [`ask-form-answer`](../../plugins/piebird-sessions/core/model.ftl#L76), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`find-snippet`](../../plugins/piebird-sessions/core/model.ftl#L113), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L19), [`find-read`](../../plugins/piebird-sessions/core/model.ftl#L127), [`find-count`](../../plugins/piebird-sessions/core/model.ftl#L120), [`find-hidden-elsewhere`](../../plugins/piebird-sessions/core/model.ftl#L146), [`find-hidden`](../../plugins/piebird-sessions/core/model.ftl#L140).
 
 ## 13. A search, as raw lines
 
@@ -410,16 +426,158 @@ The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","find":"Redis","
 ### The tool's result in omp, Claude Code and Codex / desktop apps
 
 ```text
-{"type":"message","timestamp":"2026-10-11T09:04:00.000Z","message":{"role":"assistant","content":[{"type":"text","text":"Every request hits the database. Two choices before I write it:"},{"type":"toolCall","id":"ask-1","name":"ask","arguments":{"questions":[{"id":"store","question":"Where should the cache live?","options":[{"label":"In memory","description":"fastest, lost on restart"},{"label":"Redis","description":"shared across instances"}]},{"id":"ttl","question":"How long may a cached page be stale?","options":[{"label":"30 seconds"},{"label":"5 minutes"}]}]}}]}}
-{"type":"message","timestamp":"2026-10-11T09:05:00.000Z","message":{"role":"toolResult","content":[{"type":"text","text":"User answers: …"}],"toolCallId":"ask-1","toolName":"ask","details":{"results":[{"id":"store","question":"Where should the cache live?","options":["In memory","Redis"],"selectedOptions":["Redis"]},{"id":"ttl","question":"How long may a cached page be stale?","options":["30 seconds","5 minutes"],"selectedOptions":[],"customInput":"1 minute, but never for logged-in users"}]}}}
+session 01a2b3c4-5d6e
+{"type":"message","timestamp":"2026-10-11T09:04:00.000Z","message":{"role":"assistant","content":[{"type":"text","text":"Every request hits the database. Two choices before I write it:"},{"type":"toolCall","id":"ask-1","name":"ask","arguments":{"html":"<form>\n<fieldset><legend>Where should the cache live?</legend>\n<label><input type=\"radio\" name=\"store\" value=\"memory\" checked> In memory: fastest, lost on restart</label>\n<label><input type=\"radio\" name=\"store\" value=\"redis\"> Redis: shared across instances</label>\n</fieldset>\n<fieldset><legend>How long may a cached page be stale?</legend>\n<label><input type=\"radio\" name=\"ttl\" value=\"30s\" checked> 30 seconds</label>\n<label><input type=\"radio\" name=\"ttl\" value=\"5m\"> 5 minutes</label>\n</fieldset>\n</form>"}}]}}
+{"type":"message","timestamp":"2026-10-11T09:05:00.000Z","message":{"role":"toolResult","content":[{"type":"text","text":"User answers: …"}],"toolCallId":"ask-1","toolName":"ask","details":{"answers":[{"name":"store","question":"Where should the cache live?","answer":"Redis: shared across instances"},{"name":"ttl","question":"How long may a cached page be stale?","answer":"Other: 1 minute, but never for logged-in users"}]}}}
 {"type":"message","timestamp":"2026-10-11T09:09:00.000Z","message":{"role":"assistant","content":[{"type":"text","text":"Done: product pages are cached in Redis for 60 seconds and skipped when a session cookie is present. Tests pass."}]}}
 3 matches
-read one: session_read {"session":"01a2b3c4-5d6e","line":6,"before":3,"after":3,"raw":true}
+read one: session_read {"session":"01a2b3c4-5d6e","line":6,"raw":true}
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L44), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L37), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`raw-line`](../../plugins/piebird-sessions/core/model.ftl#L53), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`find-read`](../../plugins/piebird-sessions/core/model.ftl#L109), [`find-count`](../../plugins/piebird-sessions/core/model.ftl#L102).
+From [`journal-file`](../../plugins/piebird-sessions/core/model.ftl#L85), [`journal-session`](../../plugins/piebird-sessions/core/model.ftl#L86), [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`part-thinking`](../../plugins/piebird-sessions/core/model.ftl#L40), [`part-tool-intent`](../../plugins/piebird-sessions/core/model.ftl#L45), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`ask-form-line`](../../plugins/piebird-sessions/core/model.ftl#L73), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L41), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-form-answers`](../../plugins/piebird-sessions/core/model.ftl#L74), [`ask-form-answer`](../../plugins/piebird-sessions/core/model.ftl#L76), [`raw-line`](../../plugins/piebird-sessions/core/model.ftl#L57), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L19), [`find-read`](../../plugins/piebird-sessions/core/model.ftl#L127), [`find-count`](../../plugins/piebird-sessions/core/model.ftl#L120).
 
-## 14. An id two sessions start with
+## 14. A search with the entries around each match
+
+The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","find":"Redis","before":1,"after":1}`.
+
+### The tool's result in omp, Claude Code and Codex / desktop apps
+
+```text
+session 01a2b3c4-5d6e
+around the matches on lines 6, 8, 9:
+line 4 · assistant · 2026-10-11T09:02:00.000Z
+[thinking] The handler queries Postgres on every request; a read-through cache keyed by the query string should do.
+Let me look at how the handler fetches products.
+[bash] Finding where products are fetched
+
+line 6 · assistant · 2026-10-11T09:04:00.000Z
+Every request hits the database. Two choices before I write it:
+[ask]
+Where should the cache live?
+  - In memory: fastest, lost on restart (preselected)
+  - Redis: shared across instances
+How long may a cached page be stale?
+  - 30 seconds (preselected)
+  - 5 minutes
+
+line 8 · ask answer · 2026-10-11T09:05:00.000Z
+Where should the cache live?
+  - In memory: fastest, lost on restart (preselected)
+  - Redis: shared across instances
+How long may a cached page be stale?
+  - 30 seconds (preselected)
+  - 5 minutes
+answers:
+  Where should the cache live? → Redis: shared across instances
+  How long may a cached page be stale? → Other: 1 minute, but never for logged-in users
+
+line 9 · assistant · 2026-10-11T09:09:00.000Z
+Done: product pages are cached in Redis for 60 seconds and skipped when a session cookie is present. Tests pass.
+
+line 10 · user message · 2026-10-11T09:10:00.000Z
+Thanks. Also log cache hits so we can see the hit rate.
+3 matches
+```
+
+From [`journal-file`](../../plugins/piebird-sessions/core/model.ftl#L85), [`journal-session`](../../plugins/piebird-sessions/core/model.ftl#L86), [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`part-thinking`](../../plugins/piebird-sessions/core/model.ftl#L40), [`part-tool-intent`](../../plugins/piebird-sessions/core/model.ftl#L45), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`ask-form-line`](../../plugins/piebird-sessions/core/model.ftl#L73), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L41), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-form-answers`](../../plugins/piebird-sessions/core/model.ftl#L74), [`ask-form-answer`](../../plugins/piebird-sessions/core/model.ftl#L76), [`join-comma`](../../plugins/piebird-sessions/core/model.ftl#L23), [`find-around`](../../plugins/piebird-sessions/core/model.ftl#L133), [`find-count`](../../plugins/piebird-sessions/core/model.ftl#L120).
+
+## 15. A search whose matches the flags hide
+
+The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","find":"getProducts"}`.
+
+### The tool's result in omp, Claude Code and Codex / desktop apps
+
+```text
+session 01a2b3c4-5d6e
+0 matches
++2 in tool calls or results (tools: true)
+```
+
+From [`journal-file`](../../plugins/piebird-sessions/core/model.ftl#L85), [`journal-session`](../../plugins/piebird-sessions/core/model.ftl#L86), [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`part-thinking`](../../plugins/piebird-sessions/core/model.ftl#L40), [`part-tool-intent`](../../plugins/piebird-sessions/core/model.ftl#L45), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`part-tool-call`](../../plugins/piebird-sessions/core/model.ftl#L43), [`kind-tool-result`](../../plugins/piebird-sessions/core/model.ftl#L35), [`ask-form-line`](../../plugins/piebird-sessions/core/model.ftl#L73), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L41), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-form-answers`](../../plugins/piebird-sessions/core/model.ftl#L74), [`ask-form-answer`](../../plugins/piebird-sessions/core/model.ftl#L76), [`find-count`](../../plugins/piebird-sessions/core/model.ftl#L120), [`find-hidden-tools`](../../plugins/piebird-sessions/core/model.ftl#L142), [`find-hidden`](../../plugins/piebird-sessions/core/model.ftl#L140).
+
+## 16. A search for several phrases
+
+The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","find":["Redis","stale"]}`.
+
+### The tool's result in omp, Claude Code and Codex / desktop apps
+
+```text
+session 01a2b3c4-5d6e
+line 6 · assistant · 2026-10-11T09:04:00.000Z · matches "Redis"
+…choices before I write it: [ask] Where should the cache live? - In memory: fastest, lost on restart (preselected) - Redis: shared across instances How long may a cached page be stale? - 30 seconds (preselected) - 5 minutes
+
+line 8 · ask answer · 2026-10-11T09:05:00.000Z · matches "Redis"
+Where should the cache live? - In memory: fastest, lost on restart (preselected) - Redis: shared across instances How long may a cached page be stale? - 30 seconds (preselected) - 5 minutes answers: Whe…
+
+line 9 · assistant · 2026-10-11T09:09:00.000Z · matches "Redis"
+Done: product pages are cached in Redis for 60 seconds and skipped when a session cookie is present. Tests pass.
+3 matches
+read one: session_read {"session":"01a2b3c4-5d6e","line":6}
+```
+
+From [`journal-file`](../../plugins/piebird-sessions/core/model.ftl#L85), [`journal-session`](../../plugins/piebird-sessions/core/model.ftl#L86), [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`part-thinking`](../../plugins/piebird-sessions/core/model.ftl#L40), [`part-tool-intent`](../../plugins/piebird-sessions/core/model.ftl#L45), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`ask-form-line`](../../plugins/piebird-sessions/core/model.ftl#L73), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L41), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-form-answers`](../../plugins/piebird-sessions/core/model.ftl#L74), [`ask-form-answer`](../../plugins/piebird-sessions/core/model.ftl#L76), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`find-phrase`](../../plugins/piebird-sessions/core/model.ftl#L129), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L24), [`find-snippet`](../../plugins/piebird-sessions/core/model.ftl#L113), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L19), [`find-read`](../../plugins/piebird-sessions/core/model.ftl#L127), [`find-count`](../../plugins/piebird-sessions/core/model.ftl#L120).
+
+## 17. A search across sessions
+
+The agent calls `session_read` with `{"find":"cache"}`.
+
+### The tool's result in omp
+
+```text
+"cache" is in 1 of the 2 other sessions in ~/.omp/agent/sessions/-shop-api (not this one), newest first (subagents' journals, in each session's folder, aren't searched):
+
+- 01a2b3c4-5d6e · 2026-10-11T09:00:00.000Z · Add a response cache · first prompt: The /products endpoint is slow. Can you add a cache?
+7 matches · +1 elsewhere in the journal (on line 2; raw: true shows it)
+matches on lines 3 user, 4 assistant, 6 ask, 8 ask-answer, 9 assistant, 10 user, 12 assistant
+line 3 · user message · 2026-10-11T09:01:00.000Z
+The /products endpoint is slow. Can you add a cache?
+search it: session_read {"session":"01a2b3c4-5d6e","find":"cache"}
+```
+
+From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`part-thinking`](../../plugins/piebird-sessions/core/model.ftl#L40), [`part-tool-intent`](../../plugins/piebird-sessions/core/model.ftl#L45), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`ask-form-line`](../../plugins/piebird-sessions/core/model.ftl#L73), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L41), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-form-answers`](../../plugins/piebird-sessions/core/model.ftl#L74), [`ask-form-answer`](../../plugins/piebird-sessions/core/model.ftl#L76), [`find-quoted`](../../plugins/piebird-sessions/core/model.ftl#L130), [`search-scope-folder-others`](../../plugins/piebird-sessions/core/model.ftl#L157), [`find-hidden-elsewhere`](../../plugins/piebird-sessions/core/model.ftl#L146), [`find-hidden`](../../plugins/piebird-sessions/core/model.ftl#L140), [`find-count`](../../plugins/piebird-sessions/core/model.ftl#L120), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L24), [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L182), [`list-title`](../../plugins/piebird-sessions/core/model.ftl#L192), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L193), [`search-lines`](../../plugins/piebird-sessions/core/model.ftl#L170), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`find-snippet`](../../plugins/piebird-sessions/core/model.ftl#L113), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L19), [`search-call`](../../plugins/piebird-sessions/core/model.ftl#L174), [`search-found`](../../plugins/piebird-sessions/core/model.ftl#L163).
+
+### The tool's result in Claude Code
+
+```text
+"cache" is in none of the 0 other sessions in ~/.claude/projects/-home-user-shop-api (not this one) (subagents' journals, in each session's folder, aren't searched).
+```
+
+From [`find-quoted`](../../plugins/piebird-sessions/core/model.ftl#L130), [`search-scope-folder-others`](../../plugins/piebird-sessions/core/model.ftl#L157), [`search-none`](../../plugins/piebird-sessions/core/model.ftl#L164).
+
+### The tool's result in Codex / desktop apps
+
+```text
+"cache" is in 4 of the 5 sessions of every agent, newest first (subagents' journals, in each session's folder, aren't searched):
+
+- 019f0000-1111 · 2026-10-12T09:10:01.000Z · Codex · in ~/shop-api · first prompt: What did we decide about the cache yesterday?
+1 match
+line 2 · user message · 2026-10-12T09:10:01.000Z
+What did we decide about the cache yesterday?
+search it: session_read {"session":"019f0000-1111","find":"cache"}
+
+- 0c1a0de0-1111 · 2026-10-12T09:05:00.000Z · Claude Code · in ~/shop-api · first prompt: What did we decide about the cache yesterday?
+1 match
+line 1 · user message · 2026-10-12T09:05:00.000Z
+What did we decide about the cache yesterday?
+search it: session_read {"session":"0c1a0de0-1111","find":"cache"}
+
+- 01a2b3d0-1111 · 2026-10-12T09:00:00.000Z · omp · in ~/shop-api · first prompt: What did we decide about the cache yesterday?
+1 match
+line 2 · user message · 2026-10-11T09:00:00.000Z
+What did we decide about the cache yesterday?
+search it: session_read {"session":"01a2b3d0-1111","find":"cache"}
+
+- 01a2b3c4-5d6e · 2026-10-11T09:00:00.000Z · omp · in ~/shop-api · Add a response cache · first prompt: The /products endpoint is slow. Can you add a cache?
+7 matches · +1 elsewhere in the journal (on line 2; raw: true shows it)
+matches on lines 3 user, 4 assistant, 6 ask, 8 ask-answer, 9 assistant, 10 user, 12 assistant
+line 3 · user message · 2026-10-11T09:01:00.000Z
+The /products endpoint is slow. Can you add a cache?
+search it: session_read {"session":"01a2b3c4-5d6e","find":"cache"}
+```
+
+From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`part-thinking`](../../plugins/piebird-sessions/core/model.ftl#L40), [`part-tool-intent`](../../plugins/piebird-sessions/core/model.ftl#L45), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`ask-form-line`](../../plugins/piebird-sessions/core/model.ftl#L73), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L41), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-form-answers`](../../plugins/piebird-sessions/core/model.ftl#L74), [`ask-form-answer`](../../plugins/piebird-sessions/core/model.ftl#L76), [`find-quoted`](../../plugins/piebird-sessions/core/model.ftl#L130), [`search-scope-all`](../../plugins/piebird-sessions/core/model.ftl#L161), [`find-count`](../../plugins/piebird-sessions/core/model.ftl#L120), [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L182), [`list-agent`](../../plugins/piebird-sessions/core/model.ftl#L186), [`list-project`](../../plugins/piebird-sessions/core/model.ftl#L191), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L193), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L24), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`find-snippet`](../../plugins/piebird-sessions/core/model.ftl#L113), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L19), [`search-call`](../../plugins/piebird-sessions/core/model.ftl#L174), [`find-hidden-elsewhere`](../../plugins/piebird-sessions/core/model.ftl#L146), [`find-hidden`](../../plugins/piebird-sessions/core/model.ftl#L140), [`list-title`](../../plugins/piebird-sessions/core/model.ftl#L192), [`search-lines`](../../plugins/piebird-sessions/core/model.ftl#L170), [`search-found`](../../plugins/piebird-sessions/core/model.ftl#L163).
+
+## 18. An id two sessions start with
 
 The agent calls `session_read` with `{"session":"01a2b3c4","line":1}`.
 
@@ -431,9 +589,9 @@ session 01a2b3c4 matches 2 sessions; give a longer id:
   /home/user/.omp/agent/sessions/-shop-api/2026-10-11T09-00-00-000Z_01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b.jsonl — Add a response cache
 ```
 
-From [`error-ambiguous`](../../plugins/piebird-sessions/core/model.ftl#L141), [`ambiguous-file-titled`](../../plugins/piebird-sessions/core/model.ftl#L146).
+From [`error-ambiguous`](../../plugins/piebird-sessions/core/model.ftl#L210), [`ambiguous-file-titled`](../../plugins/piebird-sessions/core/model.ftl#L215).
 
-## 15. No such session
+## 19. No such session
 
 The agent calls `session_read` with `{"session":"01a9","line":1}`.
 
@@ -443,9 +601,9 @@ The agent calls `session_read` with `{"session":"01a9","line":1}`.
 session 01a9 is not in ~/.omp/agent/sessions or ~/.claude/projects or ~/.codex/sessions
 ```
 
-From [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`join-or`](../../plugins/piebird-sessions/core/model.ftl#L28), [`error-not-found`](../../plugins/piebird-sessions/core/model.ftl#L140).
+From [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`join-or`](../../plugins/piebird-sessions/core/model.ftl#L25), [`error-not-found`](../../plugins/piebird-sessions/core/model.ftl#L209).
 
-## 16. A line past the end
+## 20. A line past the end
 
 The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","line":40}`.
 
@@ -455,87 +613,62 @@ The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","line":40}`.
 /home/user/.omp/agent/sessions/-shop-api/2026-10-11T09-00-00-000Z_01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b.jsonl has 12 lines
 ```
 
-From [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L34), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L35), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L37), [`ask-question`](../../plugins/piebird-sessions/core/model.ftl#L57), [`ask-option-described`](../../plugins/piebird-sessions/core/model.ftl#L59), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L42), [`ask-picked`](../../plugins/piebird-sessions/core/model.ftl#L61), [`ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L60), [`ask-option`](../../plugins/piebird-sessions/core/model.ftl#L58), [`ask-typed`](../../plugins/piebird-sessions/core/model.ftl#L62), [`error-past-end`](../../plugins/piebird-sessions/core/model.ftl#L147).
+From [`journal-file`](../../plugins/piebird-sessions/core/model.ftl#L85), [`journal-session`](../../plugins/piebird-sessions/core/model.ftl#L86), [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-form-line`](../../plugins/piebird-sessions/core/model.ftl#L73), [`ask-form-answers`](../../plugins/piebird-sessions/core/model.ftl#L74), [`ask-form-answer`](../../plugins/piebird-sessions/core/model.ftl#L76), [`error-past-end`](../../plugins/piebird-sessions/core/model.ftl#L216).
 
-## 17. The user's words with tool calls
+## 21. The user's words with tool calls
 
 The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","user":true,"tools":true,"after":3}`.
 
 ### A tool error in omp, Claude Code and Codex / desktop apps
 
 ```text
-user shows only the user's words: leave out thinking and tools
+user shows only the user's words: leave out tools
 ```
 
-From [`error-user-with-details`](../../plugins/piebird-sessions/core/model.ftl#L151).
+From [`error-user-with-details`](../../plugins/piebird-sessions/core/model.ftl#L218).
 
-## 18. A search with before
-
-The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","find":"cache","before":2}`.
-
-### A tool error in omp, Claude Code and Codex / desktop apps
-
-```text
-find searches from line (or the start); it takes no before or after: leave them out to search, or leave find out to read a page around the line
-```
-
-From [`error-find-with-page`](../../plugins/piebird-sessions/core/model.ftl#L149).
-
-## 19. before without a line
+## 22. before without a line
 
 The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","before":2}`.
 
+### The tool's result in omp, Claude Code and Codex / desktop apps
+
+```text
+session 01a2b3c4-5d6e
+line 11 · user message · 2026-10-11T09:10:00.000Z
+Use the existing logger, not console.log.
+
+line 12 · assistant · 2026-10-11T09:12:00.000Z
+Here is the plan for logging cache hits.
+1. In src/cache/products.ts, the read-through wrapper already knows whether a key was found; it will call logger.info with the event name cache.products, the outcome (hit or miss), the key's length rather than the key itself, and the time the lookup took in milliseconds.
+2. The existing logger in src/log.ts writes JSON lines, so the hit rate can be read with the same query the dashboard uses for request latency: count hits and misses per minute and divide.
+3. Misses that fall through to Postgres keep their current span, so the slow path stays visible in traces; hits get no span, because they take under a millisecond and would only add noise.
+4. Logged-in requests skip the cache entirely, so they log 
+… [122 characters left out; whole: session_read {"session":"01a2b3c4-5d6e","line":12}] …
+ducts.test.ts will stub the logger and check one hit and one miss are logged with the right fields.
+6. No new dependency is needed, and the log volume is one line per request to /products, which the current retention handles: the busiest hour last week had about 40,000 requests.
+7. The dashboard gets a new panel, Products cache hit rate, next to the latency panel, with the same one-minute buckets and a 24-hour window by default.
+8. If the hit rate stays under 50% for an hour, the existing alert channel gets a warning, because that usually means the cache key includes something that changes on every request, such as a tracking parameter.
+If you want the key itself in the log for debugging, I can add it behind the LOG_CACHE_KEYS flag instead.
+lines 11–12 · 2 entries
+earlier: session_read {"session":"01a2b3c4-5d6e","line":11,"before":2} · later: end of session (12 lines)
+```
+
+From [`journal-file`](../../plugins/piebird-sessions/core/model.ftl#L85), [`journal-session`](../../plugins/piebird-sessions/core/model.ftl#L86), [`kind-user`](../../plugins/piebird-sessions/core/model.ftl#L31), [`part-text`](../../plugins/piebird-sessions/core/model.ftl#L39), [`part-thinking`](../../plugins/piebird-sessions/core/model.ftl#L40), [`part-tool-intent`](../../plugins/piebird-sessions/core/model.ftl#L45), [`kind-assistant`](../../plugins/piebird-sessions/core/model.ftl#L32), [`ask-form-line`](../../plugins/piebird-sessions/core/model.ftl#L73), [`part-ask`](../../plugins/piebird-sessions/core/model.ftl#L41), [`kind-ask-answer`](../../plugins/piebird-sessions/core/model.ftl#L34), [`ask-form-answers`](../../plugins/piebird-sessions/core/model.ftl#L74), [`ask-form-answer`](../../plugins/piebird-sessions/core/model.ftl#L76), [`header`](../../plugins/piebird-sessions/core/model.ftl#L30), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L19), [`part-cut-whole`](../../plugins/piebird-sessions/core/model.ftl#L53), [`page-lines`](../../plugins/piebird-sessions/core/model.ftl#L101), [`page-earlier`](../../plugins/piebird-sessions/core/model.ftl#L105), [`page-later-end`](../../plugins/piebird-sessions/core/model.ftl#L108), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L24).
+
+## 23. A line in a search across sessions
+
+The agent calls `session_read` with `{"find":"cache","line":3}`.
+
 ### A tool error in omp, Claude Code and Codex / desktop apps
 
 ```text
-before pages back from a line: give the line too (without a line, the session is read from the start)
+without a session, session_read lists this project's sessions and takes nothing else, or with find searches them and takes no line: give a session to read a line
 ```
 
-From [`error-before-without-line`](../../plugins/piebird-sessions/core/model.ftl#L148).
+From [`error-list-with-params`](../../plugins/piebird-sessions/core/model.ftl#L217).
 
-## 20. A list with a search
-
-The agent calls `session_read` with `{"find":"cache"}`.
-
-### The tool's result in omp
-
-```text
-find searches one session: pick it below, then call session_read with its session and find "cache".
-Sessions in ~/.omp/agent/sessions/-shop-api, newest first:
-- 01a2b3d0-1111-7222-8333-444455556666 · 2026-10-12T09:00:00.000Z · this session · first prompt: What did we decide about the cache yesterday?
-- 01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b · 2026-10-11T09:00:00.000Z · Add a response cache · first prompt: The /products endpoint is slow. Can you add a cache?
-- 01a2b3c4-9999-7aaa-8bbb-ccccdddd0000 · 2026-10-11T08:30:00.000Z · Fix checkout totals
-read one: session_read {"session":"01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b","user":true,"after":20}
-```
-
-From [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L117), [`list-this`](../../plugins/piebird-sessions/core/model.ftl#L118), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L126), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L27), [`list-title`](../../plugins/piebird-sessions/core/model.ftl#L125), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`list-read`](../../plugins/piebird-sessions/core/model.ftl#L127), [`list-header`](../../plugins/piebird-sessions/core/model.ftl#L113), [`find-without-session`](../../plugins/piebird-sessions/core/model.ftl#L22).
-
-### The tool's result in Claude Code
-
-```text
-find searches one session: pick it below, then call session_read with its session and find "cache".
-Sessions in ~/.claude/projects/-home-user-shop-api, newest first:
-- 0c1a0de0-1111-4222-8333-444455556666 · 2026-10-12T09:05:00.000Z · this session · first prompt: What did we decide about the cache yesterday?
-```
-
-From [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L117), [`list-this`](../../plugins/piebird-sessions/core/model.ftl#L118), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L126), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L27), [`list-header`](../../plugins/piebird-sessions/core/model.ftl#L113), [`find-without-session`](../../plugins/piebird-sessions/core/model.ftl#L22).
-
-### The tool's result in Codex / desktop apps
-
-```text
-find searches one session: pick it below, then call session_read with its session and find "cache".
-Sessions of every agent and project, newest first:
-- 019f0000-1111-7222-8333-444455556666 · 2026-10-12T09:10:01.000Z · Codex · in ~/shop-api · first prompt: What did we decide about the cache yesterday?
-- 0c1a0de0-1111-4222-8333-444455556666 · 2026-10-12T09:05:00.000Z · Claude Code · in ~/shop-api · first prompt: What did we decide about the cache yesterday?
-- 01a2b3d0-1111-7222-8333-444455556666 · 2026-10-12T09:00:00.000Z · omp · in ~/shop-api · first prompt: What did we decide about the cache yesterday?
-- 01a2b3c4-5d6e-7f80-9a1b-2c3d4e5f6a7b · 2026-10-11T09:00:00.000Z · omp · in ~/shop-api · Add a response cache · first prompt: The /products endpoint is slow. Can you add a cache?
-- 01a2b3c4-9999-7aaa-8bbb-ccccdddd0000 · 2026-10-11T08:30:00.000Z · omp · Fix checkout totals
-read one: session_read {"session":"019f0000-1111-7222-8333-444455556666","user":true,"after":20}
-```
-
-From [`list-item`](../../plugins/piebird-sessions/core/model.ftl#L117), [`list-agent`](../../plugins/piebird-sessions/core/model.ftl#L119), [`list-project`](../../plugins/piebird-sessions/core/model.ftl#L124), [`list-prompt`](../../plugins/piebird-sessions/core/model.ftl#L126), [`join-dot`](../../plugins/piebird-sessions/core/model.ftl#L27), [`list-title`](../../plugins/piebird-sessions/core/model.ftl#L125), [`next-call`](../../plugins/piebird-sessions/core/model.ftl#L20), [`list-read`](../../plugins/piebird-sessions/core/model.ftl#L127), [`list-header-all`](../../plugins/piebird-sessions/core/model.ftl#L115), [`find-without-session`](../../plugins/piebird-sessions/core/model.ftl#L22).
-
-## 21. An argument of the wrong kind
+## 24. An argument of the wrong kind
 
 The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","line":"ten"}`.
 
@@ -545,7 +678,7 @@ The agent calls `session_read` with `{"session":"01a2b3c4-5d6e","line":"ten"}`.
 line takes a whole number of 1 or more
 ```
 
-From [`error-bad-argument`](../../plugins/piebird-sessions/core/model.ftl#L152).
+From [`error-bad-argument`](../../plugins/piebird-sessions/core/model.ftl#L219).
 
 ### A tool error in Codex / desktop apps
 
@@ -553,4 +686,4 @@ From [`error-bad-argument`](../../plugins/piebird-sessions/core/model.ftl#L152).
 the arguments don't fit session_read: data/line must be integer
 ```
 
-From [`error-arguments`](../../plugins/piebird-sessions/core/model.ftl#L139).
+From [`error-arguments`](../../plugins/piebird-sessions/core/model.ftl#L208).

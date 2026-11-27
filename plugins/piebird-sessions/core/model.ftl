@@ -1,25 +1,22 @@
 ## The session_read tool: what it does, and what each argument is for.
 
-read = Read an agent's session journal (.jsonl), omp's, Claude Code's or Codex's, by session id, id prefix or path, and line. Read-only: it changes nothing. Without a session (and nothing but find): this project's sessions, or every agent's where the project isn't known, newest first, with each one's id, start, title and first prompt, to find an earlier session to read. With only a line: that entry and what it relates to (the agent text a user's message answered, an ask with its options and what was picked or typed). Without a line or find: the session from its start. before/after page by messages around the line (tool entries only with tools); find searches one session (from line when given); user keeps only the user's words; thinking/tools add the agent's thinking and tool calls; raw returns the exact journal lines (JSONL). The output ends with the next call to make. Use it to read, check or page through a session instead of opening the journal file, whose lines run to tens of thousands of characters.
+read = Read an agent's session journal (.jsonl), omp's, Claude Code's or Codex's, by session id, id prefix, subagent name or path, and line. Read-only: it changes nothing. To find what an earlier session said or decided, search them all first (find without a session), then read the line a match names; the session line names the session you are in now, not an earlier one. Without a session: this project's sessions (in a subagent, the project's, with the session it runs under marked), or every agent's where the project isn't known, newest first, with each one's id, start, title and first prompt; with find, it searches them (the project's but the session you are in; the newest 100 where the project isn't known) and lists those that hold it. It shows everything the user and the model wrote: the agent's text and thinking, each tool call as its name and the intent the agent gave it, asks with what was answered; tools adds the calls' arguments and their results; user keeps only the user's words; raw returns the exact journal lines (JSONL). With only a line: that entry whole and what it relates to (the agent text a user's message answered, an ask with its answer). Without a line or find: the session from its start, or with before alone, its last messages. before/after page by messages around the line; a part a page cuts names the call that shows its entry whole. find searches a session (from line when given; with before/after, the messages around each match) and counts matches in parts the flags hide; searches leave out earlier session_read calls and results. Every output names its session first and ends with the next call to make. Besides the text, each answer carries records for code to use: the sessions, matches, entries and lines it shows, with their kinds, and each suggested next call as arguments to pass back as they are; omp's eval gets them as the details of tool.session_read's result, the plugin's CLI prints them as output, MCP clients get only the text. Use it to read, check or page through a session instead of opening the journal file, whose lines run to tens of thousands of characters.
 
-    For filtering it doesn't do (by role, tool, time, field, or across sessions), run jq or python over the journal file; a call with only a line prints the journal's path first. Journals: omp's under ~/.omp/agent/sessions/<project>/<time>_<id>.jsonl, Claude Code's under ~/.claude/projects/<project>/<id>.jsonl, Codex's under ~/.codex/sessions/<year>/<month>/<day>/rollout-<time>-<id>.jsonl. Each line is one JSON entry; print only the fields you need, never whole lines.
-    .session = Session id, id prefix (13+ characters avoid collisions) or .jsonl path; omit to list this project's sessions
-    .line = 1-based journal line
-    .before = Messages to show before the line
-    .after = Messages to show after the line, or from the start when no line (default 5)
-    .find = Case-insensitive text to search one session for; without a session, the sessions to pick it from
+    For filtering it doesn't do (by role, tool, time, field, or inside subagents' journals), run jq or python over the journal file. Journals: omp's under ~/.omp/agent/sessions/<project>/<time>_<id>.jsonl (its subagents' in the folder beside it, <time>_<id>/<name>.jsonl), Claude Code's under ~/.claude/projects/<project>/<id>.jsonl, Codex's under ~/.codex/sessions/<year>/<month>/<day>/rollout-<time>-<id>.jsonl. Each line is one JSON entry; print only the fields you need, never whole lines.
+    .session = Session id, id prefix (13+ characters avoid collisions), subagent name or .jsonl path; omit to list this project's sessions, or with find to search them all
+    .line = 1-based journal line; alone, that entry whole
+    .before = Messages to show before the line, or before each match with find; without a line or find, the session's last messages (with after too, both count from the start)
+    .after = Messages to show after the line, or after each match with find, or from the start when no line (default 5)
+    .find = Case-insensitive text to search for, or a list of texts (any matches); in a session, from line when given; without a session, every session of this project
     .user = Only the user's messages and ask answers
-    .thinking = Include the agent's thinking
-    .tools = Include tool calls and results
+    .tools = Include tool calls' arguments and their results (without it, each call shows as its name and intent)
     .raw = Return exact journal lines instead of readable text
 
-# Added to read's description in omp only: omp's own archive searches all of its sessions, which find doesn't.
-read-in-omp = To find which of omp's own sessions mention something, search them all with archive.search(query) in eval (project: "*" for every project) rather than jq over the journals; then read and cite what it finds with session_read, by session id and line.
+# Added to read's description in omp only: omp's own archive searches the sessions of every project; find searches this project's.
+read-in-omp = To search omp's sessions of every project, not just this one, use archive.search(query) in eval with project: "*" rather than jq over the journals; then read and cite what it finds with session_read, by session id and line.
 
 # The call to make next, as the output suggests it.
 next-call = session_read { $arguments }
-# find without a session: the line before the list of sessions to pick from.
-find-without-session = find searches one session: pick it below, then call session_read with its session and find "{ $find }".
 
 ## Joining items in one line.
 
@@ -44,15 +41,22 @@ part-thinking = {"["}thinking] { $text }
 part-ask = {"["}ask]
     { $ask }
 part-tool-call = {"["}tool call] { $name } { $arguments }
+# A tool call without tools: its name and the intent the agent gave it, or its name alone.
+part-tool-intent = {"["}{ $name }] { $intent }
+part-tool-name = {"["}{ $name }]
 part-image = {"["}image]
 # A part longer than a page shows, cut in the middle so its start and end stay.
 part-cut = { $start }
     … [{ $count } characters left out] …
     { $end }
+# The same on a page, naming the call that shows the entry whole.
+part-cut-whole = { $start }
+    … [{ $count } characters left out; whole: { $call }] …
+    { $end }
 # A journal line as it is, for raw.
 raw-line = { $raw }
 
-## An ask: each question with its options, then what was picked or typed.
+## An ask before omp 18.18.3: each question with its options, then what was picked or typed.
 
 ask-question = { $id }: { $question }
 ask-option = {"  "}- { $label }
@@ -63,9 +67,23 @@ ask-typed = typed: "{ $typed }"
 ask-no-answer = no answer
 ask-text = { $text }
 
+## An ask with an HTML form (omp 18.18.3 and later): the form as text (form.ts), the agent's
+## recommendations marked (preselected), then each field's question and the user's answer.
+
+ask-form-line = { $line }
+ask-form-answers = answers:
+ask-form-answers-timed-out = answers, sent by the ask's timeout, not by the user:
+ask-form-answer = {"  "}{ $question } → { $answer }
+ask-form-no-answer = {"  "}{ $question } → no answer
+ask-form-note = {"    "}note on "{ $option }": { $text }
+
 ## A line with what it relates to (a line alone).
 
-cite-file = { $file }
+# Every output on one session starts with its journal, so its line numbers keep their file: a
+# line alone with its path (for jq or python over the file), pages and searches with the short
+# session id, or the path when no id finds the journal.
+journal-file = { $file }
+journal-session = session { $id }
 cite-answers = answers { $header }
 cite-follows = follows { $header }
 cite-text = { $text }
@@ -107,6 +125,53 @@ find-from = { $count } from line { $from }
 find-shown = { $count }, the first { $shown } shown
 find-more = more: { $call }
 find-read = read one: { $call }
+# With several phrases, the one a match is for.
+find-phrase = matches "{ $phrase }"
+find-quoted = "{ $phrase }"
+find-line-phrase = { $line } ("{ $phrase }")
+# With before or after: each window of entries, under the lines of its matches.
+find-around = around { $count ->
+        [one] the match on line
+       *[other] the matches on lines
+    } { $lines }:
+# A match the page cut out of its entry.
+find-cut-match = the match, in the part left out: { $snippet }
+# Matches in what the flags hide, each count with the flag that shows it.
+find-hidden = +{ $counts }
+find-hidden-agent = { $count } in the agent's messages (without user)
+find-hidden-tools = { $count } in tool calls or results ({ $user ->
+        [yes] tools: true, without user
+       *[no] tools: true
+    })
+find-hidden-elsewhere = { $count } elsewhere in the journal ({ $count ->
+        [one] on line
+       *[other] first on line
+    } { $line }; raw: true shows it)
+
+## A search across sessions: find without a session.
+
+search-scope-folder = { $searched ->
+        [one] { $searched } session
+       *[other] the { $searched } sessions
+    } in { $folder }
+search-scope-folder-others = { $searched ->
+        [one] { $searched } other session
+       *[other] the { $searched } other sessions
+    } in { $folder } (not this one)
+search-scope-all = the { $searched } sessions of every agent
+search-scope-all-newest = the newest { $searched } of { $total } sessions of every agent
+search-found = { $phrases } is in { $found } of { $scope }, newest first (subagents' journals, in each session's folder, aren't searched):
+search-none = { $phrases } is in none of { $scope } (subagents' journals, in each session's folder, aren't searched).
+search-more = { $more ->
+        [one] { $more } older session holds it too, not shown.
+       *[other] { $more } older sessions hold it too, not shown.
+    }
+# The lines a session's matches are on, each with its kind, to read one by its line.
+search-lines = matches on lines { $lines }{ $more ->
+        [yes] , …
+       *[no] {""}
+    }
+search-call = search it: { $call }
 
 ## The latest sessions (no session given): this project's, or every agent's where the project isn't known.
 
@@ -116,6 +181,8 @@ list-header-all = Sessions of every agent and project, newest first:
 list-header-all-older = Sessions of every agent and project, newest first ({ $shown } of { $total }):
 list-item = - { $id } · { $started }
 list-this = this session
+# In a subagent, the session it runs under (its parent, or the top-level session above a nested subagent).
+list-parent = the session this subagent runs under
 list-agent = { $agent ->
     [omp] omp
     [claude] Claude Code
@@ -129,8 +196,10 @@ list-empty = No sessions in { $folder }.
 
 ## The agent's own session, told before a prompt.
 
-self = This session: { $id } ({ $journal })
-self-forked = This session: { $id } ({ $journal }), forked from { $parent }
+self = The session you are in now: { $id } ({ $journal })
+self-forked = The session you are in now: { $id } ({ $journal }), forked from { $parent }
+# A subagent is named by its journal's name, which session_read takes; its parent by id.
+self-subagent = The session you are in now: { $name } ({ $journal }), a subagent of { $parent }
 
 ## What each error means.
 
@@ -145,12 +214,11 @@ error-ambiguous = { $more ->
 ambiguous-file = {"  "}{ $file }
 ambiguous-file-titled = {"  "}{ $file } — { $title }
 error-past-end = { $file } has { $count } lines
-error-before-without-line = before pages back from a line: give the line too (without a line, the session is read from the start)
-error-find-with-page = find searches from line (or the start); it takes no before or after: leave them out to search, or leave find out to read a page around the line
-error-list-with-params = without a session, session_read lists this project's sessions and takes nothing but find: give a session to read it
-error-user-with-details = user shows only the user's words: leave out thinking and tools
+error-list-with-params = without a session, session_read lists this project's sessions and takes nothing else, or with find searches them and takes no line: give a session to read a line
+error-user-with-details = user shows only the user's words: leave out tools
 error-bad-argument = { $name } takes { $kind ->
         [text] text
+        [phrases] text, or a list of texts
         [count] a whole number of 1 or more
        *[flag] true or false
     }

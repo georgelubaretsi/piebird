@@ -28,6 +28,15 @@ change in a new month moves them into a section for the month they were last cha
 
 ### Changed
 
+- The model page of piebird-sessions (`docs/model/`) shows its sample ask as omp writes asks
+  since 18.18.3, one HTML form, and how `session_read` shows it: the form as text, then the
+  answers.
+- The model page of piebird-sessions (`docs/model/`) shows `find`'s new results: a search across
+  the other sessions with the lines each match is on, matches the flags hide, the entries around
+  each match, and several phrases; and its other new reads: every output naming its session
+  first (short ids), thinking and each tool call's name and intent shown by default, a cut part
+  naming the call that shows it whole, `before` alone reading the session's end, the session line
+  saying it is the session the agent is in now, and the tool's new description.
 - The model page of piebird-workflow-rules (`docs/model/`) shows the `interfaces` rule's new
   part for programs that hold secrets or grant access.
 - The model page of piebird-workflow-rules (`docs/model/`) shows its rules' new parts: when
@@ -40,6 +49,13 @@ change in a new month moves them into a section for the month they were last cha
 - The model pages (`docs/model/`) name the messages an omp shell adds to a tool's description as
   it registers the tool (`tools/model-page/`): piebird-sessions's page shows `session_read`'s omp
   description, which points at omp's `archive.search`, apart from Claude Code's and Codex's.
+- Demo recording in the demo machine: a frame Tern left unwritten is skipped and the screen-text
+  check shows tesseract's whole error; a run whose omp never started keeps its clues; a clone's
+  recorder ends Tern's daemon and omp when it is done, which kept SSH open. New feature demo
+  `piebird-sessions/find`: one search across the project's sessions.
+- The screen-text check of recordings on this Mac reads frames again: tesseract gets each frame
+  on stdin, because leptonica 1.87 takes a `/tmp/…` path for the user's temp folder and found no
+  frame of a sandbox in `/tmp`.
 
 ### Fixed
 

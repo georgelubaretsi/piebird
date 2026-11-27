@@ -2,6 +2,7 @@
 import type { ModelText } from "../kit/core/model";
 import { asObject } from "./json";
 import { model } from "./model.gen";
+import type { Call } from "./records";
 import type { Flags } from "./render";
 import { ReadError } from "./text";
 
@@ -11,22 +12,25 @@ export interface ReadParams {
 	line?: number;
 	before?: number;
 	after?: number;
-	find?: string;
+	/** One phrase, or several: an entry matches when it holds any. */
+	find?: string | readonly string[];
 	user?: boolean;
-	thinking?: boolean;
 	tools?: boolean;
 	raw?: boolean;
 }
 
-const TEXTS: readonly ("session" | "find")[] = ["session", "find"];
 const COUNTS: readonly ("line" | "before" | "after")[] = ["line", "before", "after"];
-const FLAGS: readonly ("user" | "thinking" | "tools" | "raw")[] = ["user", "thinking", "tools", "raw"];
+const FLAGS: readonly ("user" | "tools" | "raw")[] = ["user", "tools", "raw"];
 
-function bad(name: string, kind: "text" | "count" | "flag"): ReadError {
+type Kind = "text" | "phrases" | "count" | "flag";
+
+function bad(name: string, kind: Kind): ReadError {
 	return new ReadError("bad-argument", model.text("error-bad-argument", { name, kind }));
 }
 
 const isText = (value: unknown): value is string => typeof value === "string";
+const isPhrases = (value: unknown): value is string | readonly string[] =>
+	isText(value) || (Array.isArray(value) && value.length > 0 && value.every(isText));
 const isCount = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 1;
 const isFlag = (value: unknown): value is boolean => typeof value === "boolean";
 
@@ -34,7 +38,7 @@ const isFlag = (value: unknown): value is boolean => typeof value === "boolean";
 function checked<T>(
 	fields: Readonly<Record<string, unknown>>,
 	name: string,
-	kind: "text" | "count" | "flag",
+	kind: Kind,
 	ok: (value: unknown) => value is T,
 ): T | undefined {
 	const value = fields[name];
@@ -47,10 +51,10 @@ function checked<T>(
 export function readParams(input: unknown): ReadParams {
 	const fields = asObject(input) ?? {};
 	const params: ReadParams = {};
-	for (const name of TEXTS) {
-		const value = checked(fields, name, "text", isText);
-		if (value !== undefined) params[name] = value;
-	}
+	const session = checked(fields, "session", "text", isText);
+	if (session !== undefined) params.session = session;
+	const find = checked(fields, "find", "phrases", isPhrases);
+	if (find !== undefined) params.find = find;
 	for (const name of COUNTS) {
 		const value = checked(fields, name, "count", isCount);
 		if (value !== undefined) params[name] = value;
@@ -65,18 +69,34 @@ export function readParams(input: unknown): ReadParams {
 export function flagsOf(params: ReadParams): Flags {
 	return {
 		user: params.user === true,
-		thinking: params.thinking === true,
 		tools: params.tools === true,
 		raw: params.raw === true,
 	};
 }
 
-/** A call for the same session with the same flags: the reader's next step. */
+/** The phrases `find` names: one, or several. */
+export function phrasesOf(params: ReadParams): readonly string[] {
+	const { find } = params;
+	if (find === undefined) return [];
+	return typeof find === "string" ? [find] : find;
+}
+
+/** A call for the same session with the same flags, as arguments: the reader's next step. */
+export function callOf(params: ReadParams, change: Pick<ReadParams, "line" | "before" | "after" | "find">): Call {
+	const flags = Object.entries(flagsOf(params)).filter(([, on]) => on);
+	const call = { session: params.session, ...change, ...Object.fromEntries(flags) };
+	return Object.fromEntries(Object.entries(call).filter(([, value]) => value !== undefined));
+}
+
+/** A call as the text prints it. */
+export function callText(call: Call): ModelText {
+	return model.text("next-call", { arguments: JSON.stringify(call) });
+}
+
+/** A call for the same session with the same flags, as the text prints it. */
 export function nextCall(
 	params: ReadParams,
 	change: Pick<ReadParams, "line" | "before" | "after" | "find">,
 ): ModelText {
-	const flags = Object.entries(flagsOf(params)).filter(([, on]) => on);
-	const call = { session: params.session, ...change, ...Object.fromEntries(flags) };
-	return model.text("next-call", { arguments: JSON.stringify(call) });
+	return callText(callOf(params, change));
 }

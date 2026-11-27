@@ -9,9 +9,8 @@
           "line": { "type": "integer", "minimum": 1 },
           "before": { "type": "integer", "minimum": 1 },
           "after": { "type": "integer", "minimum": 1 },
-          "find": { "type": "string" },
+          "find": { "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1 }] },
           "user": { "type": "boolean" },
-          "thinking": { "type": "boolean" },
           "tools": { "type": "boolean" },
           "raw": { "type": "boolean" }
         },
@@ -22,8 +21,6 @@
         "not-found",
         "ambiguous",
         "past-end",
-        "before-without-line",
-        "find-with-page",
         "list-with-params",
         "user-with-details",
         "bad-argument"

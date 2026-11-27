@@ -20,8 +20,15 @@ async function entries(name: string, lines: unknown[], params: Omit<ReadParams, 
 	const file = path.join(dir, name);
 	fs.writeFileSync(file, `${lines.map(l => JSON.stringify(l)).join("\n")}\n`);
 	const context = { roots: [], list: { kind: "folder" as const, folder: dir }, home: dir };
-	const text = await readSession(bunIo(), { session: file, after: 50, ...params }, context);
-	const blocks = text.text.split("\n\n").filter(block => block.startsWith("line "));
+	const { text } = await readSession(bunIo(), { session: file, after: 50, ...params }, context);
+	// The page starts with the journal's path (under home, as ~), then its entries: a journal outside
+	// the folders searched for an id has no session id to name it by.
+	const [first, ...page] = text.text.split("\n");
+	expect(first).toBe(`~/${name}`);
+	const blocks = page
+		.join("\n")
+		.split("\n\n")
+		.filter(block => block.startsWith("line "));
 	return blocks.map(block => {
 		const [header = "", ...rest] = block.split("\n");
 		// The page's last entry runs into its footer: "lines 2–7 · 4 entries", then the next calls.
@@ -47,17 +54,28 @@ describe("a Claude Code journal", () => {
 			line(2, "assistant", [
 				{ type: "thinking", thinking: "check the sum" },
 				{ type: "text", text: "Looking." },
-				{ type: "tool_use", id: "tu1", name: "Bash", input: { command: "cat sum.ts" } },
+				{
+					type: "tool_use",
+					id: "tu1",
+					name: "Bash",
+					input: { command: "cat sum.ts", description: "Show the sum" },
+				},
 			]),
 			line(3, "user", [{ type: "tool_result", tool_use_id: "tu1", content: "a + b" }]),
 			line(4, "user", "a side question", { isSidechain: true }),
 			line(5, "user", "<command-name>/clear</command-name>", { isMeta: true }),
 			line(6, "assistant", [{ type: "text", text: "Fixed." }]),
 		];
-		expect(await entries("claude.jsonl", journal, { thinking: true, tools: true })).toEqual([
+		expect(await entries("claude.jsonl", journal, { tools: true })).toEqual([
 			"user message: Fix the totals",
-			'assistant: [thinking] check the sum | Looking. | [tool call] Bash {"command":"cat sum.ts"}',
+			'assistant: [thinking] check the sum | Looking. | [tool call] Bash {"command":"cat sum.ts","description":"Show the sum"}',
 			"tool result (Bash): a + b",
+			"assistant: Fixed.",
+		]);
+		// By default the thinking still shows; each call by its name and description, results left out.
+		expect(await entries("claude.jsonl", journal)).toEqual([
+			"user message: Fix the totals",
+			"assistant: [thinking] check the sum | Looking. | [Bash] Show the sum",
 			"assistant: Fixed.",
 		]);
 	});
@@ -88,7 +106,7 @@ describe("a Codex journal", () => {
 			event(6, { type: "thread_name_updated", thread_name: "Notes" }),
 			event(7, { type: "user_message", message: "Thanks" }),
 		];
-		expect(await entries("codex.jsonl", journal, { thinking: true, tools: true })).toEqual([
+		expect(await entries("codex.jsonl", journal, { tools: true })).toEqual([
 			"user message: Sum up my notes",
 			"assistant: [thinking] read the file",
 			'assistant: [tool call] shell {"command":["cat","notes.txt"]}',

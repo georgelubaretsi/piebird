@@ -1,8 +1,11 @@
-// An ask, in full: the questions and options come from the agent's `ask` call, what was picked
-// or typed from the answer entry's `details.results` (one per question: `id`, `question`,
-// `options`, `selectedOptions`, `customInput`). Asks are bounded by the ask tool itself, so
-// nothing here is cut.
+// An ask, in full. omp 18.18.3 and later ask with one HTML form (the call's `html`), shown as
+// text (form.ts), and answer with `details.answers` (one per named field: `name`, `question`,
+// `answer`), `details.notes` on chosen options and `details.timedOut`. Before that, the call
+// carried `questions` (each with its options) and the answer `details.results` (one per question:
+// `id`, `question`, `options`, `selectedOptions`, `customInput`). Asks are bounded by the ask tool
+// itself, so nothing here is cut.
 import { joinText, type ModelText } from "../kit/core/model";
+import { formLines } from "./form";
 import { asArray, asObject, asString, textOf } from "./json";
 import { model } from "./model.gen";
 import { joinItems } from "./text";
@@ -78,11 +81,67 @@ function questionLines(question: Question, results: Map<string, Result> | undefi
 	];
 }
 
+/** One named field of a form, with its answer and the notes on the options chosen in it. */
+interface FieldAnswer {
+	question: string;
+	answer: string;
+	notes: { option: string; text: string }[];
+}
+
+/** A form's answers; undefined when the answer entry has none (older omp, or an error). */
+function fieldAnswersOf(details: unknown): { answers: FieldAnswer[]; timedOut: boolean } | undefined {
+	const fields = asObject(details);
+	const raw = fields?.answers;
+	if (!Array.isArray(raw)) return undefined;
+	const notes = asArray(fields?.notes).flatMap(item => {
+		const note = asObject(item);
+		return note === undefined
+			? []
+			: [{ name: textOf(note.name), option: textOf(note.option), text: textOf(note.text) }];
+	});
+	const answers = asArray(raw).flatMap(item => {
+		const field = asObject(item);
+		const question = asString(field?.question);
+		if (question === undefined) return [];
+		const name = textOf(field?.name);
+		const own = notes.filter(note => note.name === name).map(({ option, text }) => ({ option, text }));
+		return [{ question, answer: textOf(field?.answer), notes: own }];
+	});
+	return { answers, timedOut: fields?.timedOut === true };
+}
+
+function fieldAnswerLines(field: FieldAnswer): ModelText[] {
+	return [
+		field.answer === ""
+			? model.text("ask-form-no-answer", { question: field.question })
+			: model.text("ask-form-answer", { question: field.question, answer: field.answer }),
+		...field.notes.map(note => model.text("ask-form-note", note)),
+	];
+}
+
+/**
+ * A form ask: the form as text when the call is known, then each field's question and answer. An
+ * answer without field answers (cut short by a message, cancelled, an error) is shown as written.
+ */
+function formatFormAsk(html: string | undefined, answer: AskAnswer | undefined): ModelText {
+	const lines = (html === undefined ? [] : formLines(html)).map(line => model.text("ask-form-line", { line }));
+	const submitted = answer === undefined ? undefined : fieldAnswersOf(answer.details);
+	if (submitted !== undefined && submitted.answers.length > 0)
+		lines.push(
+			model.text(submitted.timedOut ? "ask-form-answers-timed-out" : "ask-form-answers"),
+			...submitted.answers.flatMap(fieldAnswerLines),
+		);
+	else if (answer?.text) lines.push(model.text("ask-text", { text: answer.text }));
+	return joinText(lines);
+}
+
 /**
  * Each question with its options; with an answer, what was picked or typed under each. The
- * questions come from the call, or from the answer's results when the call isn't known.
+ * questions come from the call, or from the answer's own record when the call isn't known.
  */
 export function formatAsk(args: unknown, answer?: AskAnswer): ModelText {
+	const html = asString(asObject(args)?.html);
+	if (html !== undefined || Array.isArray(asObject(answer?.details)?.answers)) return formatFormAsk(html, answer);
 	const results = answer === undefined ? undefined : resultsOf(answer.details);
 	let questions = questionsOf(args);
 	if (questions.length === 0 && results !== undefined) questions = [...results.values()].map(r => r.question);

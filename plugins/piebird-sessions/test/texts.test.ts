@@ -1,6 +1,7 @@
 // The texts core/model.ftl holds, each in the output that shows it, so an edit that breaks one (a
 // misspelled variable throws) fails here.
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { FIND_LIMIT } from "../core/find";
 import { PAGE_CAP } from "../core/page";
 import { at, message, Sessions } from "./fixtures";
 
@@ -16,8 +17,8 @@ const start = { type: "session", timestamp: at(0) };
 const headers = (lines: string[]) => lines.filter(line => line.startsWith("line "));
 /** A long agent text with "middle" in its middle. */
 const long = `${"a".repeat(1000)}middle${"b".repeat(1000)}`;
-/** The read-one step after a search that found line 2, with `raw` when the search had it. */
-const readOne = (raw: string) => `read one: session_read {"session":"01a0bbbb","line":2,"before":3,"after":3${raw}}`;
+/** The read-one step after a search that found line 2: that line alone, with `raw` when the search had it. */
+const readOne = (raw: string) => `read one: session_read {"session":"01a0bbbb","line":2${raw}}`;
 
 describe("the texts each output shows", () => {
 	test("a line names its kind: images, other messages, other entries, unparsable lines", async () => {
@@ -41,43 +42,47 @@ describe("the texts each output shows", () => {
 		expect(await line(5)).toEqual(["line 5 · other (unparsable) · ", ""]);
 	});
 
-	test("long texts: a page cuts them in the middle, a reply keeps the end of what it answered", async () => {
+	test("long texts: a page cuts them in the middle and names the call for the whole entry, which shows it whole", async () => {
 		sessions.write("01a0bbbb", [
 			start,
 			message(1, "assistant", [{ type: "text", text: long }]),
 			message(2, "user", "ok"),
 		]);
 		const page = await sessions.read({ session: "01a0bbbb", line: 2, before: 1 });
-		expect(page.slice(0, 4)).toEqual([
+		expect(page.slice(1, 5)).toEqual([
 			`line 2 · assistant · ${at(1)}`,
 			"a".repeat(750),
-			"… [506 characters left out] …",
+			'… [506 characters left out; whole: session_read {"session":"01a0bbbb","line":2}] …',
 			"b".repeat(750),
 		]);
+		const whole = await sessions.read({ session: "01a0bbbb", line: 2 });
+		expect(whole.slice(1, 3)).toEqual([`line 2 · assistant · ${at(1)}`, long]);
 		const reply = await sessions.read({ session: "01a0bbbb", line: 3 });
 		expect(reply.slice(-3, -1)).toEqual([`answers line 2 · assistant · ${at(1)}`, `…${long.slice(-1500)}`]);
 	});
 
-	test("find shows a snippet of the match, raw lines with raw, and how to read on past 50 matches", async () => {
+	test(`find shows a snippet of the match, raw lines with raw, and how to read on past ${FIND_LIMIT} matches`, async () => {
 		const journal = sessions.write("01a0bbbb", [
 			start,
 			message(1, "assistant", [{ type: "text", text: long }]),
 			...Array.from({ length: 60 }, (_, index) => message(2, "user", `filler ${index}`)),
 		]);
 		expect(await sessions.read({ session: "01a0bbbb", find: "middle" })).toEqual([
+			sessions.heading("01a0bbbb"),
 			`line 2 · assistant · ${at(1)}`,
 			`…${"a".repeat(120)}middle${"b".repeat(120)}…`,
 			"1 match",
 			readOne(""),
 		]);
 		expect(await sessions.read({ session: "01a0bbbb", find: "middle", raw: true })).toEqual([
+			sessions.heading("01a0bbbb"),
 			journal[1],
 			"1 match",
 			readOne(',"raw":true'),
 		]);
 		expect((await sessions.read({ session: "01a0bbbb", find: "filler" })).slice(-2)).toEqual([
-			"60 matches, the first 50 shown",
-			'more: session_read {"session":"01a0bbbb","line":53,"find":"filler"} · read one: session_read {"session":"01a0bbbb","line":3,"before":3,"after":3}',
+			`60 matches, the first ${FIND_LIMIT} shown`,
+			`more: session_read {"session":"01a0bbbb","line":${FIND_LIMIT + 3},"find":"filler"} · read one: session_read {"session":"01a0bbbb","line":3}`,
 		]);
 	});
 
@@ -94,7 +99,7 @@ describe("the texts each output shows", () => {
 			"  - Yes",
 			"no answer in the next 200 lines",
 		]);
-		expect((await sessions.read({ session: "01a0bbbb", line: 2, before: 1 })).slice(0, 4)).toEqual([
+		expect((await sessions.read({ session: "01a0bbbb", line: 2, before: 1 })).slice(1, 5)).toEqual([
 			`line 2 · assistant · ${at(1)}`,
 			"[ask]",
 			"go: Go?",
@@ -116,6 +121,7 @@ describe("the texts each output shows", () => {
 
 		sessions.write("01a0b000", [start, message(1, "assistant", [{ type: "text", text: "hi" }])]);
 		expect(await sessions.read({ session: "01a0b000", user: true, after: 5 })).toEqual([
+			sessions.heading("01a0b000"),
 			"no entries to show · end of session (2 lines)",
 		]);
 	});

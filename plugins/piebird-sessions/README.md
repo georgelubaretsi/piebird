@@ -25,14 +25,18 @@ Codex, ChatGPT and Claude on a Mac or a Windows PC: the piebird installer
 ## What it adds
 
 - `session_read`: this project's sessions, newest first, with each one's title and first prompt;
-  one entry and what it relates to (the message a reply answers, a question with its options and
-  what you picked or typed); pages of messages around a line; a search; only your own words; or
-  the raw lines. Each answer ends with the next call to make. It reads every agent's journals,
-  whichever agent asks. In omp, its description points the agent at omp's own `archive.search`
-  to find which sessions mention something across all of them.
+  everything you and the model wrote (its text and thinking, each tool call by name and intent, a question
+  with its options and what you picked or typed), tool calls' arguments and results when asked;
+  one entry whole and what it relates to; pages of messages around a line, or a session's last
+  ones; a search in one session or across all of the project's, which also says what it found in
+  parts it doesn't show; only your own words; or the raw lines. Each answer names the session,
+  with short ids, and ends with the next call to make. It reads every agent's journals, whichever
+  agent asks. In omp, its description points the agent at omp's own `archive.search` to search
+  omp's sessions of every project.
 - A line telling the agent its own session id and journal, so it can cite where you said
-  something: in omp, in the chat before the agent's first turn and after a fork or compaction; in
-  Claude Code, in the conversation's context.
+  something: in omp, in the chat before the agent's first turn and after a fork or compaction,
+  and for a subagent with the session it runs under; in Claude Code, in the conversation's
+  context.
 
 It reads; it never changes a journal. Journals of hundreds of megabytes are read as they stream,
 never held whole.

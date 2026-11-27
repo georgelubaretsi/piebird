@@ -7,8 +7,10 @@ import { joinText, type ModelText } from "../kit/core/model";
 import { headLines, type Opener } from "./formats/journal";
 import { contentText, messageOf } from "./journal";
 import { asObject, asString, type JsonObject, parseLine } from "./json";
-import { HEAD, openerOf, type Roots, sessionIdOf } from "./lookup";
+import { HEAD, openerOf, type Roots, sessionIdOf, shortId } from "./lookup";
 import { model } from "./model.gen";
+import { callText } from "./params";
+import type { Call, ListRecord, Read, SessionRecord } from "./records";
 import { joinItems, shownPath } from "./text";
 
 /** Sessions listed at most; older ones are counted. */
@@ -16,13 +18,18 @@ export const LIST_LIMIT = 20;
 /** Characters of a first prompt shown. */
 const PROMPT_LENGTH = 100;
 
-/** Where the sessions to list are: this project's folder of them, or every agent's. */
-export type ListSource = { kind: "folder"; folder: string; current?: string } | { kind: "all"; roots: Roots };
+/**
+ * Where the sessions to list are: this project's folder of them, or every agent's. `current` is
+ * this session's journal; `parent`, in a subagent, the journal of the session it runs under.
+ */
+export type ListSource =
+	| { kind: "folder"; folder: string; current?: string; parent?: string }
+	| { kind: "all"; roots: Roots };
 
 type Agent = keyof Roots;
 const AGENTS: readonly Agent[] = ["omp", "claude", "codex"];
 
-interface Journal {
+export interface Journal {
 	file: string;
 	id: string;
 	/** From omp's file name, when it has one. */
@@ -99,21 +106,53 @@ async function head(open: Opener): Promise<Head> {
 	return found;
 }
 
-async function item(io: Io, journal: Journal, at: { current?: string; home: string }): Promise<ModelText> {
-	const { title, prompt, started, project } = await head(openerOf(io, journal.file));
+/** This session's journal and its parent's, to mark them in the list. */
+export interface Marks {
+	current?: string;
+	parent?: string;
+}
+
+function sessionRecord(journal: Journal, found: Head, marks: Marks): SessionRecord {
+	return {
+		id: shortId(journal.id) ?? journal.id,
+		file: journal.file,
+		started: journal.started ?? found.started ?? null,
+		title: found.title ?? null,
+		prompt: found.prompt ?? null,
+		agent: journal.agent ?? null,
+		project: found.project ?? null,
+		current: journal.file === marks.current,
+		parent: journal.file === marks.parent,
+	};
+}
+
+/** The list's line for a session; the agent and project only in a list of every agent's. */
+function itemText(record: SessionRecord, home: string): ModelText {
+	const { title, prompt, agent, project } = record;
 	const parts = [
-		model.text("list-item", { id: journal.id, started: journal.started ?? started ?? "" }),
-		...(journal.file === at.current ? [model.text("list-this")] : []),
-		...(journal.agent ? [model.text("list-agent", { agent: journal.agent })] : []),
-		...(journal.agent && project ? [model.text("list-project", { project: shownPath(project, at.home) })] : []),
+		model.text("list-item", { id: record.id, started: record.started ?? "" }),
+		...(record.current ? [model.text("list-this")] : []),
+		...(record.parent ? [model.text("list-parent")] : []),
+		...(agent ? [model.text("list-agent", { agent })] : []),
+		...(agent && project ? [model.text("list-project", { project: shownPath(project, home) })] : []),
 		...(title ? [model.text("list-title", { title })] : []),
 		...(prompt ? [model.text("list-prompt", { prompt })] : []),
 	];
 	return joinItems(parts, "join-dot") ?? parts[0];
 }
 
+/** A session as a list shows it, and its record. */
+export async function item(
+	io: Io,
+	journal: Journal,
+	at: Marks & { home: string },
+): Promise<{ text: ModelText; record: SessionRecord }> {
+	const record = sessionRecord(journal, await head(openerOf(io, journal.file)), at);
+	return { text: itemText(record, at.home), record };
+}
+
 /** The sessions to list, newest first. */
-async function journalsOf(io: Io, source: ListSource): Promise<Journal[]> {
+export async function journalsOf(io: Io, source: ListSource): Promise<Journal[]> {
 	if (source.kind === "folder")
 		return newestFirst(((await io.list(source.folder)) ?? []).flatMap(e => journalOf(source.folder, e) ?? []));
 	const all: Journal[] = [];
@@ -143,19 +182,25 @@ function empty(source: ListSource, home: string): ModelText {
 }
 
 /** The sessions as the operation shows them. */
-export async function listSessions(io: Io, source: ListSource, home: string): Promise<ModelText> {
+export async function listSessions(io: Io, source: ListSource, home: string): Promise<Read<ListRecord>> {
 	const journals = await journalsOf(io, source);
-	if (journals.length === 0) return empty(source, home);
-	const current = source.kind === "folder" ? source.current : undefined;
+	if (journals.length === 0)
+		return { text: empty(source, home), data: { output: "list", sessions: [], older: 0, read: null } };
+	const marks: Marks = source.kind === "folder" ? source : {};
 	const listed = journals.slice(0, LIST_LIMIT);
-	const items: ModelText[] = [];
-	for (const j of listed) items.push(await item(io, j, { ...(current === undefined ? {} : { current }), home }));
-	const other = listed.find(j => j.file !== current);
-	const read =
-		other &&
-		model.text("list-read", {
-			call: model.text("next-call", { arguments: JSON.stringify({ session: other.id, user: true, after: 20 }) })
-				.text,
-		});
-	return joinText([header(source, home, listed.length, journals.length), ...items, ...(read ? [read] : [])]);
+	const items: { text: ModelText; record: SessionRecord }[] = [];
+	for (const j of listed) items.push(await item(io, j, { ...marks, home }));
+	const other = items.find(i => !i.record.current);
+	const read: Call | undefined = other && { session: other.record.id, user: true, after: 20 };
+	const readText = read && model.text("list-read", { call: callText(read).text });
+	const heading = header(source, home, listed.length, journals.length);
+	return {
+		text: joinText([heading, ...items.map(i => i.text), ...(readText ? [readText] : [])]),
+		data: {
+			output: "list",
+			sessions: items.map(i => i.record),
+			older: journals.length - listed.length,
+			read: read ?? null,
+		},
+	};
 }

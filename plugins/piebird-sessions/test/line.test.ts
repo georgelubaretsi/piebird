@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { resolveSession } from "../core/lookup";
 import { bunIo } from "../kit/bun/io";
-import { failure, Sessions } from "./fixtures";
+import { at, failure, message, Sessions, writePages } from "./fixtures";
 
 let sessions: Sessions;
 
@@ -169,14 +169,36 @@ describe("session_read with only a line", () => {
 	});
 
 	test("refuses parameters that contradict each other", async () => {
-		expect(await failure(sessions.read({ session: "01a0aaaa", before: 2 }))).toContain(
-			"before pages back from a line",
-		);
 		expect(await failure(sessions.read({ session: "01a0aaaa", user: true, tools: true, after: 1 }))).toContain(
 			"user shows only the user's words",
 		);
-		expect(await failure(sessions.read({ session: "01a0aaaa", line: 3, find: "x", after: 1 }))).toContain(
-			"it takes no before or after",
-		);
+		expect(await failure(sessions.read({ line: 3, find: "x" }))).toContain("takes no line");
+	});
+
+	test("a line alone shows that entry whole: its thinking always, its tool calls by intent or with tools whole", async () => {
+		writePages(sessions);
+		const thinking = await sessions.read({ session: "01a0cccc", line: 3 });
+		expect(thinking.slice(1, -1)).toEqual([`line 3 · assistant · ${at(2)}`, "[thinking] pondering", "first reply"]);
+		const command = "x".repeat(2000);
+		sessions.write("01a0eeee", [
+			{ type: "session", timestamp: at(0) },
+			message(1, "assistant", [
+				{ type: "toolCall", id: "c", name: "bash", intent: "Printing the long command", arguments: { command } },
+				{ type: "toolCall", id: "d", name: "read", arguments: { i: "Reading the notes", path: "notes.md" } },
+				{ type: "toolCall", id: "e", name: "grep", arguments: { pattern: "x" } },
+			]),
+			message(2, "toolResult", [{ type: "text", text: "y".repeat(2000) }], { toolCallId: "c", toolName: "bash" }),
+		]);
+		const named = await sessions.read({ session: "01a0eeee", line: 2 });
+		expect(named.slice(1, -1)).toEqual([
+			`line 2 · assistant · ${at(1)}`,
+			"[bash] Printing the long command",
+			"[read] Reading the notes",
+			"[grep]",
+		]);
+		const call = await sessions.read({ session: "01a0eeee", line: 2, tools: true });
+		expect(call.slice(1, 3)).toEqual([`line 2 · assistant · ${at(1)}`, `[tool call] bash {"command":"${command}"}`]);
+		const result = await sessions.read({ session: "01a0eeee", line: 3 });
+		expect(result.slice(1, -1)).toEqual([`line 3 · tool result (bash) · ${at(2)}`, "y".repeat(2000)]);
 	});
 });

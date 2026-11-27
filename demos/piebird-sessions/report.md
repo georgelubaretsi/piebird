@@ -6,15 +6,15 @@ A failed call, or calls the task didn't need, mean the agent stumbled on somethi
 
 | Agent | Prompt | Seconds | Tool calls | Failed |
 | --- | --- | --- | --- | --- |
-| omp | What did I decide about the cart cache in my previous session here? | 8 | 2 | 0 |
-| omp | Quote my exact words from it, with the session and line. | 4 | 0 | 0 |
-| Claude Code | What did I decide about the cart cache in my previous session here? | 8 | 2 | 0 |
-| Codex | What did I decide about the cart cache in my previous session here? | 16 | 3 | 0 |
+| omp | What did I decide about the cart cache in my previous session here? | 7 | 2 | 0 |
+| omp | Quote my exact words from it, with the session and line. | 2 | 0 | 0 |
+| Claude Code | What did I decide about the cart cache in my previous session here? | 13 | 2 | 0 |
+| Codex | What did I decide about the cart cache in my previous session here? | 13 | 3 | 0 |
 
 ## omp: What did I decide about the cart cache in my previous session here?
 
-1. `session_read`: Listing sessions for this project
-2. `session_read`: Reading prior session's user messages about cart cache
+1. `session_read`: Finding cart cache decision in previous session
+2. `session_read`: Reading the cart cache decision in the previous session
 
 ## omp: Quote my exact words from it, with the session and line.
 
@@ -27,6 +27,6 @@ No tool calls.
 
 ## Codex: What did I decide about the cart cache in my previous session here?
 
-1. `exec`: const ts = ALL_TOOLS.filter(x=>/search|history|session|memory/i.test(x.name+" "+
-2. `exec`: text(await tools.mcp__piebird_sessions__session_read({find:"cart"}));
-3. `exec`: text(await tools.mcp__piebird_sessions__session_read({session:"01a138e5-9bc4-71b
+1. `exec`: const ts = ALL_TOOLS.filter(x=>/session|history/i.test(x.name+" "+x.description)
+2. `exec`: text(await tools.mcp__piebird_sessions__session_read({find:["cart","cache"],afte
+3. `exec`: text(await tools.mcp__piebird_sessions__session_read({session:"01a2004f-11b5",li

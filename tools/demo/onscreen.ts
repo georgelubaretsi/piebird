@@ -12,9 +12,16 @@ function sampled(frames: readonly Frame[], every: number): Frame[] {
 }
 
 async function textOf(path: string): Promise<string> {
-	const proc = Bun.spawn(["tesseract", path, "-"], { stdout: "pipe", stderr: "ignore" });
-	const [text, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-	if (code !== 0) throw new Error(`tesseract couldn't read ${path}`);
+	// The frame goes in on stdin: given a path, leptonica (1.87) reads `/tmp/…` as the user's temp
+	// folder, finds no image there, and tesseract fails on every frame of a sandbox in /tmp.
+	const proc = Bun.spawn(["tesseract", "stdin", "-"], { stdin: Bun.file(path), stdout: "pipe", stderr: "pipe" });
+	const [text, err, code] = await Promise.all([
+		new Response(proc.stdout).text(),
+		new Response(proc.stderr).text(),
+		proc.exited,
+	]);
+	// All of stderr: the last line is a generic "Error during processing."; the cause comes before it.
+	if (code !== 0) throw new Error(`tesseract couldn't read ${path}:\n${err.trim()}`);
 	return text;
 }
 

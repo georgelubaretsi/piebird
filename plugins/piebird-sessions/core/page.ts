@@ -4,14 +4,17 @@
 import { joinText, type ModelText } from "../kit/core/model";
 import type { Item, Journal } from "./journal";
 import { model } from "./model.gen";
-import { flagsOf, nextCall, type ReadParams } from "./params";
-import { AskCalls, type Flags, formatEntry, type Rendered, renderItem } from "./render";
+import { callOf, callText, flagsOf, nextCall, type ReadParams } from "./params";
+import { type Call, type PageRecord, PREVIEW, type Read } from "./records";
+import { AskCalls, type Flags, formatEntry, previewOf, type Rendered, renderItem } from "./render";
 import { joinItems } from "./text";
 
-/** A readable page stops at the entry boundary before this many characters; raw pages aren't capped. */
+/** A page, readable or raw, stops at the entry boundary before this many characters (one entry at least). */
 export const PAGE_CAP = 20000;
 /** Messages in a page when the call names no count. */
 export const PAGE = 5;
+/** Characters a page's records keep of all its entries' previews together. */
+const PREVIEW_BUDGET = 4000;
 
 interface Collected {
 	before: Rendered[];
@@ -33,8 +36,13 @@ async function renderableAhead(journal: Journal, flags: Flags, asks: AskCalls): 
 interface Wanted {
 	before: number;
 	after: number;
-	/** The line the page is around; 0 for a page from the start. */
+	/** The line the page is around; 0 for a page from the start, infinity for one at the end. */
 	target: number;
+}
+
+/** `before` without a line: the session's last entries. */
+function fromEnd(params: ReadParams): boolean {
+	return params.line === undefined && params.before !== undefined;
 }
 
 type Render = (item: Item, force: boolean) => Rendered | undefined;
@@ -57,7 +65,8 @@ function noteFrom(found: Collected, item: Item, want: Wanted, render: Render): b
 
 async function collect(journal: Journal, params: ReadParams, flags: Flags): Promise<Collected> {
 	const asks = new AskCalls();
-	const want: Wanted = { before: params.before ?? 0, after: params.after ?? 0, target: params.line ?? 0 };
+	const target = params.line ?? (fromEnd(params) ? Number.POSITIVE_INFINITY : 0);
+	const want: Wanted = { before: params.before ?? 0, after: params.after ?? 0, target };
 	const render: Render = (item, force) => renderItem(item, { ...flags, force }, asks);
 	const found: Collected = { before: [], after: [], reachedEnd: true };
 	for (let item = await journal.next(); item !== undefined; item = await journal.next()) {
@@ -111,38 +120,63 @@ function leftOut({ entries, low, high }: Page): ModelText | undefined {
 }
 
 // The call for the entries before the page; undefined at the start of the session.
-function earlierCall(page: Page, params: ReadParams): ModelText | undefined {
+function earlierCall(page: Page, params: ReadParams): Call | undefined {
 	const first = page.entries[page.low].line;
 	const [wantBefore, wantAfter] = [params.before ?? 0, params.after ?? 0];
 	const fullBefore = wantBefore === 0 ? first > 1 : page.found.before.length === wantBefore;
-	const more = page.low > 0 || (params.line !== undefined && fullBefore);
-	return more ? nextCall(params, { line: first, before: wantBefore || wantAfter || PAGE }) : undefined;
+	const more = page.low > 0 || ((params.line !== undefined || fromEnd(params)) && fullBefore);
+	return more ? callOf(params, { line: first, before: wantBefore || wantAfter || PAGE }) : undefined;
 }
 
 // The call for the entries after the page; undefined at the end of the session.
-function laterCall(page: Page, params: ReadParams): ModelText | undefined {
+function laterCall(page: Page, params: ReadParams): Call | undefined {
 	const more = page.high < page.entries.length - 1 || !page.found.reachedEnd;
 	const after = params.after ?? params.before ?? PAGE;
-	return more ? nextCall(params, { line: page.entries[page.high].line, after }) : undefined;
+	return more ? callOf(params, { line: page.entries[page.high].line, after }) : undefined;
 }
 
-function navigation(page: Page, params: ReadParams, length: number): ModelText {
-	const earlier = earlierCall(page, params);
-	const later = laterCall(page, params);
+function navigation(earlier: Call | undefined, later: Call | undefined, length: number): ModelText {
 	return model.text("join-dot", {
-		a: (earlier ? model.text("page-earlier", { call: earlier.text }) : model.text("page-earlier-start")).text,
-		b: (later ? model.text("page-later", { call: later.text }) : model.text("page-later-end", { length })).text,
+		a: (earlier ? model.text("page-earlier", { call: callText(earlier).text }) : model.text("page-earlier-start"))
+			.text,
+		b: (later ? model.text("page-later", { call: callText(later).text }) : model.text("page-later-end", { length }))
+			.text,
 	});
 }
 
-export async function pageEntries(journal: Journal, params: ReadParams): Promise<ModelText> {
+function pageRecord(journal: Journal, params: ReadParams): PageRecord {
+	const session = params.session ?? "";
+	return {
+		output: "page",
+		session,
+		file: journal.file,
+		entries: [],
+		first: null,
+		last: null,
+		earlier: null,
+		later: null,
+	};
+}
+
+/** The page `params` ask for, after the heading naming its journal. */
+export async function pageEntries(journal: Journal, params: ReadParams, heading: ModelText): Promise<Read<PageRecord>> {
 	const found = await collect(journal, params, flagsOf(params));
 	const entries = [...found.before, ...(found.target ? [found.target] : []), ...found.after];
-	if (entries.length === 0) return model.text("page-empty", { length: journal.count });
+	if (entries.length === 0)
+		return {
+			text: joinText([heading, model.text("page-empty", { length: journal.count })]),
+			data: pageRecord(journal, params),
+		};
 	const raw = params.raw === true;
-	const blocks = entries.map(entry => (raw ? model.text("raw-line", { raw: entry.raw }) : formatEntry(entry)));
-	const sizes = blocks.map(b => b.text);
-	const { low, high } = raw ? { low: 0, high: entries.length - 1 } : pageRange(sizes, found.before.length);
+	// A part cut short names the call that shows its entry whole: the line alone, with these flags.
+	const whole = (line: number) => nextCall(params, { line }).text;
+	const blocks = entries.map(entry => (raw ? model.text("raw-line", { raw: entry.raw }) : formatEntry(entry, whole)));
+	// The page grows from the line, from the start, or back from the end.
+	const pivot = found.target === undefined && fromEnd(params) ? entries.length - 1 : found.before.length;
+	const { low, high } = pageRange(
+		blocks.map(b => b.text),
+		pivot,
+	);
 	const page: Page = { entries, low, high, found };
 	const shown = joinText(blocks.slice(low, high + 1), raw ? "line" : "paragraph");
 	const range = model.text("page-lines", {
@@ -151,5 +185,26 @@ export async function pageEntries(journal: Journal, params: ReadParams): Promise
 		count: high - low + 1,
 	});
 	const cap = leftOut(page);
-	return joinText([shown, range, ...(cap ? [cap] : []), navigation(page, params, journal.count)]);
+	const [earlier, later] = [earlierCall(page, params), laterCall(page, params)];
+	const text = joinText([heading, shown, range, ...(cap ? [cap] : []), navigation(earlier, later, journal.count)]);
+	// Previews share a budget, so a page of many short entries keeps its records small.
+	const length = Math.min(PREVIEW, Math.floor(PREVIEW_BUDGET / (high - low + 1)));
+	const records = entries.slice(low, high + 1).map(entry => ({
+		line: entry.line,
+		kind: entry.entryKind,
+		timestamp: entry.timestamp || null,
+		tools: entry.tools,
+		preview: previewOf(entry, raw, length),
+	}));
+	return {
+		text,
+		data: {
+			...pageRecord(journal, params),
+			entries: records,
+			first: entries[low].line,
+			last: entries[high].line,
+			earlier: earlier ?? null,
+			later: later ?? null,
+		},
+	};
 }

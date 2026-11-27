@@ -6,12 +6,12 @@ A failed call, or calls the task didn't need, mean the agent stumbled on somethi
 
 | Agent | Prompt | Seconds | Tool calls | Failed |
 | --- | --- | --- | --- | --- |
-| omp | Which sessions have I had in this project before this one? | 5 | 1 | 0 |
-| omp | And what's the id of this session? | 1 | 0 | 0 |
+| omp | Which sessions have I had in this project before this one? | 6 | 1 | 0 |
+| omp | And what's the id of this session? | 2 | 0 | 0 |
 
 ## omp: Which sessions have I had in this project before this one?
 
-1. `session_read`: Listing past sessions for this project
+1. `session_read`: Listing this project's sessions
 
 ## omp: And what's the id of this session?
 

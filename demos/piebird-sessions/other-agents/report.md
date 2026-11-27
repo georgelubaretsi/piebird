@@ -6,13 +6,12 @@ A failed call, or calls the task didn't need, mean the agent stumbled on somethi
 
 | Agent | Prompt | Seconds | Tool calls | Failed |
 | --- | --- | --- | --- | --- |
-| omp | I worked on this project in Claude Code and in Codex. What did I decide in each? | 17 | 6 | 0 |
+| omp | I worked on this project in Claude Code and in Codex. What did I decide in each? | 12 | 5 | 0 |
 
 ## omp: I worked on this project in Claude Code and in Codex. What did I decide in each?
 
-1. `session_read`: Listing project sessions across agents
-2. `bash`: Locating Claude Code and Codex session journals
-3. `session_read`: Reading Claude Code session decisions
-4. `session_read`: Reading Codex session decisions
-5. `session_read`: Reading full Claude Code session
-6. `session_read`: Reading full Codex session
+1. `session_read`: Listing this project's prior sessions
+2. `bash`: Locating Claude Code and Codex journals for shop-api
+3. `session_read`: Reading Claude Code session for decisions
+4. `session_read`: Reading Codex session for decisions
+5. `session_read`: Reading the rest of the Claude Code session

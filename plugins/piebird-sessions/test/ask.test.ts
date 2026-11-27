@@ -100,7 +100,7 @@ function writeAsk(answered: boolean): void {
 	]);
 }
 
-describe("session_read and asks", () => {
+describe("session_read and asks before omp 18.18.3", () => {
 	test("the answer's line shows the whole ask: every question, its options and what was picked or typed", async () => {
 		writeAsk(true);
 		const lines = await sessions.read({ session: "01a0eeee", line: 5 });
@@ -154,6 +154,119 @@ describe("session_read and asks", () => {
 			"  - SQLite",
 			"  - Postgres",
 			"  picked: Postgres",
+		]);
+	});
+});
+
+// omp 18.18.3 and later: one HTML form, answered field by field in `details.answers`.
+const longContext = `Every request hits the database. ${"The product page runs four queries per view. ".repeat(40)}`;
+const FORM = `<form><p>${longContext}</p><fieldset><legend>Where should the cache live?</legend>
+<label><input type="radio" name="store" value="memory"> In memory</label>
+<label><input type="radio" name="store" value="redis" checked> Redis</label></fieldset>
+<label>Anything else? <textarea name="notes"></textarea></label></form>`;
+const formBlock = [
+	longContext.trim(),
+	"Where should the cache live?",
+	"  - In memory",
+	"  - Redis (preselected)",
+	"Anything else? [text]",
+];
+const formDetails = {
+	answers: [
+		{ name: "store", question: "Where should the cache live?", answer: "In memory" },
+		{ name: "notes", question: "Anything else?", answer: "" },
+	],
+	notes: [
+		{
+			name: "store",
+			question: "Where should the cache live?",
+			option: "In memory",
+			value: "memory",
+			text: "one instance only",
+		},
+	],
+};
+const answerBlock = [
+	"answers:",
+	"  Where should the cache live? → In memory",
+	'    note on "In memory": one instance only',
+	"  Anything else? → no answer",
+];
+
+function writeFormAsk(answer: { text: string; details: unknown } | undefined): void {
+	sessions.write("01a0dddd", [
+		{ type: "session", timestamp: at(0) },
+		message(1, "user", "set it up"),
+		message(2, "assistant", [
+			{ type: "text", text: "A few choices first." },
+			{ type: "toolCall", id: "ask-1", name: "ask", arguments: { html: FORM } },
+		]),
+		...(answer
+			? [
+					message(4, "toolResult", [{ type: "text", text: answer.text }], {
+						toolCallId: "ask-1",
+						toolName: "ask",
+						details: answer.details,
+					}),
+				]
+			: []),
+		message(5, "user", "thanks"),
+	]);
+}
+
+describe("session_read and HTML-form asks", () => {
+	test("the question's line shows the form as text, then each field's answer and its notes", async () => {
+		writeFormAsk({ text: "User answers: …", details: formDetails });
+		const lines = await sessions.read({ session: "01a0dddd", line: 3 });
+		expect(lines.slice(1, -1)).toEqual([
+			`line 3 · ask question · ${at(2)}`,
+			"A few choices first.",
+			...formBlock,
+			...answerBlock,
+			`answered on line 4 · ${at(4)}`,
+		]);
+	});
+
+	test("a page shows the answer whole after its form, however long the form", async () => {
+		writeFormAsk({ text: "User answers: …", details: formDetails });
+		const lines = await sessions.read({ session: "01a0dddd", line: 4, before: 1 });
+		const answer = lines.slice(lines.indexOf(`line 4 · ask answer · ${at(4)}`) + 1, -2);
+		expect(answer).toEqual([...formBlock, ...answerBlock]);
+		expect(lines.join("\n")).not.toContain("characters left out");
+	});
+
+	test("answers the timeout sent say so", async () => {
+		writeFormAsk({ text: "User answers: …", details: { ...formDetails, timedOut: true } });
+		const lines = await sessions.read({ session: "01a0dddd", line: 4 });
+		expect(lines).toContain("answers, sent by the ask's timeout, not by the user:");
+		expect(lines).not.toContain("answers:");
+	});
+
+	test("an ask cut short by a message shows the form and the answer's own text", async () => {
+		writeFormAsk({ text: "Ask interrupted by message", details: {} });
+		const lines = await sessions.read({ session: "01a0dddd", line: 4 });
+		expect(lines.slice(1, -1)).toEqual([
+			`line 4 · ask answer · ${at(4)}`,
+			`answers line 3 · ask question · ${at(2)}`,
+			...formBlock,
+			"Ask interrupted by message",
+		]);
+	});
+
+	test("an answer whose call isn't in the journal shows its questions and answers", async () => {
+		sessions.write("01a0cccc", [
+			{ type: "session", timestamp: at(0) },
+			message(1, "toolResult", [{ type: "text", text: "User answers: …" }], {
+				toolCallId: "lost",
+				toolName: "ask",
+				details: formDetails,
+			}),
+		]);
+		const lines = await sessions.read({ session: "01a0cccc", line: 2 });
+		expect(lines.slice(1, -1)).toEqual([
+			`line 2 · ask answer · ${at(1)}`,
+			"answers: no ask call found before it",
+			...answerBlock,
 		]);
 	});
 });

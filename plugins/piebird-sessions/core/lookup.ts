@@ -59,18 +59,53 @@ export function sessionIdOf(name: string): string | undefined {
 	return omp ? omp[1] : name.slice(0, -".jsonl".length);
 }
 
-/** The journals under `roots` whose session id starts with `id`, sorted. */
-export async function findSessionFiles(io: Io, id: string, roots: readonly string[]): Promise<string[]> {
-	const matches = new Set<string>();
-	const stack = [...roots];
+/**
+ * A session id as outputs show it: a UUID's first 13 characters (`01a1ff28-3f60`), which name one
+ * session in practice (omp's and Codex's ids start with the time in milliseconds, Claude Code's
+ * are random) and resolve as a prefix. Undefined for any other id, such as a subagent's name,
+ * which a prefix could confuse with another session's subagent of the same name.
+ */
+export function shortId(id: string): string | undefined {
+	return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ? id.slice(0, 13) : undefined;
+}
+
+/** The journals a walk from `start` found whose id starts with `id`, and the session folders it left out. */
+interface Walk {
+	matches: string[];
+	sessionFolders: string[];
+}
+
+/**
+ * Walks every folder under `start` for journals whose id starts with `id`. With `skip`, it doesn't
+ * enter a session's own folder: one beside a journal of its name plus `.jsonl` (omp's
+ * `<time>_<id>/`, Claude Code's `<id>/`), which holds the session's subagents and files.
+ */
+async function walk(io: Io, id: string, start: readonly string[], skip: boolean): Promise<Walk> {
+	const found: Walk = { matches: [], sessionFolders: [] };
+	const stack = [...start];
 	for (let dir = stack.pop(); dir !== undefined; dir = stack.pop()) {
-		for (const entry of (await io.list(dir)) ?? []) {
+		const entries = (await io.list(dir, { modified: false })) ?? [];
+		const files = new Set(entries.flatMap(e => (e.directory ? [] : [e.name])));
+		for (const entry of entries) {
 			const path = `${dir}/${entry.name}`;
-			if (entry.directory) stack.push(path);
-			else if (sessionIdOf(entry.name)?.startsWith(id)) matches.add(path);
+			if (!entry.directory) {
+				if (sessionIdOf(entry.name)?.startsWith(id)) found.matches.push(path);
+			} else if (skip && files.has(`${entry.name}.jsonl`)) found.sessionFolders.push(path);
+			else stack.push(path);
 		}
 	}
-	return [...matches].toSorted();
+	return found;
+}
+
+/**
+ * The journals under `roots` whose session id starts with `id`, sorted. Sessions' own folders,
+ * where most journals are (their subagents'), are walked only when no other journal matches: a
+ * session's id is in its top-level journal's name, a subagent's name only inside.
+ */
+export async function findSessionFiles(io: Io, id: string, roots: readonly string[]): Promise<string[]> {
+	const first = await walk(io, id, roots, true);
+	const { matches } = first.matches.length > 0 ? first : await walk(io, id, first.sessionFolders, false);
+	return [...new Set(matches)].toSorted();
 }
 
 /** A session's title, the one the agent gave it, when the journal's start holds it. */

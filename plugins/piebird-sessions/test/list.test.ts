@@ -12,6 +12,8 @@ let sessions: Sessions;
 afterEach(() => sessions.cleanup());
 
 const id = (prefix: string) => `${prefix}-bbbb-cccc-dddd-eeeeeeeeeeee`;
+/** A full id as lists and their calls show it: its first 13 characters. */
+const short = (prefix: string) => id(prefix).slice(0, 13);
 const stamp = (minute: number) => `2026-09-02T10-${String(minute).padStart(2, "0")}-00-000Z`;
 
 describe("session_read without a session", () => {
@@ -26,12 +28,12 @@ describe("session_read without a session", () => {
 		const lines = await sessions.read({}, current);
 
 		expect(lines[0]).toBe(`Sessions in ${sessions.folder}, newest first:`);
-		expect(lines[1]).toBe(`- ${id("01a0cccc")} · 2026-09-02T10:03:00.000Z · this session`);
-		expect(lines[2]).toBe(`- ${id("01a0bbbb")} · 2026-09-02T10:02:00.000Z · first prompt: round the totals`);
+		expect(lines[1]).toBe(`- ${short("01a0cccc")} · 2026-09-02T10:03:00.000Z · this session`);
+		expect(lines[2]).toBe(`- 01a0bbbb-bbbb · 2026-09-02T10:02:00.000Z · first prompt: round the totals`);
 		expect(lines[3]).toBe(
-			`- ${id("01a0aaaa")} · 2026-09-02T10:01:00.000Z · Cart cache · first prompt: ${long.slice(0, 100)}…`,
+			`- ${short("01a0aaaa")} · 2026-09-02T10:01:00.000Z · Cart cache · first prompt: ${long.slice(0, 100)}…`,
 		);
-		expect(lines[4]).toBe(`read one: session_read {"session":"${id("01a0bbbb")}","user":true,"after":20}`);
+		expect(lines[4]).toBe(`read one: session_read {"session":"01a0bbbb-bbbb","user":true,"after":20}`);
 	});
 
 	test("shows the newest sessions up to the limit and counts the older ones", async () => {
@@ -51,7 +53,7 @@ describe("session_read without a session", () => {
 		expect(lines.filter(line => line.startsWith("- "))).toHaveLength(LIST_LIMIT);
 		expect(lines.some(line => line.endsWith("first prompt: prompt 0"))).toBe(false);
 		expect(lines.at(-1)).toBe(
-			`read one: session_read {"session":"${id(`01a0${String(LIST_LIMIT).padStart(4, "0")}`)}","user":true,"after":20}`,
+			`read one: session_read {"session":"${short(`01a0${String(LIST_LIMIT).padStart(4, "0")}`)}","user":true,"after":20}`,
 		);
 	});
 
@@ -61,15 +63,25 @@ describe("session_read without a session", () => {
 		expect(await failure(sessions.read({ user: true }))).toContain("give a session");
 	});
 
-	test("with find, lists the sessions to search, after how to search one", async () => {
+	test("from a subagent, lists the project's sessions and marks the one it runs under", async () => {
 		sessions = new Sessions();
-		sessions.write("01a0aaaa", [message(1, "user", "cache the products")], stamp(1));
+		sessions.write("01a0aaaa", [message(1, "user", "an earlier session")], stamp(1));
+		sessions.write("01a0bbbb", [{ type: "title", title: "Cart cache" }, message(1, "user", "cache it")], stamp(2));
+		const parent = path.join(sessions.folder, `${stamp(2)}_${id("01a0bbbb")}`);
+		const subagent = path.join(parent, "WireFlake.jsonl");
+		journal(subagent, [message(1, "user", "look into the cache")], 3);
+		journal(path.join(parent, "Scribe.jsonl"), [message(1, "user", "write it up")], 4);
 
-		const lines = await sessions.read({ find: "products cache" });
+		const list = { kind: "folder" as const, folder: sessions.folder, current: subagent, parent: `${parent}.jsonl` };
+		const context = { roots: [sessions.root], list, home: path.join(sessions.root, "home") };
+		const { text } = await readSession(bunIo(), {}, context);
 
-		expect(lines[0]).toContain('find "products cache"');
-		expect(lines[1]).toBe(`Sessions in ${sessions.folder}, newest first:`);
-		expect(lines[2]).toStartWith(`- ${id("01a0aaaa")} `);
+		expect(text.text.split("\n")).toEqual([
+			`Sessions in ${sessions.folder}, newest first:`,
+			`- ${short("01a0bbbb")} · 2026-09-02T10:02:00.000Z · the session this subagent runs under · Cart cache · first prompt: cache it`,
+			`- ${short("01a0aaaa")} · 2026-09-02T10:01:00.000Z · first prompt: an earlier session`,
+			`read one: session_read {"session":"${short("01a0bbbb")}","user":true,"after":20}`,
+		]);
 	});
 });
 
@@ -128,19 +140,19 @@ describe("session_read without a session, where the project isn't known", () => 
 			2,
 		);
 
-		const text = await readSession(bunIo(), {}, { roots: [], list: { kind: "all", roots }, home });
+		const { text } = await readSession(bunIo(), {}, { roots: [], list: { kind: "all", roots }, home });
 
 		expect(text.text.split("\n")).toEqual([
 			"Sessions of every agent and project, newest first:",
-			`- ${claudeId} · 2026-10-12T09:30:00.000Z · Claude Code · in /srv/api · first prompt: Fix the totals`,
-			`- ${codexId} · 2026-10-12T09:45:01.000Z · Codex · in ~/notes · first prompt: Sum up my notes`,
-			`- ${ompId} · 2026-10-12T09:00:00.000Z · omp · in ~/shop · Cart cache · first prompt: Add a cart cache`,
-			`read one: session_read {"session":"${claudeId}","user":true,"after":20}`,
+			`- 0b1b0000-1111 · 2026-10-12T09:30:00.000Z · Claude Code · in /srv/api · first prompt: Fix the totals`,
+			`- 019f0000-2222 · 2026-10-12T09:45:01.000Z · Codex · in ~/notes · first prompt: Sum up my notes`,
+			`- 01a0aaaa-0000 · 2026-10-12T09:00:00.000Z · omp · in ~/shop · Cart cache · first prompt: Add a cart cache`,
+			`read one: session_read {"session":"0b1b0000-1111","user":true,"after":20}`,
 		]);
 	});
 
 	test("says where it looked when no agent has a session", async () => {
-		const text = await readSession(bunIo(), {}, { roots: [], list: { kind: "all", roots }, home });
+		const { text } = await readSession(bunIo(), {}, { roots: [], list: { kind: "all", roots }, home });
 		expect(text.text).toBe("No sessions in ~/.omp/agent/sessions or ~/.claude/projects or ~/.codex/sessions.");
 	});
 });

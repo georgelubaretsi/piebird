@@ -1,5 +1,5 @@
 // The Io of the shells that run on Bun: the omp extension and the program.
-import type { Io, IoEntry, RunOptions, RunResult } from "../core/io";
+import type { Io, IoEntry, ListOptions, RunOptions, RunResult } from "../core/io";
 import { createReadStream } from "node:fs";
 import { lstat, readdir, readFile, stat } from "node:fs/promises";
 import { constants } from "node:os";
@@ -34,15 +34,19 @@ async function readPieces(path: string): Promise<AsyncIterable<string> | undefin
 	return pieces(path);
 }
 
-/** The folder's entries. A link isn't followed, so it never counts as a folder, nor as a file. */
-async function list(path: string): Promise<readonly IoEntry[] | undefined> {
+/**
+ * The folder's entries. A link isn't followed, so it never counts as a folder, nor as a file;
+ * which an entry is comes from the folder itself, so `modified: false` leaves it as it is.
+ */
+async function list(path: string, options?: ListOptions): Promise<readonly IoEntry[] | undefined> {
+	const modified = options?.modified ?? true;
 	try {
 		const entries = await readdir(path, { withFileTypes: true });
 		return await Promise.all(
 			entries.map(async e => ({
 				name: e.name,
 				directory: e.isDirectory(),
-				modified: e.isFile() ? (await lstat(`${path}/${e.name}`)).mtimeMs : 0,
+				modified: modified && e.isFile() ? (await lstat(`${path}/${e.name}`)).mtimeMs : 0,
 			})),
 		);
 	} catch (error) {

@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import type { ReadParams } from "../core/params";
 import { readSession } from "../core/read";
+import type { Read } from "../core/records";
 import { bunIo } from "../kit/bun/io";
 
 /** The message a read fails with; a read that succeeds fails the test. */
@@ -32,23 +33,35 @@ export class Sessions {
 		fs.mkdirSync(this.folder);
 	}
 
+	/** The journal `write` writes for `prefix`. */
+	file(prefix: string, stamp = "2026-09-02T10-00-00-000Z"): string {
+		return path.join(this.folder, `${stamp}_${prefix}-bbbb-cccc-dddd-eeeeeeeeeeee.jsonl`);
+	}
+
+	/** What a page or a search of that journal starts with: its session, by the id's first 13 characters. */
+	heading(prefix: string): string {
+		return `session ${`${prefix}-bbbb-cccc-dddd-eeeeeeeeeeee`.slice(0, 13)}`;
+	}
+
 	/** Writes a journal for a session whose id starts with `prefix`; returns its lines. */
 	write(prefix: string, entries: unknown[], stamp = "2026-09-02T10-00-00-000Z"): string[] {
 		const lines = entries.map(entry => JSON.stringify(entry));
-		fs.writeFileSync(
-			path.join(this.folder, `${stamp}_${prefix}-bbbb-cccc-dddd-eeeeeeeeeeee.jsonl`),
-			`${lines.join("\n")}\n`,
-		);
+		fs.writeFileSync(this.file(prefix, stamp), `${lines.join("\n")}\n`);
 		return lines;
 	}
 
 	/** The tool's text, split into lines: what it shows, then where to go next. `current` is this session's journal. */
 	async read(params: ReadParams, current?: string): Promise<string[]> {
+		return (await this.result(params, current)).text.text.split("\n");
+	}
+
+	/** The tool's text and records, as the handler returns them. */
+	async result(params: ReadParams, current?: string): Promise<Read> {
 		const list = { kind: "folder" as const, folder: this.folder, ...(current === undefined ? {} : { current }) };
 		// A home that holds none of the sessions: with the real one, a temp folder under it (CI's
 		// runner) would show as ~/..., which the expected texts don't.
 		const context = { roots: [this.root], list, home: path.join(this.root, "home") };
-		return (await readSession(bunIo(), params, context)).text.split("\n");
+		return readSession(bunIo(), params, context);
 	}
 
 	cleanup(): void {

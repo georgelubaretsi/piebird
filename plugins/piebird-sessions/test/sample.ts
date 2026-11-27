@@ -13,21 +13,17 @@ export const message = (minute: number, role: string, content: unknown, extra: R
 	message: { role, content, ...extra },
 });
 
-const QUESTIONS = [
-	{
-		id: "store",
-		question: "Where should the cache live?",
-		options: [
-			{ label: "In memory", description: "fastest, lost on restart" },
-			{ label: "Redis", description: "shared across instances" },
-		],
-	},
-	{
-		id: "ttl",
-		question: "How long may a cached page be stale?",
-		options: [{ label: "30 seconds" }, { label: "5 minutes" }],
-	},
-];
+/** The ask as omp writes it since 18.18.3: one HTML form, the agent's recommendations preselected. */
+const FORM = `<form>
+<fieldset><legend>Where should the cache live?</legend>
+<label><input type="radio" name="store" value="memory" checked> In memory: fastest, lost on restart</label>
+<label><input type="radio" name="store" value="redis"> Redis: shared across instances</label>
+</fieldset>
+<fieldset><legend>How long may a cached page be stale?</legend>
+<label><input type="radio" name="ttl" value="30s" checked> 30 seconds</label>
+<label><input type="radio" name="ttl" value="5m"> 5 minutes</label>
+</fieldset>
+</form>`;
 
 /** An agent message over the 1,500 characters a page keeps of one. */
 const PLAN = [
@@ -43,15 +39,14 @@ const PLAN = [
 	"If you want the key itself in the log for debugging, I can add it behind the LOG_CACHE_KEYS flag instead.",
 ].join("\n");
 
+/** The user picked Redis and typed their own answer for the second question (its "Other"). */
 const ANSWERS = {
-	results: [
-		{ id: "store", question: QUESTIONS[0]?.question, options: ["In memory", "Redis"], selectedOptions: ["Redis"] },
+	answers: [
+		{ name: "store", question: "Where should the cache live?", answer: "Redis: shared across instances" },
 		{
-			id: "ttl",
-			question: QUESTIONS[1]?.question,
-			options: ["30 seconds", "5 minutes"],
-			selectedOptions: [],
-			customInput: "1 minute, but never for logged-in users",
+			name: "ttl",
+			question: "How long may a cached page be stale?",
+			answer: "Other: 1 minute, but never for logged-in users",
 		},
 	],
 };
@@ -69,7 +64,13 @@ export function sampleJournal(cwd: string): unknown[] {
 					"The handler queries Postgres on every request; a read-through cache keyed by the query string should do.",
 			},
 			{ type: "text", text: "Let me look at how the handler fetches products." },
-			{ type: "toolCall", id: "call-1", name: "bash", arguments: { command: 'rg -n "getProducts" src' } },
+			{
+				type: "toolCall",
+				id: "call-1",
+				name: "bash",
+				intent: "Finding where products are fetched",
+				arguments: { command: 'rg -n "getProducts" src' },
+			},
 		]),
 		message(
 			3,
@@ -84,7 +85,7 @@ export function sampleJournal(cwd: string): unknown[] {
 		),
 		message(4, "assistant", [
 			{ type: "text", text: "Every request hits the database. Two choices before I write it:" },
-			{ type: "toolCall", id: "ask-1", name: "ask", arguments: { questions: QUESTIONS } },
+			{ type: "toolCall", id: "ask-1", name: "ask", arguments: { html: FORM } },
 		]),
 		{ type: "custom", customType: "tool_execution_start", timestamp: at(4, 30) },
 		message(5, "toolResult", [{ type: "text", text: "User answers: …" }], {

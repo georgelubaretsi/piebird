@@ -18,6 +18,12 @@ export interface RunOptions {
 	readonly signal?: CallSignal;
 }
 
+/** How a folder is listed. */
+export interface ListOptions {
+	/** Whether each file's last modification is read; default true. */
+	readonly modified?: boolean;
+}
+
 /** One entry of a folder. */
 export interface IoEntry {
 	readonly name: string;
@@ -35,8 +41,12 @@ export interface Io {
 	 * Undefined when there is no such file; other failures throw while reading.
 	 */
 	readPieces(path: string): Promise<AsyncIterable<string> | undefined>;
-	/** The folder's entries; undefined when there is no such folder. Other failures throw. */
-	list(path: string): Promise<readonly IoEntry[] | undefined>;
+	/**
+	 * The folder's entries; undefined when there is no such folder. Other failures throw. With
+	 * `modified: false`, each `modified` may be 0: a shell that needs a file's details for it (Bun)
+	 * skips them, for a walk over many files that needs only names.
+	 */
+	list(path: string, options?: ListOptions): Promise<readonly IoEntry[] | undefined>;
 	/** Runs argv[0] with the rest as arguments, without a shell. */
 	run(argv: readonly string[], options?: RunOptions): Promise<RunResult>;
 }

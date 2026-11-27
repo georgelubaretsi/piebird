@@ -131,7 +131,8 @@ export class TernWindow {
 		if (typeof png !== "string") return undefined;
 		const path = join(this.#s.root, png);
 		await rm(path.replace(/\.png$/, ".layout.json"), { force: true });
-		return path;
+		// A shot Tern answered for but left unwritten or empty is no frame: nothing could show it.
+		return Bun.file(path).size > 0 ? path : undefined;
 	}
 
 	/** Every `title` and `text` in the window's element tree, joined: what the window shows. */

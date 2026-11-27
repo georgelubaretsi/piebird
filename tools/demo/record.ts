@@ -7,6 +7,7 @@
 // demo-host <demo>`) it needs Tern signed in, omp signed in and ffmpeg, and a window opens and
 // takes focus while it runs (place-host.ts). `--keep` leaves the sandbox folder behind for a look.
 // It exits 1 when a tool call failed, or when a recording on this Mac shows its login name.
+import { existsSync } from "node:fs";
 import { copyFile, cp, mkdir, rm, writeFile } from "node:fs/promises";
 import { userInfo } from "node:os";
 import { join } from "node:path";
@@ -85,9 +86,14 @@ async function showsLogin(recording: Recording, out: string): Promise<boolean> {
 	return true;
 }
 
-/** omp's journals of a run that failed or stumbled, and what the window last showed when it failed. */
+/**
+ * omp's journals of a run that failed or stumbled (none when omp never started), and what the
+ * window last showed when it failed.
+ */
 async function keepClues(s: Sandbox, recording: Recording, out: string, run: { failed: boolean; clean: boolean }) {
-	if (run.failed || !run.clean) await cp(journalsOf(s, "omp").dir, join(out, "journals"), { recursive: true });
+	const journals = journalsOf(s, "omp").dir;
+	if ((run.failed || !run.clean) && existsSync(journals))
+		await cp(journals, join(out, "journals"), { recursive: true });
 	const last = recording.frames.at(-1)?.path;
 	if (run.failed && last) await copyFile(last, join(out, "failure.png"));
 }
