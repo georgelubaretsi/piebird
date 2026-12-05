@@ -45,6 +45,18 @@ and this plugin adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
+- A thread is a folder, `<name>/` in the threads folder, holding `thread.md` (the front matter
+  `next` and `area`, the open questions, where the work stands) and `journal.md` (dated entries,
+  appended at checkpoints). The list reads only folders with a `thread.md`; files beside them,
+  such as the old one-file threads, are no longer read: move each `<name>.md` to
+  `<name>/thread.md`. A thread's time is the newest commit touching its folder, so a journal
+  entry keeps it in the list.
+- `next` stays short: one line of at most 100 characters holding one sentence or phrase, the next
+  milestone or what the work waits on. The list shows a longer one as refused, saying why, and
+  asks for the detail in the thread's `journal.md`.
+- The skill describes the folder, its two files and when to write them: at checkpoints and
+  before switching topic or ending the session, never every few turns or in a turn that answers
+  the user. The rule says one folder per line of work.
 - The rule `threads` is `piebird-threads`: an always-applied rule is named for its plugin. The
   skill's description says when to read it (before opening, creating or updating a thread, and
   before switching topic or ending the session), for an agent with no rules such as Codex.

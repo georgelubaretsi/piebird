@@ -89,7 +89,7 @@
     {
       "name": "piebird-threads",
       "source": "./plugins/piebird-threads",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "description": "Open threads in front of omp's agent: the project's open lines of work, in the folder its .omp/threads.json names, listed before a prompt whenever the list changes; a rule and skill on writing them",
       "author": {
         "name": "George Lubaretsi",

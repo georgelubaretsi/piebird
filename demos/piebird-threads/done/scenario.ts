@@ -22,7 +22,11 @@ export default {
 	plugins: ["piebird-threads"],
 	projectName: "shop-api",
 	async setup(s) {
-		const threads = { ".omp/threads.json": '{ "folder": "threads" }\n', "threads/shipping-coupons.md": SHIPPING };
+		const threads = {
+			".omp/threads.json": '{ "folder": "threads" }\n',
+			"threads/shipping-coupons/thread.md": SHIPPING,
+			"threads/shipping-coupons/journal.md": "# Shipping coupons\n\n## 2026-10-03\n\nFound negative shipping.\n",
+		};
 		await writeProject(s.project, { ...shopApi, ...threads }, "Cart, shipping and a thread");
 	},
 	async run(d) {

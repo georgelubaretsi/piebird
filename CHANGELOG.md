@@ -10,6 +10,12 @@ change in a new month moves them into a section for the month they were last cha
 
 ## [Unreleased]
 
+### Changed
+
+- README: piebird-threads keeps one folder per thread, its `thread.md` and `journal.md`.
+
+## [2026.11] - 2026-11-30
+
 ### Added
 
 - The bench (`tools/bench/`, `docs/bench.md`): runs omp headless on a suite's task prompts in

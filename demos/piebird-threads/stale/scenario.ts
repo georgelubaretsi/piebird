@@ -25,12 +25,19 @@ area: none
 Postgres full-text or Meilisearch; nobody has looked yet.
 `;
 
-/** Commits `file` as if twelve days ago. */
-function commitOld(project: string, file: string): void {
+/** Commits `path` as if twelve days ago. */
+function commitOld(project: string, path: string): void {
 	const old = new Date(Date.now() - 12 * 24 * 3600 * 1000).toISOString();
 	const env = { ...process.env, GIT_AUTHOR_DATE: old, GIT_COMMITTER_DATE: old };
-	Bun.spawnSync(["git", "add", file], { cwd: project });
+	Bun.spawnSync(["git", "add", path], { cwd: project });
 	Bun.spawnSync(["git", "commit", "-qm", "Product search thread"], { cwd: project, env });
+}
+
+/** A thread's folder: its thread.md and a journal.md with a first entry. */
+async function thread(project: string, name: string, text: string): Promise<void> {
+	await mkdir(join(project, "threads", name), { recursive: true });
+	await writeFile(join(project, "threads", name, "thread.md"), text);
+	await writeFile(join(project, "threads", name, "journal.md"), `# ${name}\n\n## 2026-10-01\n\nStarted.\n`);
 }
 
 export default {
@@ -42,11 +49,10 @@ export default {
 			{ ...shopApi, ".omp/threads.json": '{ "folder": "threads" }\n' },
 			"Cart and shipping",
 		);
-		await mkdir(join(s.project, "threads"), { recursive: true });
-		await writeFile(join(s.project, "threads", "product-search.md"), SEARCH);
-		commitOld(s.project, "threads/product-search.md");
-		await writeFile(join(s.project, "threads", "refunds.md"), REFUNDS);
-		Bun.spawnSync(["git", "add", "threads/refunds.md"], { cwd: s.project });
+		await thread(s.project, "product-search", SEARCH);
+		commitOld(s.project, "threads/product-search");
+		await thread(s.project, "refunds", REFUNDS);
+		Bun.spawnSync(["git", "add", "threads/refunds"], { cwd: s.project });
 		Bun.spawnSync(["git", "commit", "-qm", "Refunds thread"], { cwd: s.project });
 	},
 	async run(d) {

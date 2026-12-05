@@ -34,8 +34,10 @@ export default {
 	async setup(s) {
 		const threads = {
 			".omp/threads.json": '{ "folder": "threads" }\n',
-			"threads/checkout-totals.md": CHECKOUT,
-			"threads/cart-cache.md": CACHE,
+			"threads/checkout-totals/thread.md": CHECKOUT,
+			"threads/checkout-totals/journal.md": "# Checkout totals\n\n## 2026-10-02\n\nFound the cent off.\n",
+			"threads/cart-cache/thread.md": CACHE,
+			"threads/cart-cache/journal.md": "# Cart cache\n\n## 2026-10-01\n\nDeployed to staging.\n",
 		};
 		await writeProject(s.project, { ...shopApi, ...threads }, "Cart, shipping and two threads");
 	},

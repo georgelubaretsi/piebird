@@ -1,18 +1,14 @@
 {
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "piebird-threads",
-  "version": "0.1.0",
-  "description": "Open threads in front of omp's agent: the project's open lines of work, in the folder its .omp/threads.json names, listed before a prompt whenever the list changes; a rule and skill on writing them",
-  "author": {
-    "name": "George Lubaretsi",
-    "email": "george@lubaretsi.com"
-  },
-  "homepage": "https://github.com/georgelubaretsi/piebird/tree/main/plugins/piebird-threads",
-  "repository": "https://github.com/georgelubaretsi/piebird",
-  "license": "MIT",
-  "keywords": [
-    "omp",
-    "threads",
-    "work in progress"
-  ]
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "piebird-threads",
+	"version": "0.2.0",
+	"description": "Open threads in front of omp's agent: the project's open lines of work, in the folder its .omp/threads.json names, listed before a prompt whenever the list changes; a rule and skill on writing them",
+	"author": {
+		"name": "George Lubaretsi",
+		"email": "george@lubaretsi.com"
+	},
+	"homepage": "https://github.com/georgelubaretsi/piebird/tree/main/plugins/piebird-threads",
+	"repository": "https://github.com/georgelubaretsi/piebird",
+	"license": "MIT",
+	"keywords": ["omp", "threads", "work in progress"]
 }
