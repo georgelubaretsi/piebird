@@ -42,6 +42,12 @@ const firstLine = (value: string) => value.trim().split("\n")[0] ?? "";
  */
 const DEFERRED = "Skipped due to a queued background completion";
 
+/**
+ * How omp ends a reply it cut short to show a triggered rule (TTSR, `interruptMode: tool-only`):
+ * the turn goes on with the rule shown, so that reply isn't the turn's end.
+ */
+const RULE_SHOWN = "TTSR matched rule";
+
 function omp(entry: unknown): Event {
 	const message = field(entry, "message");
 	const role = field(message, "role");
@@ -60,7 +66,8 @@ function omp(entry: unknown): Event {
 			intent: text(field(part, "intent")) || text(field(field(part, "arguments"), "i")),
 		}));
 	const reason = field(message, "stopReason");
-	return { calls, end: typeof reason === "string" && reason !== "toolUse" ? reason : undefined };
+	const ruleShown = reason === "aborted" && text(field(message, "errorMessage")).startsWith(RULE_SHOWN);
+	return { calls, end: typeof reason === "string" && reason !== "toolUse" && !ruleShown ? reason : undefined };
 }
 
 function claude(entry: unknown): Event {

@@ -12,6 +12,8 @@ describe("parseOptions", () => {
 			"2",
 			"--concurrency",
 			"4",
+			"--model",
+			"anthropic/claude-haiku-5-5",
 			"--out",
 			"o",
 			"--no-score",
@@ -22,6 +24,7 @@ describe("parseOptions", () => {
 			tasks: ["t"],
 			repeats: 2,
 			concurrency: 4,
+			model: "anthropic/claude-haiku-5-5",
 			out: "o",
 			score: false,
 			help: false,
@@ -52,6 +55,7 @@ describe("parseOptions", () => {
 		{ argv: ["s", "--variants", "a,,b"], problem: /^--variants: expected names/ },
 		{ argv: ["s", "--tasks", ""], problem: /^--tasks: expected names/ },
 		{ argv: ["s", "--out", ""], problem: /^--out/ },
+		{ argv: ["s", "--model", ""], problem: /^--model: expected a model/ },
 		{ argv: ["s", "--no-score=yes"], problem: /no-score/ },
 	];
 	for (const { argv, problem } of bad) {

@@ -70,6 +70,12 @@ and this plugin adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
+- Rule `piebird-workflow-rules`, a section on what later agents must know: keep it where it acts
+  on its own, a check that fails when someone breaks it, and fix the code along with the check
+  when the code breaks it today; `AGENTS.md` gets at most a line pointing to a docs page, and
+  nothing when it already says it.
+- Rule `project-tooling` no longer prescribes how to write an `AGENTS.md` (fixed sections, line
+  counts, a `docs/` file per topic).
 - Rule `piebird-workflow-rules`, recurring corrections: a review finding counts as a correction.
   Workarounds piling up around one tool, library or design also put the approach in question,
   besides an area corrected twice, a fix causing a new correction and two corrections sharing a

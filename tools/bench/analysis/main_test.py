@@ -139,3 +139,22 @@ def test_main_with_baseline(tmp_path: Path) -> None:
     (out / "results.json").rename(baseline)
     assert main(["--baseline", str(baseline), "--", str(out)]) == 0
     assert "| journal | 1/1 (was 1/1) |\n" in (out / "report.md").read_text()
+
+
+def test_main_records_usage_signals_and_steps(tmp_path: Path) -> None:
+    out = make_out(tmp_path, ["guide"], {"a.t.1": {}, "b.t.1": {}})
+    journal = (Path(__file__).parent / "testdata" / "omp-journal.jsonl").read_text()
+    for rid in ("a.t.1", "b.t.1"):
+        (out / "runs" / rid / "journal.jsonl").write_text(journal)
+    for k in (1, 2):
+        step = out / "runs" / "b.t.1" / "steps" / str(k)
+        step.mkdir(parents=True)
+        (step / "journal.jsonl").write_text(journal)
+    assert main([str(out)]) == 0
+    runs = {r["id"]: r for r in json.loads((out / "results.json").read_text())["runs"]}
+    assert runs["a.t.1"]["usage"]["turns"] == 3
+    assert runs["a.t.1"]["signals"]["lookChars"] == 808
+    assert "steps" not in runs["a.t.1"]
+    assert [s["usage"]["turns"] for s in runs["b.t.1"]["steps"]] == [3, 3]
+    assert runs["b.t.1"]["usage"]["turns"] == 6
+    assert "| turns | 3 | 6 |" in (out / "report.md").read_text()

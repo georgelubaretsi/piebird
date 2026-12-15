@@ -5,7 +5,7 @@ import { parseArgs } from "node:util";
 import { BenchError, SUITE_NAME } from "./suite";
 
 export const USAGE =
-	"usage: bun tools/bench/run.ts <suite> [--variants a,b] [--tasks a,b] [--repeats n] [--concurrency n] [--out dir] [--no-score]";
+	"usage: bun tools/bench/run.ts <suite> [--variants a,b] [--tasks a,b] [--repeats n] [--concurrency n] [--model id] [--out dir] [--no-score]";
 
 export interface Options {
 	/** A suite's folder name under tools/bench/suites/, or a path to a suite folder. */
@@ -14,6 +14,8 @@ export interface Options {
 	tasks?: string[];
 	repeats?: number;
 	concurrency?: number;
+	/** omp's model for every run, as `omp --model` takes it; the suite's when absent. */
+	model?: string;
 	/** The run folder; a new temporary one when absent. */
 	out?: string;
 	/** Whether score.py scores the runs at the end. */
@@ -49,6 +51,7 @@ export function parseOptions(argv: string[]): Options {
 				tasks: { type: "string" },
 				repeats: { type: "string" },
 				concurrency: { type: "string" },
+				model: { type: "string" },
 				out: { type: "string" },
 				"no-score": { type: "boolean" },
 				help: { type: "boolean", short: "h" },
@@ -63,12 +66,14 @@ export function parseOptions(argv: string[]): Options {
 	if (!help && suite === undefined) throw new BenchError("no suite given");
 	if (extra.length > 0) throw new BenchError(`one suite at a time, got also ${extra.join(" ")}`);
 	if (values.out === "") throw new BenchError("--out: expected a folder");
+	if (values.model === "") throw new BenchError("--model: expected a model");
 	return {
 		suite: suite ?? "",
 		variants: names("--variants", values.variants),
 		tasks: names("--tasks", values.tasks),
 		repeats: count("--repeats", values.repeats),
 		concurrency: count("--concurrency", values.concurrency),
+		model: values.model,
 		out: values.out,
 		score: values["no-score"] !== true,
 		help,

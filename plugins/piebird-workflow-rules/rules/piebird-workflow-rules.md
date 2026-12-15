@@ -72,3 +72,10 @@ Report it even when the user chose the approach: a decision settles what we do, 
 its failures get reported. Until the user decides, the main agent keeps to the current
 approach and does the work that doesn't depend on the answer; a subagent stops and reports to
 the agent that started it. Say it once; raise it again only with new evidence.
+
+# What later agents must know
+
+Keep it where it acts on its own: a check that fails when someone breaks it, since prose only
+helps when it is read. When the code breaks it today, fix the code along with the check.
+`AGENTS.md` is read on every task, so it gets at most a line that points to a docs page, and
+nothing when it already says it.

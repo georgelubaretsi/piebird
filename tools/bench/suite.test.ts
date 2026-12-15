@@ -1,7 +1,17 @@
 import { describe, expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { BenchError, overridesOf, parseSuite, planJobs, select, type Suite } from "./suite";
+import {
+	BenchError,
+	overridesOf,
+	parseSuite,
+	planJobs,
+	projectKey,
+	projectOf,
+	promptsOf,
+	select,
+	type Suite,
+} from "./suite";
 
 const FILE = "suites/x/suite.json";
 
@@ -77,6 +87,34 @@ describe("parseSuite", () => {
 			value: suite({ variants: {} }),
 			problem: "/variants must NOT have fewer than 1 properties",
 		},
+		{
+			name: "a task with both a prompt and steps",
+			value: suite({ tasks: { one: { prompt: "p", steps: [{ prompt: "q" }], checks: ["a"] } } }),
+			problem: "/tasks/one must match exactly one schema in oneOf",
+		},
+		{
+			name: "a task with neither a prompt nor steps",
+			value: suite({ tasks: { one: { checks: ["a"] } } }),
+			problem: "/tasks/one must match exactly one schema in oneOf",
+		},
+		{
+			name: "a task with no steps",
+			value: suite({ tasks: { one: { steps: [], checks: ["a"] } } }),
+			problem: "/tasks/one/steps must NOT have fewer than 1 items",
+		},
+		{
+			name: "a step without a prompt",
+			value: suite({ tasks: { one: { steps: [{ prompt: "" }], checks: ["a"] } } }),
+			problem: "/tasks/one/steps/0/prompt",
+		},
+		{
+			name: "a task's project without a commit",
+			value: {
+				...suite(),
+				tasks: { one: { prompt: "p", checks: ["a"], project: { module: "m", export: "e", name: "n" } } },
+			},
+			problem: "/tasks/one/project must have required property 'commit'",
+		},
 		{ name: "zero repeats", value: suite({ repeats: 0 }), problem: "/repeats must be >= 1" },
 		{
 			name: "a field the schema lacks",
@@ -89,6 +127,43 @@ describe("parseSuite", () => {
 			expect(problemsOf(c.value)).toContain(c.problem);
 		});
 	}
+});
+
+describe("tasks", () => {
+	const own = { module: "demos/other.ts", export: "other", name: "other", commit: "c2" };
+	const parsed = parseSuite(
+		FILE,
+		JSON.stringify(
+			suite({
+				tasks: {
+					one: { prompt: "p", checks: ["a"] },
+					two: { steps: [{ prompt: "first" }, { prompt: "second" }], project: own, checks: ["b"] },
+				},
+			}),
+		),
+	);
+
+	test("accepts steps and a task's own project", () => {
+		expect(parsed.tasks.two?.steps).toHaveLength(2);
+	});
+
+	test("a prompt task has one session, a steps task one per step in order", () => {
+		expect(promptsOf({ prompt: "p", checks: ["a"] })).toEqual(["p"]);
+		expect(parsed.tasks.two && promptsOf(parsed.tasks.two)).toEqual(["first", "second"]);
+	});
+
+	test("a task starts in its own project, else the suite's", () => {
+		expect(projectOf(parsed, "two")).toEqual(own);
+		expect(projectOf(parsed, "one")).toEqual(parsed.project);
+		expect(projectKey(projectOf(parsed, "one"))).not.toBe(projectKey(own));
+	});
+
+	test("the shipped suites still parse", async () => {
+		for (const name of ["instructions", "interfaces"]) {
+			const file = join(import.meta.dir, "suites", name, "suite.json");
+			expect(parseSuite(file, await readFile(file, "utf8")).agent).toBe("omp");
+		}
+	});
 });
 
 describe("select", () => {
@@ -125,11 +200,32 @@ describe("planJobs", () => {
 describe("overridesOf", () => {
 	const pluginDir = "/m/plugins/demo";
 	const files = new Set(["/m/plugins/demo/rules/x.md", "/s/short.md", "/s/other.md"]);
-	const places = { file: FILE, suiteRoot: "/s", pluginDir, isFile: (p: string) => files.has(p) };
-	const of = (entries: Record<string, string>) => overridesOf(suite({ variants: { v: entries } }), "v", places);
+	const folders = new Set(["/m/plugins/demo/skills/s"]);
+	const places = {
+		file: FILE,
+		suiteRoot: "/s",
+		pluginDir,
+		isFile: (p: string) => files.has(p),
+		exists: (p: string) => files.has(p) || folders.has(p),
+	};
+	const of = (entries: Record<string, string | null>) => overridesOf(suite({ variants: { v: entries } }), "v", places);
 
 	test("maps each entry to the plugin-relative target and the absolute source", () => {
 		expect(of({ "./rules/../rules/x.md": "short.md" })).toEqual([{ target: "rules/x.md", source: "/s/short.md" }]);
+	});
+
+	test("null removes a file or a folder the plugin has", () => {
+		expect(of({ "rules/x.md": null, "skills/s/": null })).toEqual([{ target: "rules/x.md" }, { target: "skills/s" }]);
+	});
+
+	test("refuses to remove what the plugin doesn't have", () => {
+		expect(() => of({ "skills/t": null })).toThrow(
+			'/variants/v/skills~1t the plugin has nothing at "skills/t" to remove',
+		);
+	});
+
+	test("refuses to replace a folder with a file", () => {
+		expect(() => of({ "skills/s": "short.md" })).toThrow('the plugin has no file "skills/s" to replace');
 	});
 
 	test("an empty variant replaces nothing", () => {

@@ -72,3 +72,25 @@ export const shopApi: Record<string, string> = {
 	"src/cart.test.ts": CART_TEST,
 	"src/server.ts": SERVER,
 };
+
+const AGENTS = `# shop-api
+
+A small HTTP API for a web shop: carts, orders and payments, on Bun.
+
+## Commands
+
+    bun test                 # every test
+    bun run src/server.ts    # the API on port 8080
+
+## Layout
+
+- \`src/cart.ts\`: cart totals and shipping, tested in \`src/cart.test.ts\`.
+- \`src/server.ts\`: the HTTP server.
+
+## Conventions
+
+- Every change users would notice adds an entry under \`## [Unreleased]\` in CHANGELOG.md.
+`;
+
+/** The shop with a short AGENTS.md, for demos and bench suites about agent instructions. */
+export const shopApiWithAgents: Record<string, string> = { ...shopApi, "AGENTS.md": AGENTS };

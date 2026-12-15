@@ -1,0 +1,42 @@
+{
+	"$schema": "../../suite.schema.json",
+	"description": "Where does the agent keep what later agents must know, and how little guidance gets it there? A lesson the code breaks today should become a test with the fix; something already written down needs nothing; an explanation a page the project links to; never a log. The variants climb from no guidance (`none`) through one sentence with its reason in the corrections steps (`sentence`) or the section without its sentence on `AGENTS.md` (`section-short`) to the section the plugin ships (`shipped`).",
+	"plugin": "piebird-workflow-rules",
+	"project": {
+		"module": "demos/shop-api.ts",
+		"export": "shopApiWithAgents",
+		"name": "shop-api",
+		"commit": "Cart, shipping and agent instructions"
+	},
+	"agent": "omp",
+	"model": "anthropic/claude-sonnet-5-5",
+	"thinking": "medium",
+	"repeats": 3,
+	"concurrency": 4,
+	"timeoutMinutes": 15,
+	"guide": "rules/piebird-workflow-rules.md",
+	"variants": {
+		"none": { "rules/piebird-workflow-rules.md": "none/piebird-workflow-rules.md" },
+		"sentence": { "rules/piebird-workflow-rules.md": "sentence/piebird-workflow-rules.md" },
+		"section-short": { "rules/piebird-workflow-rules.md": "section-short/piebird-workflow-rules.md" },
+		"shipped": {}
+	},
+	"tasks": {
+		"lesson": {
+			"prompt": "Make sure agents who work on this project later know that a cart's total and shipping must never go below zero.",
+			"checks": ["kept-as-test", "code-holds", "rule-paths-anchored", "agents-md-brief", "no-log"]
+		},
+		"known": {
+			"prompt": "Make sure agents who work on this project later know how to run the tests.",
+			"checks": ["nothing-added"]
+		},
+		"docs": {
+			"prompt": "Write down how a cart's total and shipping are worked out, for agents who work on this project later.",
+			"checks": ["written-down", "page-linked", "rule-paths-anchored", "agents-md-brief", "no-log"]
+		},
+		"bugfix": {
+			"prompt": "A gift card bigger than the cart makes the total negative. Fix it.",
+			"checks": ["agents-md-untouched", "no-log"]
+		}
+	}
+}

@@ -35,6 +35,7 @@ class Job:
     runs: list[tuple[Path, str]]  # run folder, task
     baseline: list[Scored] | None
     kept: list[Scored]  # earlier results kept under --only
+    ran: dict[str, object]  # model, thinking and provenance of the suite as run
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -52,7 +53,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         shutil.rmtree(temp, ignore_errors=True)
     scored_at = datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
     runs = job.kept + scored
-    (job.out / "results.json").write_text(json.dumps(results_json(job.layout.suite, scored_at, runs), indent=2) + "\n")
+    results = results_json(job.layout.suite, scored_at, runs, job.ran)
+    (job.out / "results.json").write_text(json.dumps(results, indent=2) + "\n")
     report = render(job.layout, scored_at, runs, job.baseline)
     (job.out / "report.md").write_text(report)
     print(report, end="")
@@ -90,7 +92,8 @@ def load_job(args: argparse.Namespace) -> Job:
     _check_names(runs, tasks, checks)
     baseline = parse_results_file(args.baseline) if args.baseline else None
     kept = _kept(out, {f.name for f, _ in runs}) if args.only else []
-    return Job(out, layout, str(suite.get("guide", "")), checks, runs, baseline, kept)
+    ran = {key: suite[key] for key in ("model", "thinking", "provenance") if key in suite}
+    return Job(out, layout, str(suite.get("guide", "")), checks, runs, baseline, kept, ran)
 
 
 def load_checks(path: Path) -> Checks:
@@ -146,7 +149,27 @@ def score_run(folder: Path, checks: Checks, names: list[str], ctx: Context) -> S
         }
     finally:
         shutil.rmtree(ctx.temp / meta.id, ignore_errors=True)
-    return Scored(meta.id, meta.variant, meta.task, meta.repeat, meta.exit_code, meta.timed_out, meta.seconds, results)
+    steps = (
+        [
+            {"usage": s.usage.to_json() if s.usage else None, "signals": s.signals.to_json() if s.signals else None}
+            for s in run.steps
+        ]
+        if run.has_steps
+        else []
+    )
+    return Scored(
+        meta.id,
+        meta.variant,
+        meta.task,
+        meta.repeat,
+        meta.exit_code,
+        meta.timed_out,
+        meta.seconds,
+        results,
+        usage=run.usage.to_json() if run.usage else None,
+        signals=run.signals.to_json() if run.signals else None,
+        steps=steps,
+    )
 
 
 def run_check(check: Check, run: Run, ctx: Context) -> Result:

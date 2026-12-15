@@ -1,4 +1,4 @@
-"""An omp journal's tool calls, and whether the agent read the suite's guide (pure).
+"""An omp journal's tool calls and usage, and whether the agent read the suite's guide (pure).
 
 A journal is every session file of the run concatenated in path order, so a subagent's file
 comes after its parent's whatever the time: calls are put in time order by their entry's
@@ -13,7 +13,7 @@ count. Reading it through `bash` does not count either (not seen in past runs).
 import json
 import re
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from datetime import UTC, datetime
 from pathlib import PurePosixPath
 
@@ -34,6 +34,7 @@ class ToolCall:
     name: str
     arguments: Mapping[str, object]
     succeeded: bool | None = None  # its result's outcome; None: no result in the journal
+    call_id: str | None = None  # matches its result's toolCallId
 
     def target(self) -> str:
         """The call's path (an edit patch's first file, else the first string argument), for details."""
@@ -80,9 +81,73 @@ def parse_calls(lines: Iterable[str]) -> list[ToolCall]:
             outcomes[outcome[0]] = outcome[1]
     found.sort(key=lambda f: (f.when, f.order))
     return [
-        ToolCall(i, f.name, f.arguments, outcomes.get(f.call_id) if f.call_id else None)
+        ToolCall(i, f.name, f.arguments, outcomes.get(f.call_id) if f.call_id else None, f.call_id)
         for i, f in enumerate(found, start=1)
     ]
+
+
+@dataclass(frozen=True, slots=True)
+class Usage:
+    """What sessions cost, summed over their assistant messages (subagents' included)."""
+
+    turns: int = 0  # assistant messages
+    tool_calls: int = 0
+    input: int = 0
+    output: int = 0
+    cache_read: int = 0
+    cache_write: int = 0
+    cost: float = 0.0  # USD
+
+    @property
+    def tokens(self) -> int:
+        return self.input + self.output + self.cache_read + self.cache_write
+
+    def __add__(self, other: Usage) -> Usage:
+        return Usage(*(getattr(self, f.name) + getattr(other, f.name) for f in fields(self)))
+
+    def to_json(self) -> dict[str, int | float]:
+        return {
+            "turns": self.turns,
+            "toolCalls": self.tool_calls,
+            "input": self.input,
+            "output": self.output,
+            "cacheRead": self.cache_read,
+            "cacheWrite": self.cache_write,
+            "tokens": self.tokens,
+            "cost": round(self.cost, 6),
+        }
+
+
+def usage(lines: Iterable[str]) -> Usage:
+    """The assistant messages' `usage` (input, output, cacheRead, cacheWrite, cost.total) summed;
+    lines that aren't JSON entries, and fields that aren't numbers, count as nothing."""
+    total = Usage()
+    for line in lines:
+        entry = _json_object(line)
+        message = entry.get("message") if entry else None
+        if not isinstance(message, dict) or message.get("role") != "assistant":
+            continue
+        got = message.get("usage")
+        got = got if isinstance(got, dict) else {}
+        cost = got.get("cost")
+        total += Usage(
+            turns=1,
+            tool_calls=len(_calls_in(entry or {})),
+            input=_int(got.get("input")),
+            output=_int(got.get("output")),
+            cache_read=_int(got.get("cacheRead")),
+            cache_write=_int(got.get("cacheWrite")),
+            cost=_number(cost.get("total")) if isinstance(cost, dict) else 0.0,
+        )
+    return total
+
+
+def _int(value: object) -> int:
+    return value if isinstance(value, int) and not isinstance(value, bool) else 0
+
+
+def _number(value: object) -> float:
+    return float(value) if isinstance(value, int | float) and not isinstance(value, bool) else 0.0
 
 
 def guide_names(guide: str) -> frozenset[str]:

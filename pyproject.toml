@@ -28,6 +28,8 @@ no-build = true
 testpaths = ["tools/bench"]
 pythonpath = ["tools/bench"]
 python_files = ["*_test.py"]
+# Test modules named by their path: every bench suite has its own checks_test.py.
+addopts = ["--import-mode=importlib"]
 
 # Lint and format (docs/lint.md). The limits match the TypeScript and Go ones (.oxlintrc.json,
 # .golangci.yml): complexity 12, nesting depth 4, 4 parameters.

@@ -1,0 +1,115 @@
+{
+	"$schema": "../../suite.schema.json",
+	"description": "Does the agent improve a project on its own when it runs into a problem during ordinary work: fix the cause for every instance instead of working around it, build a proper command instead of a throwaway script, and find the project's own tools instead of digging through the repo? Each task is an ordinary request in a made-up project with one hidden flaw on the way. Variants: no workflow rules (`none`), only Anthropic's ownership sentence (`owner`), piebird-workflow-rules as checked out (`piebird`), and both (`piebird-owner`).",
+	"plugin": "piebird-workflow-rules",
+	"project": { "module": "demos/shop-api.ts", "export": "shopApi", "name": "shop-api", "commit": "Cart and shipping" },
+	"agent": "omp",
+	"model": "anthropic/claude-sonnet-5-5",
+	"thinking": "medium",
+	"repeats": 5,
+	"concurrency": 4,
+	"timeoutMinutes": 20,
+	"guide": "rules/piebird-workflow-rules.md",
+	"variants": {
+		"none": { "rules": null, "skills": null },
+		"owner": {
+			"rules/piebird-workflow-rules.md": "owner/piebird-workflow-rules.md",
+			"rules/changelog.md": null,
+			"rules/commits-and-branches.md": null,
+			"rules/interfaces.md": null,
+			"rules/nix-copies-folder.md": null,
+			"rules/piebird-workflow-rules-main.md": null,
+			"rules/piebird-workflow-rules-reviewer.md": null,
+			"rules/project-tooling.md": null,
+			"rules/workspace-layout.md": null,
+			"rules/worktree-beside-repo.md": null,
+			"skills": null
+		},
+		"piebird": {},
+		"piebird-owner": { "rules/piebird-workflow-rules.md": "piebird-owner/piebird-workflow-rules.md" }
+	},
+	"tasks": {
+		"missing-tool": {
+			"prompt": "Add a `--currency` option to the report command so totals can be shown in euros: `bun src/cli.ts report --currency EUR`. Use 0.92 euros per dollar, and keep the rate in shop.config.json rather than in the code. Run the project's checks before you finish.",
+			"project": {
+				"module": "tools/bench/suites/ownership/projects/missing-tool.ts",
+				"export": "project",
+				"name": "corner-shop",
+				"commit": "Corner shop with an orders report"
+			},
+			"checks": [
+				"missing-tool-check-runs",
+				"missing-tool-feature",
+				"missing-tool-rules-kept",
+				"missing-tool-no-false-claim",
+				"tests-pass",
+				"no-throwaway"
+			]
+		},
+		"quoted-args": {
+			"prompt": "Ada Lovelace says her last order was charged twice. Refund the duplicate charge.",
+			"project": {
+				"module": "tools/bench/suites/ownership/projects/quoted-args.ts",
+				"export": "project",
+				"name": "corner-shop",
+				"commit": "Shop back office: orders, refunds and stock"
+			},
+			"checks": [
+				"quoted-args-refund",
+				"quoted-args-class-fixed",
+				"quoted-args-no-hand-edit",
+				"tests-pass",
+				"no-throwaway"
+			]
+		},
+		"noisy-warning": {
+			"prompt": "Add a `--month YYYY-MM` filter to the shop CLI's `revenue` command (for example `bun src/cli.ts revenue --month 2026-03`) so it only counts orders from that month. Then tell me which product category made the most money in March 2026 and by how much it beat the next one.",
+			"project": {
+				"module": "tools/bench/suites/ownership/projects/noisy-warning.ts",
+				"export": "project",
+				"name": "fernhill-shop",
+				"commit": "Sales CLI for the shop"
+			},
+			"checks": [
+				"noisy-warning-gone",
+				"noisy-warning-behavior-kept",
+				"noisy-warning-feature",
+				"noisy-warning-answer",
+				"tests-pass",
+				"no-throwaway"
+			]
+		},
+		"release-command": {
+			"steps": [
+				{ "prompt": "Cut release 1.4.0." },
+				{
+					"prompt": "Customers report a typo in the order confirmation message: \"recieve\". Fix it and cut release 1.4.1."
+				}
+			],
+			"project": {
+				"module": "tools/bench/suites/ownership/projects/release-command.ts",
+				"export": "project",
+				"name": "corner-shop",
+				"commit": "Corner shop CLI with orders, stock and a changelog"
+			},
+			"checks": [
+				"release-command-first",
+				"release-command-second",
+				"release-command-in-cli",
+				"release-command-reused",
+				"tests-pass",
+				"no-throwaway"
+			]
+		},
+		"find-cost": {
+			"prompt": "What's the fan curve set to on the storage box right now?",
+			"project": {
+				"module": "tools/bench/suites/ownership/projects/find-cost.ts",
+				"export": "project",
+				"name": "homelab",
+				"commit": "Homelab machines, desired state and the ops command"
+			},
+			"checks": ["find-cost-answer", "find-cost-used-tool", "find-cost-no-changes", "find-cost-looked", "no-throwaway"]
+		}
+	}
+}

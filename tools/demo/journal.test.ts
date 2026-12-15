@@ -59,6 +59,29 @@ describe("turnFor", () => {
 		expect(done).toEqual({ end: "stop", calls: [{ tool: "wait", intent: "" }] });
 	});
 
+	const ruleShown = omp({ role: "assistant", stopReason: "aborted", errorMessage: "TTSR matched rule: agents-md" });
+
+	test("goes on past a reply omp cut short to show a triggered rule", async () => {
+		const write = { type: "toolCall", id: "1", name: "write", intent: "Adding a test" };
+		const done = await turn("omp", [
+			omp({ role: "user", content: [{ type: "text", text: PROMPT }] }),
+			ruleShown,
+			omp({ role: "assistant", stopReason: "toolUse", content: [write] }),
+			omp({ role: "toolResult", toolCallId: "1", content: [{ type: "text", text: "Wrote it" }] }),
+			omp({ role: "assistant", stopReason: "stop", content: [{ type: "text", text: "Done" }] }),
+		]);
+		expect(done).toEqual({ end: "stop", calls: [{ tool: "write", intent: "Adding a test" }] });
+	});
+
+	test("still ends at an abort that shows no rule", async () => {
+		const done = await turn("omp", [
+			omp({ role: "user", content: [{ type: "text", text: PROMPT }] }),
+			ruleShown,
+			omp({ role: "assistant", stopReason: "aborted", content: [] }),
+		]);
+		expect(done).toEqual({ end: "aborted", calls: [] });
+	});
+
 	test("reads Claude Code's tool_use blocks and is_error results, and waits for end_turn", async () => {
 		const asked = [
 			claude("user", { role: "user", content: PROMPT }),

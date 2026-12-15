@@ -16,11 +16,14 @@ async function git(cwd: string, ...args: string[]): Promise<void> {
 	if (code !== 0) throw new Error(`git ${args.join(" ")} failed: ${err.trim()}`);
 }
 
-/** Writes `files` (path → text) under `dir`; `commit` makes it a git repository with one commit. */
+/**
+ * Writes `files` (path → text) under `dir`, a file starting with `#!` executable (so `./bin/x`
+ * runs, and git records the mode); `commit` makes it a git repository with one commit.
+ */
 export async function writeProject(dir: string, files: Record<string, string>, commit?: string): Promise<void> {
 	for (const [path, text] of Object.entries(files)) {
 		await mkdir(dirname(join(dir, path)), { recursive: true });
-		await writeFile(join(dir, path), text);
+		await writeFile(join(dir, path), text, { mode: text.startsWith("#!") ? 0o755 : 0o644 });
 	}
 	if (!commit) return;
 	await git(dir, "init", "--quiet", "--initial-branch=main");

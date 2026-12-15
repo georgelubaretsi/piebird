@@ -13,8 +13,10 @@ from functools import cached_property
 from pathlib import Path
 
 from analysis import clicheck, journal
+from analysis.journal import Usage
 from analysis.program import Finder, Program, changed_files
 from analysis.result import Result
+from analysis.signals import Signals, signals
 from analysis.tools import Tool
 
 XDG = {
@@ -102,6 +104,41 @@ class Meta:
         )
 
 
+@dataclass(frozen=True, slots=True)
+class Step:
+    """One session of a run: a `steps` task's steps/<k>/, or a `prompt` task's run folder."""
+
+    index: int  # from 1
+    prompt: str
+    final: str
+    calls: list[journal.ToolCall] | None  # None without a journal
+    usage: Usage | None
+    signals: Signals | None
+
+    @staticmethod
+    def load(index: int, folder: Path) -> Step:
+        lines = _lines(folder / "journal.jsonl")
+        return Step(
+            index=index,
+            prompt=_text(folder / "prompt.txt"),
+            final=_text(folder / "final.txt"),
+            calls=None if lines is None else journal.parse_calls(lines),
+            usage=None if lines is None else journal.usage(lines),
+            signals=None if lines is None else signals(lines),
+        )
+
+
+def _lines(path: Path) -> list[str] | None:
+    if not path.is_file():
+        return None
+    with path.open(encoding="utf-8", errors="replace") as lines:
+        return list(lines)
+
+
+def _text(path: Path) -> str:
+    return path.read_text(errors="replace") if path.is_file() else ""
+
+
 class Run:
     def __init__(self, folder: Path, meta: Meta, ctx: Context) -> None:
         self.folder = folder
@@ -124,6 +161,31 @@ class Run:
             return None
         with path.open(encoding="utf-8", errors="replace") as lines:
             return journal.parse_calls(lines)
+
+    @property
+    def has_steps(self) -> bool:
+        """Whether the run is a `steps` task's, with a steps/ folder."""
+        return (self.folder / "steps").is_dir()
+
+    @cached_property
+    def steps(self) -> list[Step]:
+        """The run's sessions in order; a `prompt` task's one is built from the run folder's files."""
+        if not self.has_steps:
+            return [Step.load(1, self.folder)]
+        numbered = sorted(int(p.name) for p in (self.folder / "steps").iterdir() if p.is_dir() and p.name.isdigit())
+        return [Step.load(k, self.folder / "steps" / str(k)) for k in numbered]
+
+    @cached_property
+    def usage(self) -> Usage | None:
+        """Every step's usage summed; None when no step has a journal."""
+        found = [s.usage for s in self.steps if s.usage is not None]
+        return sum(found, Usage()) if found else None
+
+    @cached_property
+    def signals(self) -> Signals | None:
+        """The whole journal's signals (every step's); None without a journal."""
+        lines = _lines(self.folder / "journal.jsonl")
+        return None if lines is None else signals(lines)
 
     @cached_property
     def changed(self) -> list[str]:

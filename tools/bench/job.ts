@@ -1,18 +1,19 @@
 // One bench run (plugins/docs/bench.md): a throwaway sandbox on this Mac with the variant's plugin
-// linked into omp, the suite's project in it, `omp -p` on the task's prompt, then everything the
-// analysis reads copied into the run's folder. The sandbox goes, whatever happened.
+// linked into omp, the task's project in it, `omp -p` on the task's prompt (or on each of its
+// steps' prompts, one fresh session after another), then everything the analysis reads copied
+// into the run's folder. The sandbox goes, whatever happened.
 import { cp, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { hostSandbox } from "../demo/place-host";
 import { writeProject } from "../demo/project";
 import { signal, stopLeftovers } from "./leftovers";
-import type { Job, Suite } from "./suite";
+import { type Job, projectKey, projectOf, promptsOf, type Suite } from "./suite";
 
 /** What every run of a bench shares. */
 export interface Bench {
 	suite: Suite;
-	/** The project's files: path → text. */
-	files: Record<string, string>;
+	/** projectKey → the project's files: path → text. */
+	projects: Record<string, Record<string, string>>;
 	/** Variant → the market (a folder with plugins/<plugin>) holding its copy of the plugin. */
 	markets: Record<string, string>;
 	/** <out>/runs. */
@@ -32,6 +33,8 @@ export interface Meta {
 	timedOut: boolean;
 	seconds: number;
 	startedAt: string;
+	/** The task's sessions: 1 for a `prompt` task. */
+	steps: number;
 	error?: string;
 }
 
@@ -52,16 +55,24 @@ async function output(argv: string[], env: Env, cwd: string): Promise<string> {
 	return out;
 }
 
-/** Every *.jsonl under `root`, in path order, concatenated; each ends its last line. Nothing when `root` is missing. */
-export async function concatJournals(root: string): Promise<string> {
+/** Every *.jsonl under `root`, relative to it, in path order; none when `root` is missing. */
+export async function journalPaths(root: string): Promise<string[]> {
 	const entries = await readdir(root, { recursive: true }).catch((error: unknown) => {
 		if (error instanceof Error && "code" in error && error.code === "ENOENT") return [];
 		throw error;
 	});
 	// Path order, by code unit: the same on every machine, whatever its locale.
-	const files = entries.filter(path => path.endsWith(".jsonl")).toSorted((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+	return entries.filter(path => path.endsWith(".jsonl")).toSorted((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
+/**
+ * Every *.jsonl under `root` but those in `skip`, in path order, concatenated; each ends its last
+ * line. Nothing when `root` is missing.
+ */
+export async function concatJournals(root: string, skip: ReadonlySet<string> = new Set()): Promise<string> {
 	let all = "";
-	for (const path of files) {
+	for (const path of await journalPaths(root)) {
+		if (skip.has(path)) continue;
 		const text = await readFile(join(root, path), "utf8");
 		all += text === "" || text.endsWith("\n") ? text : `${text}\n`;
 	}
@@ -116,9 +127,47 @@ async function runAgent(
 	return { exitCode: proc.exitCode, timedOut, seconds };
 }
 
-/** The journals, the project afterwards, and git's view of what changed since `base`. */
-async function collect(dir: string, s: { home: string; project: string; env: Env }, base: string): Promise<void> {
-	await writeFile(join(dir, "journal.jsonl"), await concatJournals(join(s.home, ".omp", "agent", "sessions")));
+/** The sandbox's omp session journals. */
+const sessionsOf = (home: string) => join(home, ".omp", "agent", "sessions");
+
+/**
+ * Runs each step's prompt as a fresh session, one after another, each into steps/<k>/ (from 1)
+ * with the journals its session wrote. Stops after a step that timed out or failed. The run's
+ * outcome: the last step's exit code, whether any timed out, the steps' time summed; its
+ * final.txt is the last step's, and its journal every step's in step order.
+ */
+export async function runSteps(
+	suite: Suite,
+	prompts: string[],
+	env: Env,
+	places: { cwd: string; dir: string; home: string },
+): Promise<Outcome> {
+	const total: Outcome = { exitCode: null, timedOut: false, seconds: 0 };
+	const journals: string[] = [];
+	let last = "";
+	for (const [i, prompt] of prompts.entries()) {
+		const dir = join(places.dir, "steps", String(i + 1));
+		await mkdir(dir, { recursive: true });
+		await writeFile(join(dir, "prompt.txt"), prompt);
+		const before = new Set(await journalPaths(sessionsOf(places.home)));
+		const outcome = await runAgent(suite, prompt, env, { ...places, dir });
+		const journal = await concatJournals(sessionsOf(places.home), before);
+		journals.push(journal);
+		await writeFile(join(dir, "journal.jsonl"), journal);
+		await writeFile(join(dir, "meta.json"), `${JSON.stringify(outcome, null, 2)}\n`);
+		last = dir;
+		total.exitCode = outcome.exitCode;
+		total.timedOut ||= outcome.timedOut;
+		total.seconds = Math.round((total.seconds + outcome.seconds) * 10) / 10;
+		if (outcome.timedOut || outcome.exitCode !== 0) break;
+	}
+	await cp(join(last, "final.txt"), join(places.dir, "final.txt"));
+	await writeFile(join(places.dir, "journal.jsonl"), journals.join(""));
+	return total;
+}
+
+/** The project afterwards, and git's view of what changed since `base`. */
+async function collect(dir: string, s: { project: string; env: Env }, base: string): Promise<void> {
 	await cp(s.project, join(dir, "project"), { recursive: true, verbatimSymlinks: true });
 	await output(["git", "add", "--all"], s.env, s.project);
 	const diff = await output(["git", "diff", "--cached", "--binary", "--end-of-options", base, "--"], s.env, s.project);
@@ -130,7 +179,9 @@ async function collect(dir: string, s: { home: string; project: string; env: Env
 export async function runJob(bench: Bench, job: Job): Promise<Meta> {
 	const { suite } = bench;
 	const dir = join(bench.runs, job.id);
-	const prompt = suite.tasks[job.task]?.prompt ?? "";
+	const task = suite.tasks[job.task];
+	const prompts = task === undefined ? [""] : promptsOf(task);
+	const project = projectOf(suite, job.task);
 	const meta: Meta = {
 		...job,
 		agent: suite.agent,
@@ -140,18 +191,23 @@ export async function runJob(bench: Bench, job: Job): Promise<Meta> {
 		timedOut: false,
 		seconds: 0,
 		startedAt: new Date().toISOString(),
+		steps: prompts.length,
 	};
 	await mkdir(dir, { recursive: true });
-	await writeFile(join(dir, "prompt.txt"), prompt);
+	await writeFile(join(dir, "prompt.txt"), prompts.join("\n\n"));
 	const market = bench.markets[job.variant] ?? "";
 	try {
-		const s = await hostSandbox({ plugins: [suite.plugin], market, projectName: suite.project.name });
+		const s = await hostSandbox({ plugins: [suite.plugin], market, projectName: project.name });
 		try {
-			await writeProject(s.project, bench.files, suite.project.commit);
+			await writeProject(s.project, bench.projects[projectKey(project)] ?? {}, project.commit);
 			const base = (
 				await output(["git", "rev-parse", "--verify", "--end-of-options", "HEAD"], s.env, s.project)
 			).trim();
-			Object.assign(meta, await runAgent(suite, prompt, s.env, { cwd: s.project, dir, home: s.home }));
+			const places = { cwd: s.project, dir, home: s.home };
+			if (task?.steps === undefined) {
+				Object.assign(meta, await runAgent(suite, prompts[0] ?? "", s.env, places));
+				await writeFile(join(dir, "journal.jsonl"), await concatJournals(sessionsOf(s.home)));
+			} else Object.assign(meta, await runSteps(suite, prompts, s.env, places));
 			await collect(dir, s, base);
 		} finally {
 			await s.close(false);

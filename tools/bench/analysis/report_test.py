@@ -119,3 +119,32 @@ def test_results_json_round_trips() -> None:
 def test_parse_results_refuses_what_is_not_results(value: object) -> None:
     with pytest.raises(ValueError, match=r"."):
         parse_results(value)
+
+
+def test_results_carry_usage_signals_and_steps_and_read_back() -> None:
+    usage = {"turns": 3, "tokens": 100}
+    step = {"usage": usage, "signals": {"hedges": 1}}
+    scored = Scored("v.t.1", "v", "t", 1, 0, False, 1.0, {"c": passed()}, usage, {"hedges": 2}, (step, step))
+    written = results_json("s", "now", [scored])
+    back = parse_results(json.loads(json.dumps(written)))
+    assert back == [scored]
+    plain = json.loads(json.dumps(results_json("s", "now", [run("shipped.bugfix.1", {"no-read": passed()})])))
+    assert "usage" not in plain["runs"][0]
+
+
+def test_render_shows_medians_per_variant_next_to_the_checks() -> None:
+    def costly(rid: str, tokens: int, hedges: int) -> Scored:
+        variant, task, repeat = rid.split(".")
+        usage = {"tokens": tokens, "turns": 2}
+        return Scored(rid, variant, task, int(repeat), 0, False, 1.0, {"help": passed()}, usage, {"hedges": hedges})
+
+    runs = [costly("shipped.oneshot.1", 100, 1), costly("shipped.oneshot.2", 300, 2), costly("terse.oneshot.1", 50, 0)]
+    report = render(LAYOUT, "now", runs)
+    assert table_row(report, "oneshot", "median") == "| median | shipped | terse |"
+    assert table_row(report, "oneshot", "tokens") == "| tokens | 200 | 50 |"
+    assert table_row(report, "oneshot", "hedges") == "| hedges | 1.5 | 0 |"
+    assert "| failed calls |" not in report
+
+
+def test_render_without_usage_shows_no_medians() -> None:
+    assert "| median |" not in render(LAYOUT, "now", RUNS)

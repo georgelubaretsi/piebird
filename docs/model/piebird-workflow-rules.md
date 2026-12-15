@@ -114,12 +114,19 @@ its failures get reported. Until the user decides, the main agent keeps to the c
 approach and does the work that doesn't depend on the answer; a subagent stops and reports to
 the agent that started it. Say it once; raise it again only with new evidence.
 
+# What later agents must know
+
+Keep it where it acts on its own: a check that fails when someone breaks it, since prose only
+helps when it is read. When the code breaks it today, fix the code along with the check.
+`AGENTS.md` is read on every task, so it gets at most a line that points to a docs page, and
+nothing when it already says it.
+
 Read one of these rules when its description fits your work:
 - changelog: Every project keeps a CHANGELOG.md; every change users would notice adds an entry in the same change (/home/user/plugins/piebird-workflow-rules/rules/changelog.md)
 - commits-and-branches: Name commits per Conventional Commits 1.0.0 and branches feat/, fix/, hotfix/ or chore/<slug>, unless the project names them its own way (/home/user/plugins/piebird-workflow-rules/rules/commits-and-branches.md)
 - interfaces: You MUST read this before building or changing any CLI, UI or API; it defines the required contract (JSON in and out, exit codes, errors, MCP tool list) (/home/user/plugins/piebird-workflow-rules/rules/interfaces.md)
 - nix-copies-folder: Never give Nix a folder as a `path:` reference or `getFlake` of a plain path; it copies the whole folder into the store (/home/user/plugins/piebird-workflow-rules/rules/nix-copies-folder.md)
-- project-tooling: Use the project's own tools and commands (dev shell, scripts, lockfiles, task runner, CI steps) instead of globally installed tools or ad-hoc commands; how to write AGENTS.md (/home/user/plugins/piebird-workflow-rules/rules/project-tooling.md)
+- project-tooling: Use the project's own tools and commands (dev shell, scripts, lockfiles, task runner, CI steps) instead of globally installed tools or ad-hoc commands (/home/user/plugins/piebird-workflow-rules/rules/project-tooling.md)
 - workspace-layout: Worktrees go beside their repo as <repo>-<slug>, never inside a checkout or copied from one; read before making a worktree, cloning a repo or adding upstream sources, data or program state (/home/user/plugins/piebird-workflow-rules/rules/workspace-layout.md)
 - worktree-beside-repo: Make worktrees beside their repo as ../<repo>-<slug>, never inside a checkout (/home/user/plugins/piebird-workflow-rules/rules/worktree-beside-repo.md)
 ```
@@ -591,11 +598,18 @@ Report it even when the user chose the approach: a decision settles what we do, 
 its failures get reported. Until the user decides, the main agent keeps to the current
 approach and does the work that doesn't depend on the answer; a subagent stops and reports to
 the agent that started it. Say it once; raise it again only with new evidence.
+
+# What later agents must know
+
+Keep it where it acts on its own: a check that fails when someone breaks it, since prose only
+helps when it is read. When the code breaks it today, fix the code along with the check.
+`AGENTS.md` is read on every task, so it gets at most a line that points to a docs page, and
+nothing when it already says it.
 ```
 
 ### Rule `project-tooling`
 
-In the rules list of every omp agent (`project-tooling`: Use the project's own tools and commands (dev shell, scripts, lockfiles, task runner, CI steps) instead of globally installed tools or ad-hoc commands; how to write AGENTS.md); `rule://project-tooling` reads its body:
+In the rules list of every omp agent (`project-tooling`: Use the project's own tools and commands (dev shell, scripts, lockfiles, task runner, CI steps) instead of globally installed tools or ad-hoc commands); `rule://project-tooling` reads its body:
 
 ```text
 # Project tooling
@@ -607,21 +621,6 @@ In the rules list of every omp agent (`project-tooling`: Use the project's own t
   list), not onto this machine globally.
 - Don't make the project depend on one machine: no absolute personal paths, no personal
   config, no tools only you have installed.
-
-## AGENTS.md
-
-- Treat AGENTS.md as a README for agents: instructions, not a design spec. Nested folders may
-  keep their own.
-- Use these sections, omitting empty ones: a one- or two-sentence summary, `## Layout`,
-  `## Commands` (a code block), `## Workflow`, `## Conventions`, `## Code Review Rules`,
-  `## More detail`.
-- One instruction per bullet, at most two lines, wrapped at 100 columns; numbers, not
-  explanations. Keep the root file around 60 lines, nested ones around 30.
-- Move detail into `docs/`, one short file per topic, and link it from `## More detail`.
-- `## Code Review Rules`: 2–5 concise rules whose violation matters, each with a `Safe path:`.
-  Leave mechanical checks to CI and linters.
-- Describe what the project protects, who acts, where data crosses a boundary and what is out
-  of scope in `docs/threat-model.md`.
 ```
 
 ### Rule `workspace-layout`

@@ -125,7 +125,7 @@ Run in the dev shell (`nix develop`):
   entry and Tern id. The prefix keeps it apart from other marketplaces' plugins where a harness
   names things by plugin alone (omp's `node_modules`, Claude Code's tool names).
 - Paths here are relative to this repo's root (`plugins/piebird-sessions`, not a workspace path).
-- Workflow rules stay general: a lesson from one project goes in that project's AGENTS.md.
+- Workflow rules stay general: what one project's agents must know stays in that project.
 - Every plugin whose tools reach a service has a raw mode, so agents can script around its
   tools' limits:
   - every tool takes `format`: `markdown` (the default) or `json`, which answers with the tool's

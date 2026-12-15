@@ -19,36 +19,52 @@
 		"tasks"
 	],
 	"properties": {
-		"$schema": { "type": "string" },
-		"description": { "description": "What the suite measures.", "$ref": "#/$defs/text" },
-		"plugin": { "description": "The plugin under test, a folder in plugins/plugins/.", "$ref": "#/$defs/name" },
-		"project": {
-			"description": "The made-up project each run starts in, written into the sandbox's project folder and committed.",
-			"type": "object",
-			"additionalProperties": false,
-			"required": ["module", "export", "name", "commit"],
-			"properties": {
-				"module": {
-					"description": "The module, relative to plugins/, that exports the project's files.",
-					"$ref": "#/$defs/text"
-				},
-				"export": {
-					"description": "The module's export holding the files: path → text.",
-					"type": "string",
-					"pattern": "^[A-Za-z_$][A-Za-z0-9_$]*$"
-				},
-				"name": { "description": "The project folder's name.", "$ref": "#/$defs/name" },
-				"commit": { "description": "The message of the project's one commit.", "$ref": "#/$defs/text" }
-			}
+		"$schema": {
+			"type": "string"
 		},
-		"agent": { "description": "The agent that runs the tasks.", "enum": ["omp"] },
-		"model": { "description": "The model, as omp's --model takes it.", "$ref": "#/$defs/text" },
+		"description": {
+			"description": "What the suite measures.",
+			"$ref": "#/$defs/text"
+		},
+		"plugin": {
+			"description": "The plugin under test, a folder in plugins/plugins/.",
+			"$ref": "#/$defs/name"
+		},
+		"project": {
+			"description": "The made-up project each run starts in, written into the sandbox's project folder and committed. A task's own project replaces it.",
+			"$ref": "#/$defs/project"
+		},
+		"agent": {
+			"description": "The agent that runs the tasks.",
+			"enum": [
+				"omp"
+			]
+		},
+		"model": {
+			"description": "The model, as omp's --model takes it.",
+			"$ref": "#/$defs/text"
+		},
 		"thinking": {
 			"description": "The thinking level, as omp's --thinking takes it.",
-			"enum": ["off", "minimal", "low", "medium", "high", "xhigh", "max", "auto"]
+			"enum": [
+				"off",
+				"minimal",
+				"low",
+				"medium",
+				"high",
+				"xhigh",
+				"max",
+				"auto"
+			]
 		},
-		"repeats": { "description": "Runs per variant and task; --repeats overrides it.", "$ref": "#/$defs/count" },
-		"concurrency": { "description": "Runs at a time; --concurrency overrides it.", "$ref": "#/$defs/count" },
+		"repeats": {
+			"description": "Runs per variant and task; --repeats overrides it.",
+			"$ref": "#/$defs/count"
+		},
+		"concurrency": {
+			"description": "Runs at a time; --concurrency overrides it.",
+			"$ref": "#/$defs/count"
+		},
 		"timeoutMinutes": {
 			"description": "A run still going after this long is stopped.",
 			"type": "number",
@@ -59,28 +75,88 @@
 			"$ref": "#/$defs/text"
 		},
 		"variants": {
-			"description": "Versions of the plugin: name → files it replaces (plugin-relative path → file relative to the suite folder). {} is the plugin as checked out.",
+			"description": "Versions of the plugin: name → what it changes (plugin-relative path → file relative to the suite folder that replaces it, or null to remove that file or folder). {} is the plugin as checked out.",
 			"type": "object",
 			"minProperties": 1,
-			"propertyNames": { "$ref": "#/$defs/name" },
+			"propertyNames": {
+				"$ref": "#/$defs/name"
+			},
 			"additionalProperties": {
 				"type": "object",
-				"propertyNames": { "minLength": 1 },
-				"additionalProperties": { "$ref": "#/$defs/text" }
+				"propertyNames": {
+					"minLength": 1
+				},
+				"additionalProperties": {
+					"oneOf": [
+						{
+							"$ref": "#/$defs/text"
+						},
+						{
+							"type": "null"
+						}
+					]
+				}
 			}
 		},
 		"tasks": {
-			"description": "Task id → the prompt the agent gets and the checks (names in checks.py's CHECKS) that score its runs.",
+			"description": "Task id → what the agent is asked (one prompt, or steps: one fresh session per step in the same project, one after another), the checks (names in checks.py's CHECKS) that score its runs, and optionally a project of its own.",
 			"type": "object",
 			"minProperties": 1,
-			"propertyNames": { "$ref": "#/$defs/name" },
+			"propertyNames": {
+				"$ref": "#/$defs/name"
+			},
 			"additionalProperties": {
 				"type": "object",
 				"additionalProperties": false,
-				"required": ["prompt", "checks"],
+				"required": [
+					"checks"
+				],
+				"oneOf": [
+					{
+						"required": [
+							"prompt"
+						]
+					},
+					{
+						"required": [
+							"steps"
+						]
+					}
+				],
 				"properties": {
-					"prompt": { "$ref": "#/$defs/text" },
-					"checks": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/name" } }
+					"prompt": {
+						"description": "The prompt of the task's one session.",
+						"$ref": "#/$defs/text"
+					},
+					"steps": {
+						"description": "Sessions run one after another in the same project, each a fresh `omp -p` on its prompt.",
+						"type": "array",
+						"minItems": 1,
+						"items": {
+							"type": "object",
+							"additionalProperties": false,
+							"required": [
+								"prompt"
+							],
+							"properties": {
+								"prompt": {
+									"$ref": "#/$defs/text"
+								}
+							}
+						}
+					},
+					"project": {
+						"description": "The project this task starts in, instead of the suite's.",
+						"$ref": "#/$defs/project"
+					},
+					"checks": {
+						"type": "array",
+						"minItems": 1,
+						"uniqueItems": true,
+						"items": {
+							"$ref": "#/$defs/name"
+						}
+					}
 				}
 			}
 		}
@@ -91,7 +167,42 @@
 			"type": "string",
 			"pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
 		},
-		"text": { "type": "string", "minLength": 1 },
-		"count": { "type": "integer", "minimum": 1 }
+		"text": {
+			"type": "string",
+			"minLength": 1
+		},
+		"count": {
+			"type": "integer",
+			"minimum": 1
+		},
+		"project": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"module",
+				"export",
+				"name",
+				"commit"
+			],
+			"properties": {
+				"module": {
+					"description": "The module, relative to plugins/, that exports the project's files.",
+					"$ref": "#/$defs/text"
+				},
+				"export": {
+					"description": "The module's export holding the files: path → text.",
+					"type": "string",
+					"pattern": "^[A-Za-z_$][A-Za-z0-9_$]*$"
+				},
+				"name": {
+					"description": "The project folder's name.",
+					"$ref": "#/$defs/name"
+				},
+				"commit": {
+					"description": "The message of the project's one commit.",
+					"$ref": "#/$defs/text"
+				}
+			}
+		}
 	}
 }

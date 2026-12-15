@@ -10,9 +10,45 @@ change in a new month moves them into a section for the month they were last cha
 
 ## [Unreleased]
 
+### Added
+
+- Bench suite `instructions` (`docs/bench.md`): where an agent under piebird-workflow-rules keeps
+  what later agents must know (a test with the fix rather than a rule or a paragraph in
+  `AGENTS.md`, nothing when it's already written down, a linked page, never a log), and how
+  little guidance gets it there: variants from none, through one sentence or a shorter section,
+  to the section the plugin ships. Its project, the shop with a short `AGENTS.md`, is
+  `shopApiWithAgents` in `demos/shop-api.ts`.
+- Bench: `--model` runs a suite on another model than its own, and a variant can remove a file
+  or folder of the plugin (`null`). `suite.json` and `results.json` record what the runs ran on:
+  the model, the checkout's commit, whether the files under test differed from it, and omp's
+  version.
+- Bench suite `ownership` (`docs/bench.md`): does an agent improve a project on its own when it
+  runs into a problem during ordinary work? Five tasks in made-up projects, each with one
+  hidden flaw on the way (a check calling a linter that isn't installed, wrappers splitting
+  quoted arguments, a deprecation warning on every command, releases done by hand, a live value
+  only a project tool knows), scored on fixing the cause for every instance, building a proper
+  command, not leaving throwaway scripts and not breaking the project's tests. Variants: no
+  workflow rules, Anthropic's ownership sentence alone, piebird-workflow-rules, and both.
+- Bench tasks can run several fresh sessions one after another in the same project (`steps`),
+  and each task can have its own project. Every run records its tokens, turns and tool calls,
+  and signals of confusion (failed and repeated calls, files read twice, commands not found,
+  reading before the first edit, hedges in the reasoning); the report shows medians per
+  variant.
+- Reading the reasoning: `just bench-analyze` asks a model what confused each run and what it
+  worked around, and `tools/bench/judge.py`, run in omp's eval, asks every run a suite's fixed
+  questions through `judge_batch`. Both describe and count; neither decides a check.
+- Demos and bench projects: a file starting with `#!` is written executable.
+
 ### Changed
 
+- pytest imports test files by their path (`--import-mode=importlib`), so each bench suite keeps
+  its own `checks_test.py`.
 - README: piebird-threads keeps one folder per thread, its `thread.md` and `journal.md`.
+
+### Fixed
+
+- Demos: a reply omp cuts short to show a triggered rule (`interruptMode: tool-only`) no longer
+  ends the recording; the turn goes on until omp's real answer.
 
 ## [2026.11] - 2026-11-30
 

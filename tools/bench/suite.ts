@@ -13,8 +13,19 @@ export class BenchError extends Error {}
 /** Suites', variants', tasks' and checks' names. */
 export const SUITE_NAME = new RegExp(suiteSchema.$defs.name.pattern);
 
+/** The made-up project a run starts in. */
+export interface Project {
+	module: string;
+	export: string;
+	name: string;
+	commit: string;
+}
+
+/** Exactly one of `prompt` and `steps` (the schema says so). */
 export interface Task {
-	prompt: string;
+	prompt?: string;
+	steps?: { prompt: string }[];
+	project?: Project;
 	checks: string[];
 }
 
@@ -22,7 +33,7 @@ export interface Task {
 export interface Suite {
 	description: string;
 	plugin: string;
-	project: { module: string; export: string; name: string; commit: string };
+	project: Project;
 	agent: "omp";
 	model: string;
 	thinking: string;
@@ -30,7 +41,7 @@ export interface Suite {
 	concurrency: number;
 	timeoutMinutes: number;
 	guide: string;
-	variants: Record<string, Record<string, string>>;
+	variants: Record<string, Record<string, string | null>>;
 	tasks: Record<string, Task>;
 }
 
@@ -47,6 +58,19 @@ export function parseSuite(file: string, text: string): Suite {
 	if (!validateSuite(value)) throw new BenchError(schemaProblems(file, validateSuite.errors).join("\n"));
 	return value;
 }
+
+/** The prompts of a task's sessions, in order: one for a `prompt` task. */
+export function promptsOf(task: Task): string[] {
+	return task.steps?.map(step => step.prompt) ?? [task.prompt ?? ""];
+}
+
+/** The project `task` starts in: its own, else the suite's. */
+export function projectOf(suite: Suite, task: string): Project {
+	return suite.tasks[task]?.project ?? suite.project;
+}
+
+/** A key naming a project's files: the same module and export load the same files. */
+export const projectKey = (project: Project): string => `${project.module}#${project.export}`;
 
 /** What one bench run covers. */
 export interface Selection {
@@ -102,12 +126,12 @@ export function planJobs(selection: Selection): Job[] {
 	return jobs;
 }
 
-/** A file a variant replaces: where in the plugin, and the suite's file that replaces it. */
+/** A file a variant replaces, or a file or folder it removes. */
 export interface Override {
 	/** Relative to the plugin folder, normalized. */
 	target: string;
-	/** Absolute. */
-	source: string;
+	/** Absolute: the suite's file that replaces the target; absent when the variant removes it. */
+	source?: string;
 }
 
 /** Where a variant's files are read and checked. */
@@ -120,11 +144,14 @@ export interface Places {
 	pluginDir: string;
 	/** Whether a regular file exists at an absolute path. */
 	isFile: (path: string) => boolean;
+	/** Whether anything (a file or a folder) exists at an absolute path. */
+	exists: (path: string) => boolean;
 }
 
 /**
- * The files `variant` replaces. Each target must be a file the plugin has (a variant replaces
- * files, so a misspelled target can't quietly add one) and each source must exist.
+ * What `variant` changes. Each target must be something the plugin has (a variant replaces or
+ * removes, so a misspelled target can't quietly add a file): a file to replace, whose source
+ * must exist, or, with `null`, a file or folder to remove.
  */
 export function overridesOf(suite: Suite, variant: string, places: Places): Override[] {
 	const entries = Object.entries(suite.variants[variant] ?? {});
@@ -132,8 +159,13 @@ export function overridesOf(suite: Suite, variant: string, places: Places): Over
 		const where = located(places.file, `/variants/${pointerToken(variant)}/${pointerToken(target)}`);
 		const rel = relative(places.pluginDir, resolve(places.pluginDir, target));
 		if (rel === "" || isOutside(rel)) throw new BenchError(`${where} the target must be a file inside the plugin`);
-		if (!places.isFile(join(places.pluginDir, rel)))
-			throw new BenchError(`${where} the plugin has no file ${JSON.stringify(rel)} to replace`);
+		const at = join(places.pluginDir, rel);
+		if (source === null) {
+			if (!places.exists(at))
+				throw new BenchError(`${where} the plugin has nothing at ${JSON.stringify(rel)} to remove`);
+			return { target: rel };
+		}
+		if (!places.isFile(at)) throw new BenchError(`${where} the plugin has no file ${JSON.stringify(rel)} to replace`);
 		const from = resolve(places.suiteRoot, source);
 		if (!places.isFile(from)) throw new BenchError(`${where} the source ${JSON.stringify(source)} isn't a file`);
 		return { target: rel, source: from };

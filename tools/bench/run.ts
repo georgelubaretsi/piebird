@@ -2,10 +2,11 @@
 // Runs each chosen variant × task × repeat of a suite in its own sandbox, `concurrency` at a time,
 // into a run folder, then scores it with tools/bench/score.py. Bad input stops it with exit 2
 // before any sandbox starts.
-import { statSync } from "node:fs";
-import { copyFile, cp, mkdir, mkdtemp, readdir, readFile, symlink, writeFile } from "node:fs/promises";
+import { existsSync, statSync } from "node:fs";
+import { copyFile, cp, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
+import { pointerToken } from "../build/json";
 import { isOutside } from "../build/paths";
 import { parseOptions, suiteFolder, type SuiteFolder, USAGE } from "./cli";
 import { type Bench, finishedLine, runJob } from "./job";
@@ -16,6 +17,9 @@ import {
 	overridesOf,
 	parseSuite,
 	planJobs,
+	type Project,
+	projectKey,
+	projectOf,
 	type Selection,
 	select,
 	type Suite,
@@ -33,24 +37,43 @@ const isFiles = (value: unknown): value is Record<string, string> =>
 	!Array.isArray(value) &&
 	Object.values(value).every(text => typeof text === "string");
 
-/** The project's files, the export the suite names; a BenchError when it isn't path → text. */
-async function projectFiles(suite: Suite, file: string): Promise<Record<string, string>> {
-	const { module, export: name } = suite.project;
+/**
+ * A project's files, the export it names; a BenchError when it isn't path → text. `at` is the
+ * project's JSON pointer in the suite file, for messages.
+ */
+async function projectFiles(project: Project, file: string, at: string): Promise<Record<string, string>> {
+	const { module, export: name } = project;
 	let loaded: unknown;
 	try {
 		// The suite names the module, so it is known only at run time.
 		loaded = await import(join(ROOT, module));
 	} catch (error) {
 		throw new BenchError(
-			`${file}: /project/module can't be loaded: ${error instanceof Error ? error.message : String(error)}`,
+			`${file}: ${at}/module can't be loaded: ${error instanceof Error ? error.message : String(error)}`,
 		);
 	}
 	// A module namespace has no prototype, so `instanceof Object` is false for it.
 	const exports = typeof loaded === "object" && loaded !== null ? Object.entries(loaded) : [];
 	const files: unknown = exports.find(([key]) => key === name)?.[1];
 	if (!isFiles(files))
-		throw new BenchError(`${file}: /project/export ${module} has no export ${name} mapping paths to texts`);
+		throw new BenchError(`${file}: ${at}/export ${module} has no export ${name} mapping paths to texts`);
 	return files;
+}
+
+/** The files of each project the chosen tasks start in, by projectKey, each module loaded once. */
+async function allProjectFiles(
+	suite: Suite,
+	tasks: string[],
+	file: string,
+): Promise<Record<string, Record<string, string>>> {
+	const loaded: Record<string, Record<string, string>> = {};
+	for (const task of tasks) {
+		const own = suite.tasks[task]?.project;
+		const project = projectOf(suite, task);
+		const key = projectKey(project);
+		loaded[key] ??= await projectFiles(project, file, own ? `/tasks/${pointerToken(task)}/project` : "/project");
+	}
+	return loaded;
 }
 
 /** The run folder: `--out` when given (new or empty), else a new temporary one. */
@@ -70,7 +93,8 @@ interface Prepared {
 	selection: Selection;
 	concurrency: number;
 	overrides: Record<string, Override[]>;
-	files: Record<string, string>;
+	/** projectKey → the project's files. */
+	projects: Record<string, Record<string, string>>;
 	out: string;
 	score: boolean;
 }
@@ -85,17 +109,18 @@ async function prepare(argv: string[]): Promise<Prepared | undefined> {
 	});
 	const path = join(folder.root, "suite.json");
 	const file = isOutside(relative(process.cwd(), path)) ? path : relative(process.cwd(), path);
-	const suite = parseSuite(file, await readFile(path, "utf8"));
+	const parsed = parseSuite(file, await readFile(path, "utf8"));
+	const suite = options.model === undefined ? parsed : { ...parsed, model: options.model };
 	const selection = select(suite, options);
 	const pluginDir = join(ROOT, "plugins", suite.plugin);
 	if (!statSync(pluginDir, { throwIfNoEntry: false })?.isDirectory())
 		throw new BenchError(`${file}: /plugin there is no plugin ${suite.plugin} in plugins/`);
-	const places = { file, suiteRoot: folder.root, pluginDir, isFile };
+	const places = { file, suiteRoot: folder.root, pluginDir, isFile, exists: existsSync };
 	const overrides = Object.fromEntries(selection.variants.map(v => [v, overridesOf(suite, v, places)]));
-	const files = await projectFiles(suite, file);
+	const projects = await allProjectFiles(suite, selection.tasks, file);
 	const out = await outFolder(options.out, folder.name);
 	const concurrency = options.concurrency ?? suite.concurrency;
-	return { folder, suite, selection, concurrency, overrides, files, out, score: options.score };
+	return { folder, suite, selection, concurrency, overrides, projects, out, score: options.score };
 }
 
 /**
@@ -106,7 +131,10 @@ async function writeMarket(p: Prepared, variant: string): Promise<string> {
 	const market = join(p.out, "markets", variant);
 	const plugin = join(market, "plugins", p.suite.plugin);
 	await cp(join(ROOT, "plugins", p.suite.plugin), plugin, { recursive: true, verbatimSymlinks: true });
-	for (const { target, source } of p.overrides[variant] ?? []) await copyFile(source, join(plugin, target));
+	for (const { target, source } of p.overrides[variant] ?? [])
+		await (source === undefined
+			? rm(join(plugin, target), { recursive: true })
+			: copyFile(source, join(plugin, target)));
 	if (statSync(join(ROOT, "node_modules"), { throwIfNoEntry: false })?.isDirectory())
 		await symlink(join(ROOT, "node_modules"), join(market, "node_modules"));
 	return market;
@@ -123,6 +151,31 @@ async function runAll(bench: Bench, jobs: Job[], concurrency: number): Promise<v
 	await Promise.all(Array.from({ length: Math.min(concurrency, jobs.length) }, worker));
 }
 
+/** A command's trimmed output, run in plugins/; null when it fails or isn't there. */
+function outputOf(argv: string[]): string | null {
+	try {
+		const done = Bun.spawnSync(argv, { cwd: ROOT, stdout: "pipe", stderr: "ignore" });
+		return done.exitCode === 0 ? done.stdout.toString().trim() : null;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * What the runs ran on, so a results file read later says so itself: the checkout's commit,
+ * whether the plugin, the project or the bench differ from it, and omp's version.
+ */
+function provenance(suite: Suite): { commit: string | null; dirty: boolean | null; omp: string | null } {
+	const modules = Object.keys(suite.tasks).map(task => projectOf(suite, task).module);
+	const paths = [join("plugins", suite.plugin), ...new Set(modules), "tools/bench"];
+	const status = outputOf(["git", "status", "--porcelain", "--", ...paths]);
+	return {
+		commit: outputOf(["git", "rev-parse", "HEAD"]),
+		dirty: status === null ? null : status !== "",
+		omp: outputOf(["omp", "--version"]),
+	};
+}
+
 async function main(argv: string[]): Promise<number> {
 	const p = await prepare(argv);
 	if (p === undefined) {
@@ -132,11 +185,16 @@ async function main(argv: string[]): Promise<number> {
 	const { selection, suite } = p;
 	const { $schema: _schema, ...asRun } = suite as Suite & { $schema?: string };
 	const ran = { variants: selection.variants, tasks: selection.tasks, repeats: selection.repeats };
-	const record = { ...asRun, name: p.folder.name, root: p.folder.root, ran, startedAt: new Date().toISOString() };
+	const startedAt = new Date().toISOString();
+	const record = { ...asRun, name: p.folder.name, root: p.folder.root, ran, startedAt, provenance: provenance(suite) };
 	await writeFile(join(p.out, "suite.json"), `${JSON.stringify(record, null, 2)}\n`);
 	const markets: Record<string, string> = {};
 	for (const variant of selection.variants) markets[variant] = await writeMarket(p, variant);
-	await runAll({ suite, files: p.files, markets, runs: join(p.out, "runs") }, planJobs(selection), p.concurrency);
+	await runAll(
+		{ suite, projects: p.projects, markets, runs: join(p.out, "runs") },
+		planJobs(selection),
+		p.concurrency,
+	);
 	console.log(p.out);
 	if (!p.score) return 0;
 	const score = Bun.spawn(["uv", "run", "--locked", "python", "tools/bench/score.py", "--", p.out], {
