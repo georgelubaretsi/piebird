@@ -1,7 +1,7 @@
 {
   "name": "piebird-tern-ghostty-style",
-  "version": "0.2.1",
-  "description": "omp in Tern, drawn the way omp looks in Ghostty: one box per tool call, thoughts left open, bash as $ command, compact diffs and replies",
+  "version": "0.3.0",
+  "description": "omp in Tern, drawn the way omp looks in Ghostty: one box per tool call, thoughts in full, bash as $ command, compact diffs and replies",
   "private": true,
   "type": "module",
   "repository": {

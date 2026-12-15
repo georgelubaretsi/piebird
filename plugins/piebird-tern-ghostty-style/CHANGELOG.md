@@ -34,8 +34,31 @@ and this plugin adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   in a desktop browser folds them as Tern does: neither runs the plugin's code the switch needs.
   Version 0.2.0, so omp replaces 0.1.5 in Tern.
 
+### Changed
+
+- ⌥⌘T now turns Tern's own **Fold thinking** setting (Settings › Agents › Chat) on and off, in
+  place of the look's own switch; its palette row is **Toggle Fold thinking**. Fold thinking is
+  off unless you turn it on, so thoughts show in full, and on Tern's phone apps too, which the
+  old switch never reached. Shown in full, a finished thought has no "Thought for Ns" line: Tern
+  leaves it out. A choice to fold made with the old switch isn't carried over: press ⌥⌘T once.
+  Version 0.3.0.
+
+### Removed
+
+- The look's own Send and esc buttons on Tern's phone apps: Tern draws Send as a button itself
+  (checked in Tern 0.9.57's phone layout), and omp 19.7 draws the esc corner button as a button
+  rather than a bare key cap.
+
 ### Fixed
 
+- With Tern 0.9.55 and later (checked in 0.9.57), which hangs tool calls off a conversation line:
+  tool boxes no longer cut off the first letters of their output and draw no line through it;
+  bash boxes lose that line and the coloured line Tern draws for a run's state, keeping its exit
+  code. Version 0.3.0, so omp replaces 0.2.1 in Tern.
+- Lists in replies show one `-` again, not Tern 0.9.55's dot with the dash under it.
+- Diffs keep the thin line between the line numbers and the text.
+- Thoughts shown in full read as plain paragraphs again, without the dot and line Tern 0.9.41+
+  draws beside each one, and in full even after Fold thinking was turned on and off.
 - Bash calls are one box again, with omp 19 and Tern 0.9.32: an outline holding the title, the
   command, its output and the foot, red when the command failed, as Ghostty draws them. omp
   now draws bash inline, without the card the look boxed, and the look took away the command's

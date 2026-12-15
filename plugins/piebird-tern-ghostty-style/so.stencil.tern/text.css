@@ -1,18 +1,10 @@
-/* piebird-tern-ghostty-style, text: thoughts' colour, colours, replies, tables, your messages and the composer.
-   Every rule is scoped to omp's surfaces ([data-surface^='omp.']), not other plugins' blocks. Whether
-   thoughts fold is a switch: thoughts-open.css, which window.luau installs. */
+/* piebird-tern-ghostty-style, text: thoughts' colour, replies, tables, your messages and the composer.
+   Every rule is scoped to omp's surfaces ([data-surface^='omp.']), not other plugins' blocks; the
+   --og-* colours are in palette.css. */
 
-/* Text in the colours omp shows in Ghostty. Tern raises omp's palette text to 4.5:1
-   contrast and colours body text with its own theme, so these are pinned: body text
-   in Ghostty's default foreground (omp's text token is empty, so it follows the
-   terminal), quiet text in omp dark-arctic's toolOutput/thinkingText, code in mdCode. */
-.tn-pane.agent {
-	--og-text: #d8dee9; /* omp dark-arctic's snowStorm0: 10.4:1 on the page, not pure white */
-	--og-quiet: #8b93a3; /* omp's #4c566a lifted to 4.5:1 on the page and in boxes */
-	--og-code: #b48ead;
-	--og-grid: #6c7587; /* table lines: 3:1 on the page, quieter than the text in the cells */
-}
-
+/* Text in the colours omp shows in Ghostty. Tern colours body text with its own theme, so it is
+   pinned: body text in Ghostty's default foreground, quiet text in omp dark-arctic's
+   toolOutput/thinkingText, code in mdCode. */
 .sf-chat-reader[data-surface^="omp."] [data-role^="omp.assistant"] > .sf-md .md,
 .sf-chat-reader[data-surface^="omp."] [data-role^="omp.assistant"] > .sf-md .md li li {
 	color: var(--og-text);
@@ -109,12 +101,26 @@
 	padding-left: calc(2 * var(--sf-cw));
 }
 
-.sf-chat-reader[data-surface^="omp."] [data-role^="omp.assistant"] > .sf-md .md ul:not(.tasks) > li::before {
+/* Tern 0.9.55+ draws its own bullet in this ::before, a 4px dot (a ring in nested lists): the dot
+   goes, the dash takes its place. */
+.sf-chat-reader[data-surface^="omp."] [data-role^="omp.assistant"] > .sf-md .md ul:not(.tasks) > li::before,
+.sf-chat-reader[data-surface^="omp."]
+	[data-role^="omp.assistant"]
+	> .sf-md
+	.md
+	ul:not(.tasks)
+	ul:not(.tasks)
+	> li::before {
 	content: "-";
 	position: absolute;
 	left: 0;
 	top: 0;
-	color: var(--sf-p-mdListBullet, var(--t4));
+	width: auto;
+	height: auto;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	color: var(--og-bullet);
 }
 
 .sf-chat-reader[data-surface^="omp."] [data-role^="omp.assistant"] > .sf-md .md ol {
@@ -136,8 +142,7 @@
 	max-width: none;
 	padding: var(--sf-lh) var(--sf-cw);
 	border-radius: 0;
-	/* palette.css sets the tint; never --l1 here: made opaque, it is the text's own colour */
-	background: rgb(from var(--sf-tint-user, #1f2430) r g b / 1);
+	background: var(--og-user);
 }
 
 .sf-chat-reader[data-surface^="omp."] .sf-card[data-role="omp.user"] .sf-md .md {
@@ -162,6 +167,48 @@
 	margin: 0;
 }
 
+/* Thoughts shown in full (Tern's Fold thinking off, the region's .sf-thoughts-open): Tern 0.9.41+
+   sets a thought's paragraphs as steps on a rail, a dot before each on a vertical rule and the
+   text indented past them. Ghostty prints them as plain paragraphs: the dots, the rule and the
+   indent go. Folding thoughts gives Tern's own rail back, and so do thoughts under Fold work's
+   "Worked for", Tern's own list of the work. */
+.sf-chat-reader.sf-thoughts-open[data-surface^="omp."]
+	> :not(.sf-work)
+	> .sf-section:not(.sf-work)[data-role^="omp.thinking"]
+	> .sf-section-body
+	> .sf-rail {
+	--sf-step-pad: 0px;
+}
+
+.sf-chat-reader.sf-thoughts-open[data-surface^="omp."]
+	> :not(.sf-work)
+	> .sf-section:not(.sf-work)[data-role^="omp.thinking"]
+	> .sf-section-body
+	> .sf-rail
+	> .sf-step::before,
+.sf-chat-reader.sf-thoughts-open[data-surface^="omp."]
+	> :not(.sf-work)
+	> .sf-section:not(.sf-work)[data-role^="omp.thinking"]
+	> .sf-section-body
+	> .sf-rail
+	> .sf-step::after {
+	display: none;
+}
+
+/* In full means every line: steps Tern folded while Fold thinking was on stay cut to their first
+   line once it is turned off (seen in Tern 0.9.57). */
+.sf-chat-reader.sf-thoughts-open[data-surface^="omp."]
+	> :not(.sf-work)
+	> .sf-section:not(.sf-work)[data-role^="omp.thinking"]
+	> .sf-section-body
+	> .sf-rail
+	> .sf-step:not(.sf-step-open)
+	> .sf-step-head
+	> .md
+	> p {
+	line-clamp: none;
+}
+
 /* What you type in the same face and size as everything else: Reader hard-codes
    15px Geist for the composer, so the UI font setting doesn't reach it. The
    placeholder loses its italic too. */
@@ -176,14 +223,14 @@
 	font-style: normal;
 }
 
-/* A composer wide enough for omp's full status line. Reader caps it at 736px (seen in Tern
-   0.9.4), and with omp's nerd preset the bar runs out of room there: Tern cuts the session cost,
-   the thinking level and the folder from it. Even the transcript's 880px is too narrow once a
-   long session's cost runs to hundreds. Such a bar measured about 990px with every item showing
-   (model, folder, nine status items, cost, Send), about 1,080px with the thinking level and mic a
-   signed-in session adds; 1200px leaves room for a longer folder, branch or cost, without a
-   pane-wide empty bar. Narrower panes still get their width less 24px (Reader's own rule);
-   phones keep their own full-width composer (their rule is more specific). */
+/* A composer wide enough for a full composer bar. Reader caps it at its column less 144px (856px
+   with Chat width: Wide, seen in Tern 0.9.57), and omp's bar items (omp 19.7's `composer.bar`,
+   before it the status line's) run out of room there: the bar's items cut off at its end, and
+   older Terns cut the session cost too. A bar of model, folder, nine status items, cost and Send
+   measured about 990px, about 1,080px with the thinking level and mic a signed-in session adds;
+   1200px leaves room for a longer folder, branch or cost, without a pane-wide empty bar. Narrower
+   panes still get their width less 24px (Reader's own rule); phones keep their own full-width
+   composer (their rule is more specific). */
 .sf-chat-reader[data-surface^="omp."] .sf-col[data-role^="omp.editor"] {
 	max-width: 1200px;
 }

@@ -1,12 +1,11 @@
 # piebird-tern-ghostty-style
 
 omp in [Tern](https://docs.stencil.so/tern/), drawn the way omp looks in Ghostty: one box per
-tool call that Ghostty boxes (bash with its title, command, output and foot), thoughts left open
-(or foldable, at a keystroke), bash as `$ command` where omp shows the plain command (your own
-`!` runs, or with omp's Shell Visualization off), compact diffs and replies, and a composer wide
-enough that a full status line has room for the session cost.
-Rendered Markdown files get room for wide tables. On Tern's phone apps, omp keeps its Send
-button, which Tern's phone layout otherwise hides along with keyboard shortcut hints.
+tool call that Ghostty boxes (bash with its title, command, output and foot), thoughts in full as
+plain paragraphs (or folded, at a keystroke), bash as `$ command` where omp shows the plain
+command (your own `!` runs, or with omp's Shell Visualization off), compact diffs and replies, and
+a composer wide enough that a full composer bar has room for the session cost.
+Rendered Markdown files get room for wide tables. Made for Tern 0.9.57.
 
 [![The same omp session in Tern's own look, then in the Ghostty style](../../demos/piebird-tern-ghostty-style/demo.webp)](../../demos/piebird-tern-ghostty-style/demo.mp4)
 
@@ -15,7 +14,7 @@ button, which Tern's phone layout otherwise hides along with keyboard shortcut h
     omp plugin marketplace add georgelubaretsi/piebird
     omp plugin install piebird-tern-ghostty-style@piebird
 
-The look is a Tern plugin (`so.stencil.tern/`: style sheets, and the thoughts switch below); omp
+The look is a Tern plugin (`so.stencil.tern/`: style sheets, and the thoughts key below); omp
 brings it along. The next time omp starts in a Tern pane, it installs the look into Tern and says
 so in the chat; after `omp plugin upgrade` it updates it the same way; turned off in Tern's
 settings, it is left alone. To go back to Tern's own look, uninstall this plugin first
@@ -24,17 +23,15 @@ settings, it is left alone. To go back to Tern's own look, uninstall this plugin
 
 The agent gets nothing from this plugin.
 
-## Thoughts: open or foldable
+## Thoughts: in full or folded
 
-Thoughts start left open, as in Ghostty: the text shows under its "Thought for Ns" line, which
-has no chevron. To fold them as Tern does, press ⌥⌘T or run **Fold thoughts** from the command
-palette (group "Tern Ghostty style"): the chevron comes back, finished thoughts fold to their
-head line, and a click on the head or the chevron opens and folds each one. Press ⌥⌘T again, or
-run **Keep thoughts open**, to go back. Tern keeps the choice across restarts, for every window;
-another open window follows when a pane in it next takes focus.
+Thoughts show in full, as in Ghostty: Tern's own **Fold thinking** setting (Settings › Agents ›
+Chat) is off unless you turn it on, and the look sets each thought as plain paragraphs, without
+the dots and rule Tern draws beside them. To fold them as Tern does, press ⌥⌘T or run **Toggle Fold
+thinking** from the command palette (group "Tern Ghostty style"): it turns Fold thinking on, so
+finished thoughts fold under "Thought for Ns", and ⌥⌘T again turns it off. It is Tern's setting:
+every window follows it, and Settings and Tern's own **Fold thinking** palette row show it. Tern's
+phone apps have their own, off unless you turn it on there.
 
 The chord runs the action `plugin.piebird-tern-ghostty-style.thoughts`: bind that to other keys
-in Tern's `keybinds` setting, or set `"alt+cmd+t": "unbind"` there to free ⌥⌘T. The switch lives
-in the look's code for desktop windows; Tern's phone apps and its web tab get only the look's
-style sheets from the computer they connect to, so phones keep thoughts open and the web tab in a
-desktop browser folds them as Tern does. Tern's own Expand thoughts setting works in either mode.
+in Tern's `keybinds` setting, or set `"alt+cmd+t": "unbind"` there to free ⌥⌘T.

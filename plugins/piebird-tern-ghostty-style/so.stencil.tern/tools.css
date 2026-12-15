@@ -1,23 +1,22 @@
 /* piebird-tern-ghostty-style, tool calls. Every rule is scoped to omp's surfaces ([data-surface^='omp.']), not
-   other plugins' blocks; the --og-* colours are in text.css. */
+   other plugins' blocks; the --og-* colours are in palette.css. */
 
 /* One box per tool call on Reader: the command and its output share one well, as in
    Ghostty, instead of a bare head row over a separate output well. Filled with omp's
-   own tool backgrounds (toolSuccessBg / toolPendingBg / toolErrorBg), the 60% tints
-   palette.css sets; made opaque so they match Ghostty exactly. */
+   own tool backgrounds (toolSuccessBg / toolPendingBg / toolErrorBg). */
 .sf-chat-reader[data-surface^="omp."] .sf-tool.card:not([data-role="omp.tool.wait"]) {
 	padding: 8px 12px;
 	border-radius: 10px;
-	background: rgb(from var(--sf-tint-success, var(--code-bg)) r g b / 1);
+	background: var(--og-tool-done);
 	box-shadow: inset 0 0 0 1px var(--og-grid); /* 3:1 edge: the fill alone is only 1.06:1 */
 }
 
 .sf-chat-reader[data-surface^="omp."] .sf-tool.card:is(.st-running, .st-pending):not([data-role="omp.tool.wait"]) {
-	background: rgb(from var(--sf-tint-pending, var(--code-bg)) r g b / 1);
+	background: var(--og-tool-pending);
 }
 
 .sf-chat-reader[data-surface^="omp."] .sf-tool.card.st-error:not([data-role="omp.tool.wait"]) {
-	background: rgb(from var(--sf-tint-error, var(--code-bg)) r g b / 1);
+	background: var(--og-tool-error);
 }
 
 .sf-chat-reader[data-surface^="omp."] .sf-tool.card:not([data-role="omp.tool.wait"]) > .sf-tool-body {
@@ -37,7 +36,7 @@
 /* A run in a tool omp draws inline (bash since omp 19 and Tern 0.9.12: .inline, not .card):
    Tern sets the head on the page and the run in a filled box under it. In Ghostty the call is
    one outlined box, with no fill, holding its title, command, output and foot; it turns red
-   when the command failed. The body loses Tern's left rail and indent: the box replaces them. */
+   when the command failed. The body loses Tern's indent: the box replaces it. */
 .sf-chat-reader[data-surface^="omp."] .sf-tool.inline.clamp-children {
 	padding: 8px 12px;
 	border-radius: 10px;
@@ -45,13 +44,42 @@
 }
 
 .sf-chat-reader[data-surface^="omp."] .sf-tool.inline.clamp-children.st-error {
-	box-shadow: inset 0 0 0 1px var(--sf-p-error);
+	box-shadow: inset 0 0 0 1px var(--og-error);
 }
 
 .sf-chat-reader[data-surface^="omp."] .sf-tool.inline.clamp-children > .sf-tool-body {
 	margin: 0;
 	padding: 0;
 	box-shadow: none;
+}
+
+/* Tern 0.9.55+ hangs a tool call off the conversation line: a rule at --line-axis down the
+   body, the body's content indented to --line-text, output wells pulled back to the rule, and a
+   run's state drawn as a coloured rule and dot at --run-lead. A box has no conversation line:
+   those measures are 0 inside one, so its content starts at the box's padding, and the rules and
+   dots go. The state's words (an exit code, a warning) stay. */
+.sf-chat-reader[data-surface^="omp."]
+	:is(.sf-tool.card:not([data-role="omp.tool.wait"]), .sf-tool.inline.clamp-children) {
+	--line-axis: 0px;
+	--line-text: 0px;
+}
+
+.sf-chat-reader[data-surface^="omp."]
+	:is(.sf-tool.card:not([data-role="omp.tool.wait"]), .sf-tool.inline.clamp-children)
+	> .sf-tool-body::before,
+.sf-chat-reader[data-surface^="omp."]
+	:is(.sf-tool.card:not([data-role="omp.tool.wait"]), .sf-tool.inline.clamp-children)
+	> .sf-tool-body::after,
+.sf-chat-reader[data-surface^="omp."]
+	:is(.sf-tool.card:not([data-role="omp.tool.wait"]), .sf-tool.inline.clamp-children)
+	:is([data-role="omp.run"], [data-role="omp.run.state"], [data-role="omp.run.time"])::before,
+.sf-chat-reader[data-surface^="omp."]
+	:is(.sf-tool.card:not([data-role="omp.tool.wait"]), .sf-tool.inline.clamp-children)
+	[data-role="omp.run.state"]::after,
+.sf-chat-reader[data-surface^="omp."]
+	:is(.sf-tool.card:not([data-role="omp.tool.wait"]), .sf-tool.inline.clamp-children)
+	.sf-row[data-role="omp.tool.eval.status"]::before {
+	display: none;
 }
 
 /* Runs (omp 18.8.8+ on Tern 0.7.1+, .clamp-children): the command, its output and a foot
@@ -66,6 +94,7 @@
 	--run-r: 0;
 	--run-px: 0;
 	--run-py: 6px;
+	--run-lead: 0px;
 	background: none;
 	box-shadow: none;
 }

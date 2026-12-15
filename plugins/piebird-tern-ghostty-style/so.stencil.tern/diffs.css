@@ -1,30 +1,28 @@
 /* piebird-tern-ghostty-style, diffs. Every rule is scoped to omp's surfaces ([data-surface^='omp.']), not
-   other plugins' blocks; the --og-* colours are in text.css. */
+   other plugins' blocks; the --og-* colours are in palette.css. */
 
 /* Diffs with one line-number column, as in Ghostty: Tern 0.7.1+ draws one number cell
    per row (a removed line's old number, any other line's new one). The coloured edge
    moves from the number cell to the row. */
 .sf-chat-reader[data-surface^="omp."] .sf-tool-body .sf-dl.add {
-	box-shadow: inset 2px 0 0 var(--sf-p-toolDiffAdded, var(--ok));
+	box-shadow: inset 2px 0 0 var(--og-added);
 }
 
 .sf-chat-reader[data-surface^="omp."] .sf-tool-body .sf-dl.del {
-	box-shadow: inset 2px 0 0 var(--sf-p-toolDiffRemoved, var(--bad));
-}
-
-.sf-chat-reader[data-surface^="omp."] .sf-tool-body .sf-dl:is(.add, .del) > .sf-dg:first-child {
-	box-shadow: inset -1px 0 0 var(--og-grid);
+	box-shadow: inset 2px 0 0 var(--og-removed);
 }
 
 /* The sign sits on the line number (-48, +48) with a thin rule between the numbers
-   and the text, as in Ghostty, instead of a separate +/- column. */
+   and the text, as in Ghostty, instead of a separate +/- column. In a tool's body Tern 0.9.55+
+   sets the number cell's width and takes its shadow away with a more specific rule, so the room
+   for the sign is a minimum width and the rule a border. */
 .sf-chat-reader[data-surface^="omp."] .sf-tool-body .sf-dl > .sf-dm {
 	display: none;
 }
 
 .sf-chat-reader[data-surface^="omp."] .sf-tool-body .sf-dl > .sf-dg {
-	width: calc(var(--sf-gw) + var(--sf-cw) + 14px);
-	box-shadow: inset -1px 0 0 var(--og-grid);
+	min-width: calc(var(--sf-gw) + var(--sf-cw) + 14px);
+	border-right: 1px solid var(--og-grid);
 }
 
 .sf-chat-reader[data-surface^="omp."] .sf-tool-body .sf-dl > .sf-dt {
@@ -33,12 +31,12 @@
 
 .sf-chat-reader[data-surface^="omp."] .sf-tool-body .sf-dl.del > .sf-dg:first-child::before {
 	content: "-";
-	color: var(--sf-p-toolDiffRemoved, var(--bad));
+	color: var(--og-removed);
 }
 
 .sf-chat-reader[data-surface^="omp."] .sf-tool-body .sf-dl.add > .sf-dg:first-child::before {
 	content: "+";
-	color: var(--sf-p-toolDiffAdded, var(--ok));
+	color: var(--og-added);
 }
 
 /* Was/is as Ghostty shows them: the text itself is red or green, with no band
