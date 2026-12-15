@@ -5,10 +5,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { threadsFolder } from "../core/folder";
-import { threadsList } from "../core/list";
+import { readThreads } from "../core/list";
+import { JOURNAL_END, journalCut, listOutcome, localIso, threadsHandlers } from "../core/tools";
 import { ruleText, threadsUpdate } from "../core/update";
 import { bunIo } from "../kit/bun/io";
-import { lastSent, THREADS_TYPE } from "../src/index";
+import { THREADS_TYPE, toldIn } from "../src/index";
 
 const DAY = 24 * 60 * 60;
 const NOW = Date.UTC(2026, 9, 10, 12) / 1000;
@@ -83,51 +84,115 @@ function thread(slug: string, fields: { next: string; area: string; questions?: 
 	fs.writeFileSync(path.join(dir, slug, "journal.md"), `# ${slug}\n\n## 2026-10-01\n\nStarted.\n`);
 }
 
-const pad = (value: number) => String(value).padStart(2, "0");
-/** A time as the list shows it, in the computer's time zone. */
-function stamp(seconds: number): string {
-	const date = new Date(seconds * 1000);
-	return `${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
 /** Commits `paths` (everything by default) in `repo` as of `seconds` (Unix time). */
 function commit(seconds: number, repo = notes, paths = ["-A"]): void {
 	git(repo, ["add", ...paths]);
 	git(repo, ["commit", "-q", "--no-verify", "-m", "threads"], `@${seconds} +0000`);
 }
 
-const listOf = async (of: ThreadsFolder) => (await threadsList(io, of, NOW))?.text ?? "";
 const place = (cwd = project) => ({ home, project: cwd, plugin: "/plugin" });
-const updated = /updated \d\d-\d\d \d\d:\d\d/;
+/** threads_list's text for `of`, with the call's search and waiting filter. */
+const listOf = async (of: ThreadsFolder = folder, args: { search?: string; waiting?: boolean } = {}) =>
+	listOutcome(of, await readThreads(io, of, NOW), { ...args, now: NOW }).text.text;
+const handlers = () => threadsHandlers(io, { place: place(), now: () => NOW });
 
-describe("the open-threads list", () => {
-	test("lists threads waiting on you first, then the most recent, with next step and area", async () => {
+describe("threads_list", () => {
+	test("lists threads waiting on you first, then the most recent, with age, next step and area", async () => {
 		thread("older", { next: "write the parser", area: "RFC 7 §2" });
 		commit(NOW - 3 * DAY);
 		thread("waiting", { next: "ask about the cache", area: "none", questions: 2 });
 		commit(NOW - 2 * DAY);
 		thread("fresh", { next: "run the tests", area: "notes" });
-		const lines = (await listOf(folder)).split("\n");
-		expect(lines[0]).toBe("Open threads in notes/threads/ (3):");
-		expect(lines[1]).toMatch(
-			/^- waiting · waiting on you \(2 questions\) · updated \d\d-\d\d \d\d:\d\d · next: ask about the cache$/,
-		);
-		expect(lines[2]).toMatch(/^- fresh · updated .* \(uncommitted\) · next: run the tests · notes$/);
-		expect(lines[3]).toMatch(/^- older · updated \d\d-\d\d \d\d:\d\d · next: write the parser · RFC 7 §2$/);
-		expect(lines.every((line, index) => index === 0 || updated.test(line))).toBe(true);
+		expect((await listOf()).split("\n")).toEqual([
+			"Open threads in notes/threads/ (3):",
+			"- waiting · 2 questions for the user · 2 days ago · next: ask about the cache",
+			// An uncommitted thread's newest file is dated after NOW: a time ahead is today.
+			"- fresh · today (uncommitted) · next: run the tests · notes",
+			"- older · 3 days ago · next: write the parser · RFC 7 §2",
+		]);
+		const waiting = {
+			name: "waiting",
+			questions: 2,
+			updated: localIso(NOW - 2 * DAY),
+			age: "2 days ago",
+			uncommitted: false,
+			dormant: false,
+			next: "ask about the cache",
+			refused: null,
+			area: "none",
+		};
+		expect(await handlers().list({})).toMatchObject({ ok: true, data: { folder: "notes/threads", dormant: 0 } });
+		expect(await handlers().list({ waiting: true })).toMatchObject({ data: { threads: [waiting] } });
+	});
+
+	test("gives each time as ISO 8601 with the computer's offset", () => {
+		for (const seconds of [NOW, NOW - 200 * DAY + 37]) {
+			expect(localIso(seconds)).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$/);
+			expect(new Date(localIso(seconds)).getTime()).toBe(seconds * 1000);
+		}
 	});
 
 	test("counts threads untouched for ten days without listing them, and names unreadable threads", async () => {
 		thread("stale", { next: "nothing", area: "none" });
 		commit(NOW - 11 * DAY);
-		expect(await listOf(folder)).toBe("Open threads in notes/threads/ (0; 1 dormant not shown).");
+		expect(await listOf()).toBe("Open threads in notes/threads/ (0; 1 dormant not shown, `search` finds them).");
 		threadFile("broken", "# no front matter\n");
 		threadFile("no-area", "---\nnext: start\n---\n# no area\n");
-		expect((await listOf(folder)).split("\n")).toEqual([
-			"Open threads in notes/threads/ (0; 1 dormant not shown):",
+		expect((await listOf()).split("\n")).toEqual([
+			"Open threads in notes/threads/ (0; 1 dormant not shown, `search` finds them):",
 			"- unreadable: broken/thread.md: no front matter",
 			'- unreadable: no-area/thread.md: no "area" in front matter',
 		]);
+	});
+
+	test("search matches every word in the name, next or thread.md, dormant threads too", async () => {
+		thread("cache-ttl", { next: "measure the hit rate", area: "none" });
+		commit(NOW - 40 * DAY);
+		threadFile("rounding", "---\nnext: fix the tax step\narea: none\n---\n# Rounding\n\nTotals per Order line.\n");
+		thread("search-rewrite", { next: "pick a tokenizer", area: "none" });
+		commit(NOW - DAY, notes, ["threads/search-rewrite"]);
+		expect(await listOf(folder, { search: "CACHE" })).toBe(
+			'Threads in notes/threads/ matching "CACHE" (1):\n- cache-ttl · last month · dormant · next: measure the hit rate',
+		);
+		expect(await listOf(folder, { search: "tokenizer search" })).toStartWith(
+			'Threads in notes/threads/ matching "tokenizer search" (1):\n- search-rewrite · yesterday',
+		);
+		expect(await listOf(folder, { search: "order totals" })).toMatch(/^- rounding · /m);
+		expect(await listOf(folder, { search: "order cache" })).toBe(
+			'Threads in notes/threads/ matching "order cache" (0).',
+		);
+		// Without search, the dormant one is only counted.
+		expect((await listOf()).split("\n")[0]).toBe(
+			"Open threads in notes/threads/ (2; 1 dormant not shown, `search` finds them):",
+		);
+	});
+
+	test("waiting keeps only threads with questions for the user, with search or without", async () => {
+		thread("asks", { next: "ask about the cache", area: "none", questions: 1 });
+		thread("quiet", { next: "run the cache tests", area: "none" });
+		thread("old-asks", { next: "ask about the cache", area: "none", questions: 3 });
+		commit(NOW - 20 * DAY, notes, ["threads/old-asks"]);
+		expect(await listOf(folder, { waiting: true })).toBe(
+			"Open threads in notes/threads/ waiting on the user (1; 1 dormant not shown, `search` finds them):\n" +
+				"- asks · 1 question for the user · today (uncommitted) · next: ask about the cache",
+		);
+		const both = (await listOf(folder, { search: "cache", waiting: true })).split("\n");
+		expect(both[0]).toBe('Threads in notes/threads/ matching "cache" waiting on the user (2):');
+		expect(both.slice(1).map(line => line.split(" · ")[0])).toEqual(["- asks", "- old-asks"]);
+	});
+
+	test("says why there is no folder, and refuses arguments of the wrong type", async () => {
+		fs.rmSync(path.join(project, ".omp"), { recursive: true });
+		const outcome = await handlers().list({});
+		expect(outcome).toMatchObject({ ok: false, error: "no-folder" });
+		expect(outcome.text.text).toStartWith("No threads folder here:");
+		const refused = await handlers()
+			.list({ search: 3 })
+			.then(
+				() => "no error",
+				(error: unknown) => String(error),
+			);
+		expect(refused).toContain("search is not text");
 	});
 
 	test("reads only thread folders: files, folders without thread.md, done/ and hidden folders are not threads", async () => {
@@ -137,12 +202,9 @@ describe("the open-threads list", () => {
 		fs.writeFileSync(path.join(folder.path, "assets", "journal.md"), "# notes\n");
 		thread("finished", { next: "nothing", area: "none" }, path.join(folder.path, "done"));
 		thread(".hidden", { next: "nothing", area: "none" });
-		expect(await listOf(folder)).toBe("");
+		expect(await listOf()).toBe("Open threads in notes/threads/ (0).");
 		thread("real", { next: "ship it", area: "none" });
-		const lines = (await listOf(folder)).split("\n");
-		expect(lines).toHaveLength(2);
-		expect(lines[0]).toBe("Open threads in notes/threads/ (1):");
-		expect(lines[1]).toMatch(/^- real · updated .* \(uncommitted\) · next: ship it$/);
+		expect(await listOf()).toBe("Open threads in notes/threads/ (1):\n- real · today (uncommitted) · next: ship it");
 	});
 
 	test("dates a thread by the newest commit touching its folder, its journal's included", async () => {
@@ -150,9 +212,7 @@ describe("the open-threads list", () => {
 		commit(NOW - 20 * DAY);
 		fs.appendFileSync(path.join(folder.path, "journaled", "journal.md"), "\n## 2026-10-08\n\nLanded.\n");
 		commit(NOW - 2 * DAY);
-		expect(await listOf(folder)).toBe(
-			`Open threads in notes/threads/ (1):\n- journaled · updated ${stamp(NOW - 2 * DAY)} · next: ship it`,
-		);
+		expect(await listOf()).toBe("Open threads in notes/threads/ (1):\n- journaled · 2 days ago · next: ship it");
 	});
 
 	test("shows a short next as it is, and refuses a long or multi-sentence one, saying why", async () => {
@@ -168,7 +228,7 @@ describe("the open-threads list", () => {
 			['next: "ship it\\nthen more"', "next refused: it holds a line break"],
 		];
 		for (const [index, [field]] of cases.entries()) threadFile(`t${index}`, `---\n${field}\narea: none\n---\n`);
-		const lines = (await listOf(folder)).split("\n").slice(1);
+		const lines = (await listOf()).split("\n").slice(1);
 		for (const [index, [, shown]] of cases.entries()) {
 			const line = lines.find(l => l.startsWith(`- t${index} `)) ?? "";
 			expect(`t${index}: ${line.split(" · ")[2]?.split(";")[0]}`).toBe(`t${index}: ${shown}`);
@@ -179,11 +239,13 @@ describe("the open-threads list", () => {
 		);
 	});
 
-	test("reads quoted front matter values, and nothing when there are no threads or no folder yet", async () => {
-		expect(await listOf(folder)).toBe("");
-		expect(await listOf({ path: path.join(project, "missing"), name: "missing" })).toBe("");
+	test("reads quoted front matter values, and none when there are no threads or no folder yet", async () => {
+		expect(await listOf()).toBe("Open threads in notes/threads/ (0).");
+		expect(await listOf({ path: path.join(project, "missing"), name: "missing" })).toBe(
+			"Open threads in missing/ (0).",
+		);
 		threadFile("quoted", "---\nnext: \"decide: A or B\"\narea: 'RFC 3 ''Layout'''\n---\n# q\n");
-		expect(await listOf(folder)).toMatch(/· next: decide: A or B · RFC 3 'Layout'$/);
+		expect(await listOf()).toMatch(/· next: decide: A or B · RFC 3 'Layout'$/);
 	});
 
 	test("works for a folder inside the project's own repository, dating each thread by git", async () => {
@@ -193,10 +255,11 @@ describe("the open-threads list", () => {
 		thread("committed", { next: "ship it", area: "none" }, docs);
 		commit(NOW - DAY, project, ["docs"]);
 		thread("edited", { next: "review it", area: "none" }, docs);
-		const lines = (await listOf({ path: docs, name: "docs/threads" })).split("\n");
-		expect(lines[0]).toBe("Open threads in docs/threads/ (2):");
-		expect(lines[1]).toMatch(/^- edited · updated .* \(uncommitted\) · next: review it$/);
-		expect(lines[2]).toMatch(/^- committed · updated \d\d-\d\d \d\d:\d\d · next: ship it$/);
+		expect((await listOf({ path: docs, name: "docs/threads" })).split("\n")).toEqual([
+			"Open threads in docs/threads/ (2):",
+			"- edited · today (uncommitted) · next: review it",
+			"- committed · yesterday · next: ship it",
+		]);
 	});
 
 	test("marks renamed and oddly named threads uncommitted, and reads CRLF files", async () => {
@@ -205,12 +268,13 @@ describe("the open-threads list", () => {
 		git(notes, ["mv", "threads/old", "threads/renamed"]);
 		threadFile("with space", "---\nnext: a\narea: none\n---\n");
 		threadFile("crlf", "---\r\nnext: b\r\narea: none\r\n---\r\n# c\r\n");
-		const [header, ...threads] = (await listOf(folder)).split("\n");
+		const [header, ...threads] = (await listOf()).split("\n");
 		expect(header).toBe("Open threads in notes/threads/ (3):");
-		const lines = threads.toSorted();
-		expect(lines[0]).toMatch(/^- crlf · updated .* \(uncommitted\) · next: b$/);
-		expect(lines[1]).toMatch(/^- renamed · updated .* \(uncommitted\) · next: rename me$/);
-		expect(lines[2]).toMatch(/^- with space · updated .* \(uncommitted\) · next: a$/);
+		expect(threads.toSorted()).toEqual([
+			"- crlf · today (uncommitted) · next: b",
+			"- renamed · today (uncommitted) · next: rename me",
+			"- with space · today (uncommitted) · next: a",
+		]);
 	});
 
 	test("keeps listing a thread with uncommitted changes, however old, so unsaved work stays in sight", async () => {
@@ -219,9 +283,58 @@ describe("the open-threads list", () => {
 		thread("unsaved", { next: "commit me now", area: "none" });
 		const old = new Date((NOW - 20 * DAY) * 1000);
 		for (const file of ["thread.md", "journal.md"]) fs.utimesSync(path.join(folder.path, "unsaved", file), old, old);
-		expect(await listOf(folder)).toMatch(
-			new RegExp(`^- unsaved · updated ${stamp(NOW - 20 * DAY)} \\(uncommitted\\) · next: commit me now$`, "m"),
+		expect(await listOf()).toBe(
+			"Open threads in notes/threads/ (1):\n- unsaved · 2 weeks ago (uncommitted) · next: commit me now",
 		);
+	});
+});
+
+describe("threads_show", () => {
+	test("gives thread.md whole, then the journal's end from an entry's start, saying how much is left out", async () => {
+		thread("long", { next: "ship it", area: "none", questions: 1 });
+		const entries = Array.from({ length: 80 }, (_, day) => `## 2026-08-${day}\n\n${"Ran the checks. ".repeat(4)}\n`);
+		const journal = `# long\n\n${entries.join("\n")}`;
+		fs.writeFileSync(path.join(folder.path, "long", "journal.md"), journal);
+		commit(NOW - 8 * DAY);
+		const outcome = await handlers().show({ name: "long" });
+		const written = fs.readFileSync(path.join(folder.path, "long", "thread.md"), "utf8");
+		const earlier = journalCut(journal);
+		expect(earlier).toBeGreaterThan(0);
+		expect(journal.slice(earlier)).toStartWith("## 2026-08-");
+		expect(journal.length - earlier).toBeLessThanOrEqual(JOURNAL_END);
+		expect(outcome).toMatchObject({
+			ok: true,
+			data: { thread: written, age: "last week", journal: { text: journal.slice(earlier), earlier } },
+		});
+		const [first, ...rest] = outcome.text.text.split("\n");
+		expect(first).toBe(`${folder.path}/long/thread.md, changed last week:`);
+		expect(rest.join("\n")).toStartWith(written.trimEnd());
+		expect(outcome.text.text).toContain(
+			`${folder.path}/long/journal.md, its end (${earlier} earlier characters left out; read the file for them):\n## 2026-08-`,
+		);
+	});
+
+	test("cuts a journal at a line start, gives a short one whole, and says when there is none", async () => {
+		expect(journalCut("short\n")).toBe(0);
+		const plain = "words without entries\n".repeat(400);
+		const cut = journalCut(plain);
+		expect(cut).toBeGreaterThanOrEqual(plain.length - JOURNAL_END);
+		expect(plain[cut - 1]).toBe("\n");
+		threadFile("bare", "---\nnext: a\narea: none\n---\n");
+		const bare = await handlers().show({ name: "bare" });
+		expect(bare.ok && bare.text.text).toEndWith(`No ${folder.path}/bare/journal.md.`);
+		thread("small", { next: "a", area: "none" });
+		const small = await handlers().show({ name: "small" });
+		expect(small.ok && small.text.text).toContain(`${folder.path}/small/journal.md, whole:\n# small`);
+	});
+
+	test("refuses a name that is no thread, pointing to threads_list's search", async () => {
+		thread("real", { next: "a", area: "none" });
+		for (const asked of ["missing", "../threads/real", "done", ".git", ""]) {
+			const outcome = await handlers().show({ name: asked });
+			expect(outcome).toMatchObject({ ok: false, error: "unknown-thread" });
+			expect(outcome.text.text).toContain("`threads_list` with `search`");
+		}
 	});
 });
 
@@ -268,30 +381,59 @@ describe("the threads folder", () => {
 });
 
 const sent = (content: string) => ({ type: "custom_message", customType: THREADS_TYPE, content });
+const compaction = { type: "compaction" };
 const update = async (branch: { type: string; customType?: string; content?: unknown }[] = []) =>
-	(await threadsUpdate(io, place(), { choice: undefined, last: lastSent(branch), now: NOW }))?.text;
+	(await threadsUpdate(io, place(), { choice: undefined, told: toldIn(branch), now: NOW }))?.text;
 
 describe("what the agent is told", () => {
-	test("is the list when it changed, and again after a compaction", async () => {
-		thread("one", { next: "start", area: "none" });
-		const list = await update();
-		expect(list).toStartWith("Open threads in notes/threads/ (1):");
-		expect(await update([sent(list ?? "")])).toBeUndefined();
-		expect(await update([sent(list ?? ""), { type: "compaction" }])).toBe(list);
+	test("is the card at the start and once after each compaction, never because a thread changed", async () => {
+		thread("waits", { next: "ask", area: "none", questions: 2 });
+		commit(NOW - 3 * DAY);
+		thread("stale", { next: "nothing", area: "none" });
+		commit(NOW - 12 * DAY, notes, ["threads/stale"]);
+		const card = await update();
+		expect(card).toBe(
+			"Threads in notes/threads/ keep work in progress across sessions: 1 open, 1 waiting on the user, 1 dormant, " +
+				"the latest changed 3 days ago. When the user asks what is going on or what needs them, start with " +
+				"`threads_list`. Before you start work, check whether a thread already covers it (`threads_list` with " +
+				"`search`) and continue that thread rather than open a second one; `threads_show` reads one.",
+		);
+		thread("fresh", { next: "start", area: "none" });
+		expect(await update([sent(card ?? "")])).toBeUndefined();
+		const again = await update([sent(card ?? ""), compaction]);
+		expect(again).toStartWith("Threads in notes/threads/ keep work in progress across sessions: 2 open,");
+		expect(again).toContain("the latest changed today.");
+		expect(await update([sent(card ?? ""), compaction, sent(again ?? "")])).toBeUndefined();
 	});
 
-	test("says there are no open threads once the last one closes, once", async () => {
+	test("counts unreadable threads, pointing to threads_list for why", async () => {
+		threadFile("broken", "# no front matter\n");
+		expect(await update()).toStartWith(
+			"Threads in notes/threads/ keep work in progress across sessions: 0 open, 0 waiting on the user, " +
+				"1 unreadable (`threads_list` says why). When",
+		);
+	});
+
+	test("says there are no open threads, once per compaction", async () => {
 		const none = "No open threads in notes/threads/.";
-		expect(await update()).toBeUndefined();
-		expect(await update([sent("Open threads in notes/threads/ (1):\n- one")])).toBe(none);
+		expect(await update()).toBe(none);
 		expect(await update([sent(none)])).toBeUndefined();
+		expect(await update([sent(none), compaction])).toBe(none);
+		thread("stale", { next: "nothing", area: "none" });
+		commit(NOW - 12 * DAY);
+		expect(await update()).toBe(
+			"No open threads in notes/threads/ (1 dormant: `threads_list` with `search` finds them).",
+		);
 	});
 
-	test("says once that earlier lists no longer apply when nothing names a threads folder any more", async () => {
+	test("says once that earlier cards no longer apply when nothing names a threads folder any more", async () => {
 		fs.rmSync(path.join(project, ".omp"), { recursive: true });
-		const gone = await update([sent("Open threads in notes/threads/ (1):\n- one")]);
+		const card = "Threads in notes/threads/ keep work in progress across sessions: 1 open";
+		const gone = await update([sent(card), compaction]);
 		expect(gone).toStartWith("No threads folder here:");
-		expect(await update([sent(gone ?? "")])).toBeUndefined();
+		expect(await update([sent(card), compaction, sent(gone ?? "")])).toBeUndefined();
+		expect(await update([sent(card), compaction, sent(gone ?? ""), compaction])).toBeUndefined();
+		expect(await update([sent(card)])).toBeUndefined();
 		expect(await update()).toBeUndefined();
 	});
 

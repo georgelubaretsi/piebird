@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { pointerToken } from "../build/json";
 import { isOutside } from "../build/paths";
+import type { ProjectCommit, ProjectFiles } from "../demo/project";
 import { parseOptions, suiteFolder, type SuiteFolder, USAGE } from "./cli";
 import { type Bench, finishedLine, runJob } from "./job";
 import {
@@ -37,11 +38,28 @@ const isFiles = (value: unknown): value is Record<string, string> =>
 	!Array.isArray(value) &&
 	Object.values(value).every(text => typeof text === "string");
 
+/** One commit of a project's history: a message, how many days back, and its files. */
+const isCommit = (value: unknown): value is ProjectCommit =>
+	typeof value === "object" &&
+	value !== null &&
+	"message" in value &&
+	typeof value.message === "string" &&
+	value.message !== "" &&
+	"daysAgo" in value &&
+	typeof value.daysAgo === "number" &&
+	value.daysAgo >= 0 &&
+	"files" in value &&
+	isFiles(value.files);
+
+/** A project's files, or its history of commits, oldest first. */
+const isProject = (value: unknown): value is ProjectFiles =>
+	Array.isArray(value) ? value.length > 0 && value.every(isCommit) : isFiles(value);
+
 /**
  * A project's files, the export it names; a BenchError when it isn't path → text. `at` is the
  * project's JSON pointer in the suite file, for messages.
  */
-async function projectFiles(project: Project, file: string, at: string): Promise<Record<string, string>> {
+async function projectFiles(project: Project, file: string, at: string): Promise<ProjectFiles> {
 	const { module, export: name } = project;
 	let loaded: unknown;
 	try {
@@ -55,18 +73,16 @@ async function projectFiles(project: Project, file: string, at: string): Promise
 	// A module namespace has no prototype, so `instanceof Object` is false for it.
 	const exports = typeof loaded === "object" && loaded !== null ? Object.entries(loaded) : [];
 	const files: unknown = exports.find(([key]) => key === name)?.[1];
-	if (!isFiles(files))
-		throw new BenchError(`${file}: ${at}/export ${module} has no export ${name} mapping paths to texts`);
+	if (!isProject(files))
+		throw new BenchError(
+			`${file}: ${at}/export ${module} has no export ${name} mapping paths to texts, or listing dated commits of them`,
+		);
 	return files;
 }
 
 /** The files of each project the chosen tasks start in, by projectKey, each module loaded once. */
-async function allProjectFiles(
-	suite: Suite,
-	tasks: string[],
-	file: string,
-): Promise<Record<string, Record<string, string>>> {
-	const loaded: Record<string, Record<string, string>> = {};
+async function allProjectFiles(suite: Suite, tasks: string[], file: string): Promise<Record<string, ProjectFiles>> {
+	const loaded: Record<string, ProjectFiles> = {};
 	for (const task of tasks) {
 		const own = suite.tasks[task]?.project;
 		const project = projectOf(suite, task);
@@ -93,8 +109,8 @@ interface Prepared {
 	selection: Selection;
 	concurrency: number;
 	overrides: Record<string, Override[]>;
-	/** projectKey → the project's files. */
-	projects: Record<string, Record<string, string>>;
+	/** projectKey → the project's files or history. */
+	projects: Record<string, ProjectFiles>;
 	out: string;
 	score: boolean;
 }

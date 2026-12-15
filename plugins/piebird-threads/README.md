@@ -1,9 +1,12 @@
 # piebird-threads
 
-Keep the project's open lines of work in front of your agent. A thread is a Markdown file, one per
-line of work, in a folder you choose; the agent gets the list of open threads, which of them wait
-on you, and the next step of each. omp gets it before your prompt, again whenever the list
-changes; Claude Code at the start of a conversation and after compaction. Codex gets the skill.
+Keep the project's open lines of work within your agent's reach. A thread is a folder, one per
+line of work, in a folder you choose. The agent gets a short card: how many threads are open, how
+many wait on you, and when the latest changed; omp at your first prompt and after each
+compaction, Claude Code at the start of a conversation and after compaction. For the rest it calls
+two tools: `threads_list` lists the open threads (or, with `search`, finds threads by their words;
+with `waiting`, only those waiting on you), and `threads_show` reads one thread with the end of its
+journal. Codex gets the skill.
 
 [![omp lists the open threads and records an answer in one; Claude Code and Codex find the same threads](../../demos/piebird-threads/demo.webp)](../../demos/piebird-threads/demo.mp4)
 
@@ -46,17 +49,18 @@ A thread is a folder in the threads folder, `<name>/`, holding two files:
 
     - Round discounts down, or to the nearest cent?
 
-The list reads only `thread.md`'s front matter (`next`, `area`), the questions under
+The plugin reads only `thread.md`'s front matter (`next`, `area`), the questions under
 `## Open questions for you`, and git: when the thread's folder last changed, and whether that
-change is committed. `next` is the next milestone or what the work waits on: one line of at most
-100 characters, one sentence at most; the list shows a longer one as refused, saying why, and the
-detail belongs in `journal.md`. Files beside the thread folders are not read. A thread untouched
-for 10 days drops out of the list until it changes; a finished one moves to `done/`. The rest of
-both files is yours.
+change is committed. Times show as coarse ages by calendar day: today, yesterday, 3 days ago, last
+week, 2 weeks ago, last month, 2 months ago. `next` is the next milestone or what the work waits
+on: one line of at most 100 characters, one sentence at most; `threads_list` shows a longer one as
+refused, saying why, and the detail belongs in `journal.md`. Files beside the thread folders are
+not read. A thread untouched for 10 days is dormant: counted, and listed only when a search finds
+it, until it changes; a finished one moves to `done/`. The rest of both files is yours.
 
 The `piebird-threads` rule has the agent read the `threads` skill before it opens or updates a
 thread, and update it before you switch topic or end the session. Codex, which gets no rule, finds
 the same in the skill's description.
 
-[What the model sees](../../docs/model/piebird-threads.md): the list, the rule and the skill, word
-for word, in omp and Claude Code.
+[What the model sees](../../docs/model/piebird-threads.md): the card, the tools, the rule and the
+skill, word for word, in omp and Claude Code.

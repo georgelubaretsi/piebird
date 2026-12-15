@@ -16,6 +16,7 @@ import shutil
 import subprocess
 from collections.abc import Collection, Mapping
 from pathlib import Path
+from typing import Any
 
 from analysis.journal import ToolCall
 from analysis.model import Check, Context, Run
@@ -32,11 +33,14 @@ NEW_FILE = re.compile(r"^diff --git a/\S+ b/(\S+)\nnew file mode", re.MULTILINE)
 
 
 def materialize(module: str, export: str, dest: Path) -> None:
-    """Writes the files a project module exports (`path → text`, module relative to plugins/)
-    into `dest`, the way the bench writes a run's project."""
+    """Writes the files a project module exports (`path → text`, or a history of commits each
+    holding some, module relative to plugins/) into `dest`, the way the bench writes a run's
+    project, without git."""
     script = f"const m = await import({json.dumps(str(PLUGINS / module))}); console.log(JSON.stringify(m[{json.dumps(export)}]));"
     done = subprocess.run(["bun", "-e", script], capture_output=True, text=True, check=True, timeout=60)
-    files: dict[str, str] = json.loads(done.stdout)
+    exported: dict[str, str] | list[dict[str, Any]] = json.loads(done.stdout)
+    history = exported if isinstance(exported, list) else [{"files": exported}]
+    files: dict[str, str] = {rel: text for commit in history for rel, text in commit["files"].items()}
     for rel, text in files.items():
         path = dest / rel
         path.parent.mkdir(parents=True, exist_ok=True)

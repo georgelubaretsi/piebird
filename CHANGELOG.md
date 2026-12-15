@@ -12,6 +12,15 @@ change in a new month moves them into a section for the month they were last cha
 
 ### Added
 
+- Bench suite `threads` (`docs/bench.md`): does an agent under piebird-threads find and use the
+  right thread for an ordinary request? An invoicing project (`demos/invoicing.ts`) keeps eight
+  threads of different ages, one dormant and three waiting on the user; the tasks continue a
+  thread, ask what's waiting, pick up the dormant one and ask for work a thread already covers.
+  The checks don't depend on how the plugin words what it shows, so they score any version of it.
+- Bench and demo projects can be a history of commits, each dated some days back (`daysAgo`),
+  instead of one commit.
+- `docs/model/piebird-threads.md` shows the threads card and a call of `threads_list` and
+  `threads_show`; the catalogs carry piebird-threads' new description.
 - Bench suite `instructions` (`docs/bench.md`): where an agent under piebird-workflow-rules keeps
   what later agents must know (a test with the fix rather than a rule or a paragraph in
   `AGENTS.md`, nothing when it's already written down, a linked page, never a log), and how

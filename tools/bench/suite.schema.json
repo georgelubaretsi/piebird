@@ -190,7 +190,7 @@
 					"$ref": "#/$defs/text"
 				},
 				"export": {
-					"description": "The module's export holding the files: path → text.",
+					"description": "The module's export holding the files (path → text), or the project's history: a list of commits, oldest first, each { message, daysAgo, files }.",
 					"type": "string",
 					"pattern": "^[A-Za-z_$][A-Za-z0-9_$]*$"
 				},
@@ -199,7 +199,7 @@
 					"$ref": "#/$defs/name"
 				},
 				"commit": {
-					"description": "The message of the project's one commit.",
+					"description": "The message of the project's one commit, when the export holds files; a history's commits carry their own.",
 					"$ref": "#/$defs/text"
 				}
 			}

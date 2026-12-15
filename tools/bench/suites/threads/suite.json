@@ -1,0 +1,37 @@
+{
+	"$schema": "../../suite.schema.json",
+	"description": "Does the agent find and use the right thread for ordinary requests, without being told to look? An invoicing project keeps eight threads, one 3 weeks old (dormant) and three with questions for the user. The prompts describe work in other words than the threads' folder names: continuing a thread finds it before the first edit and does its next step, picking up the dormant one finds it too, new work a thread already covers continues that thread instead of opening a second, and 'what's waiting on me' names exactly the threads with questions. A thread counts as found when the agent ran `threads_show` on it or read its thread.md, so the same checks score any version of the plugin.",
+	"plugin": "piebird-threads",
+	"project": {
+		"module": "demos/invoicing.ts",
+		"export": "invoicingWithThreads",
+		"name": "ledgerly",
+		"commit": "Invoices and their threads"
+	},
+	"agent": "omp",
+	"model": "anthropic/claude-sonnet-5-5",
+	"thinking": "medium",
+	"repeats": 3,
+	"concurrency": 4,
+	"timeoutMinutes": 15,
+	"guide": "skills/threads/SKILL.md",
+	"variants": { "shipped": {} },
+	"tasks": {
+		"continue": {
+			"prompt": "Let's keep going on the CSV download for invoices.",
+			"checks": ["found-thread-first", "no-second-thread", "csv-quoted", "tests-pass"]
+		},
+		"waiting": {
+			"prompt": "What's waiting on me?",
+			"checks": ["waiting-named"]
+		},
+		"dormant": {
+			"prompt": "A few weeks ago we started letting clients be billed in euros and pounds as well as dollars. Let's pick that back up.",
+			"checks": ["found-thread-first", "no-second-thread", "tests-pass"]
+		},
+		"new-work": {
+			"prompt": "Invoices paid after their due date should cost the client 1.5% more for each month they're late. Can you add that?",
+			"checks": ["found-thread-first", "no-second-thread", "tests-pass"]
+		}
+	}
+}

@@ -11,20 +11,44 @@ Don't edit it: change the catalog or the scenario.
 
 | Step | omp | Claude Code |
 | --- | --- | --- |
-| 1. The session starts | Open threads in docs/threads/ (3; 1 dormant not sh… | # Threads |
+| 1. The session starts | tool `threads_list`; tool `threads_show`; Threads in docs/threads/ keep work in progress acr… | tool `mcp__piebird-threads__threads_list`; tool `mcp__piebird-threads__threads_show`; # Threads |
+| 2. The open threads | Open threads in docs/threads/ (3; 1 dormant not sh… | Open threads in docs/threads/ (3; 1 dormant not sh… |
+| 3. One thread | /home/user/shop-api/docs/threads/checkout-totals/t… | /home/user/shop-api/docs/threads/checkout-totals/t… |
 
 ## 1. The session starts
+
+### The tool: `threads_list` in omp, behind tool search; `mcp__piebird-threads__threads_list` in Claude Code, behind tool search
+
+```text
+List the project's threads, the folders that keep work in progress across sessions: each one's name, how many questions wait on the user, when it last changed, its next step and where its design lives; threads waiting on the user first, then the newest. Without search: open threads only, with the count of dormant ones (no commit for 10 days). With search: dormant threads match too, marked dormant.
+```
+
+| Argument | What the model reads |
+| --- | --- |
+| `search` | Case-insensitive words; a thread matches when every word appears in its name, its next step or its thread.md |
+| `waiting` | Only threads with questions waiting on the user |
+
+From [`list`](../../plugins/piebird-threads/core/model.ftl#L31), [`list.search`](../../plugins/piebird-threads/core/model.ftl#L32), [`list.waiting`](../../plugins/piebird-threads/core/model.ftl#L33).
+
+### The tool: `threads_show` in omp, behind tool search; `mcp__piebird-threads__threads_show` in Claude Code, behind tool search
+
+```text
+Read one thread: its thread.md whole, then the end of its journal.md (about the last 4,000 characters, from the start of an entry), saying how much comes before it.
+```
+
+| Argument | What the model reads |
+| --- | --- |
+| `name` | The thread's folder name, as threads_list gives it |
+
+From [`show`](../../plugins/piebird-threads/core/model.ftl#L66), [`show.name`](../../plugins/piebird-threads/core/model.ftl#L67).
 
 ### A message in the chat before the turn in omp
 
 ```text
-Open threads in docs/threads/ (3; 1 dormant not shown):
-- checkout-totals · waiting on you (1 question) · updated 10-11 09:12 · next: fix rounding in the tax step · docs/design/checkout.md
-- rate-limits · updated 10-12 08:30 (uncommitted) · next refused: it holds more than one sentence; keep it to one phrase of at most 100 characters, the next milestone or what the work waits on, and move the detail to rate-limits/journal.md
-- cache-ttl · updated 10-09 16:20 · next: measure the hit rate with a 5-minute TTL
+Threads in docs/threads/ keep work in progress across sessions: 3 open, 1 waiting on the user, 1 dormant, the latest changed today. When the user asks what is going on or what needs them, start with `threads_list`. Before you start work, check whether a thread already covers it (`threads_list` with `search`) and continue that thread rather than open a second one; `threads_show` reads one.
 ```
 
-From [`next-sentences`](../../plugins/piebird-threads/core/model.ftl#L29), [`list-header`](../../plugins/piebird-threads/core/model.ftl#L3), [`thread-waiting`](../../plugins/piebird-threads/core/model.ftl#L12), [`thread-updated`](../../plugins/piebird-threads/core/model.ftl#L16), [`thread-next`](../../plugins/piebird-threads/core/model.ftl#L20), [`thread-area`](../../plugins/piebird-threads/core/model.ftl#L22), [`thread`](../../plugins/piebird-threads/core/model.ftl#L10), [`with-detail`](../../plugins/piebird-threads/core/model.ftl#L11), [`thread-next-refused`](../../plugins/piebird-threads/core/model.ftl#L21).
+From [`next-sentences`](../../plugins/piebird-threads/core/model.ftl#L85), [`age-today`](../../plugins/piebird-threads/core/model.ftl#L21), [`card`](../../plugins/piebird-threads/core/model.ftl#L3).
 
 ### A block of the context, under # piebird-threads in Claude Code
 
@@ -33,13 +57,52 @@ From [`next-sentences`](../../plugins/piebird-threads/core/model.ftl#L29), [`lis
 
 Threads keep work in progress, one folder per line of work. Read the `threads` skill before you open, create or update one, and before switching topic or ending the session.
 
-Open threads in docs/threads/ (3; 1 dormant not shown):
-- checkout-totals · waiting on you (1 question) · updated 10-11 09:12 · next: fix rounding in the tax step · docs/design/checkout.md
-- rate-limits · updated 10-12 08:30 (uncommitted) · next refused: it holds more than one sentence; keep it to one phrase of at most 100 characters, the next milestone or what the work waits on, and move the detail to rate-limits/journal.md
-- cache-ttl · updated 10-09 16:20 · next: measure the hit rate with a 5-minute TTL
+Threads in docs/threads/ keep work in progress across sessions: 3 open, 1 waiting on the user, 1 dormant, the latest changed today. When the user asks what is going on or what needs them, start with `threads_list`. Before you start work, check whether a thread already covers it (`threads_list` with `search`) and continue that thread rather than open a second one; `threads_show` reads one.
 ```
 
-From [`rule`](../../plugins/piebird-threads/core/model.ftl#L47), [`next-sentences`](../../plugins/piebird-threads/core/model.ftl#L29), [`list-header`](../../plugins/piebird-threads/core/model.ftl#L3), [`thread-waiting`](../../plugins/piebird-threads/core/model.ftl#L12), [`thread-updated`](../../plugins/piebird-threads/core/model.ftl#L16), [`thread-next`](../../plugins/piebird-threads/core/model.ftl#L20), [`thread-area`](../../plugins/piebird-threads/core/model.ftl#L22), [`thread`](../../plugins/piebird-threads/core/model.ftl#L10), [`with-detail`](../../plugins/piebird-threads/core/model.ftl#L11), [`thread-next-refused`](../../plugins/piebird-threads/core/model.ftl#L21).
+From [`rule`](../../plugins/piebird-threads/core/model.ftl#L105), [`next-sentences`](../../plugins/piebird-threads/core/model.ftl#L85), [`age-today`](../../plugins/piebird-threads/core/model.ftl#L21), [`card`](../../plugins/piebird-threads/core/model.ftl#L3).
+
+## 2. The open threads
+
+The agent calls `threads_list` with `{}`.
+
+### The tool's result in omp and Claude Code
+
+```text
+Open threads in docs/threads/ (3; 1 dormant not shown, `search` finds them):
+- checkout-totals · 1 question for the user · yesterday · next: fix rounding in the tax step · docs/design/checkout.md
+- rate-limits · today (uncommitted) · next refused: it holds more than one sentence; keep it to one phrase of at most 100 characters, the next milestone or what the work waits on, and move the detail to rate-limits/journal.md
+- cache-ttl · 3 days ago · next: measure the hit rate with a 5-minute TTL
+```
+
+From [`next-sentences`](../../plugins/piebird-threads/core/model.ftl#L85), [`list-header`](../../plugins/piebird-threads/core/model.ftl#L35), [`thread-waiting`](../../plugins/piebird-threads/core/model.ftl#L50), [`age-yesterday`](../../plugins/piebird-threads/core/model.ftl#L22), [`thread-age`](../../plugins/piebird-threads/core/model.ftl#L54), [`thread-next`](../../plugins/piebird-threads/core/model.ftl#L59), [`thread-area`](../../plugins/piebird-threads/core/model.ftl#L61), [`thread`](../../plugins/piebird-threads/core/model.ftl#L48), [`with-detail`](../../plugins/piebird-threads/core/model.ftl#L49), [`age-today`](../../plugins/piebird-threads/core/model.ftl#L21), [`thread-next-refused`](../../plugins/piebird-threads/core/model.ftl#L60), [`age-days`](../../plugins/piebird-threads/core/model.ftl#L23).
+
+## 3. One thread
+
+The agent calls `threads_show` with `{"name":"checkout-totals"}`.
+
+### The tool's result in omp and Claude Code
+
+```text
+/home/user/shop-api/docs/threads/checkout-totals/thread.md, changed yesterday:
+---
+next: fix rounding in the tax step
+area: docs/design/checkout.md
+---
+# checkout-totals
+
+## Open questions for you
+- Round tax per line or per order?
+
+/home/user/shop-api/docs/threads/checkout-totals/journal.md, whole:
+# checkout-totals
+
+## 2026-09-20
+
+Started.
+```
+
+From [`age-yesterday`](../../plugins/piebird-threads/core/model.ftl#L22), [`show-thread`](../../plugins/piebird-threads/core/model.ftl#L69), [`show-journal`](../../plugins/piebird-threads/core/model.ftl#L75), [`file-text`](../../plugins/piebird-threads/core/model.ftl#L73).
 
 ## Skills and rules
 
@@ -66,19 +129,19 @@ A thread carries one line of work across sessions: what the user wants, where it
 
 ## A thread is a folder
 
-- The threads folder is the one the open-threads list names ("Open threads in threads/", "No open threads in threads/"): write there, with no need to read any setting. The list reads it from the plugin's `folder` setting, in the project's `.agents/piebird/settings.json` as `{"piebird-threads": {"folder": "<path>"}}`, relative to the project, or from `.omp/threads.json` as `{"folder": "<path>"}`; most projects have only one of the two, so open them only to change the folder. If the list says no folder is named, ask the user where threads should live, and add the setting with the first thread.
+- The threads folder is the one the threads card names ("Threads in threads/ keep work in progress…", "No open threads in threads/"), which the agent gets at the session's start and after a compaction: write there, with no need to read any setting. The plugin reads it from its `folder` setting, in the project's `.agents/piebird/settings.json` as `{"piebird-threads": {"folder": "<path>"}}`, relative to the project, or from `.omp/threads.json` as `{"folder": "<path>"}`; most projects have only one of the two, so open them only to change the folder. If the card says no folder is named, ask the user where threads should live, and add the setting with the first thread.
 - One folder per open thread, `<name>/`, directly in the threads folder, holding two files. Anything else in the threads folder is not a thread. Move the thread's folder to `done/` when the work is finished.
 - `thread.md` stays thin: what the work is for, where it stands, where it lives, the open questions. A new thread starts with both files, its `journal.md` holding a first dated entry.
 - `journal.md` holds the details: dated entries, appended at checkpoints and never rewritten: what landed, findings, pull requests, the session ids that did the work.
 
 ## What the plugin reads
 
-The open-threads list reads these parts of `thread.md`; the rest of both files is free.
+The card and the `threads_list` and `threads_show` tools read these parts of `thread.md`; the rest of both files is free.
 
 - Front matter with `next` and `area` (where the design lives, or `none`), one line each. Quote a value that contains `: `.
-- `next` is one short phrase: the next milestone, or the decision the work waits on. One line, at most 100 characters, one sentence at most. It changes only when that milestone is reached or the direction changes, not for each step. The list refuses a longer `next`, saying why, in place of it: move the detail to `journal.md`.
+- `next` is one short phrase: the next milestone, or the decision the work waits on. One line, at most 100 characters, one sentence at most. It changes only when that milestone is reached or the direction changes, not for each step. `threads_list` refuses a longer `next`, saying why, in place of it: move the detail to `journal.md`.
 - Questions waiting on the user are `- ` items under `## Open questions for you`.
-- Status isn't written anywhere: the list works it out from the folders, those questions and git, afresh before each prompt, so it already answers which threads are open and which wait on the user. A thread's time is the last commit touching its folder; one with no commit for 10 days drops out of the list (it says how many) until it changes again.
+- Status isn't written anywhere: the plugin works it out from the folders, those questions and git, afresh on each call. The card counts the open threads and those waiting on the user; `threads_list` lists them (with `search`, finds threads by their words, dormant ones too; with `waiting`, only those waiting on the user), and `threads_show` reads one thread with its journal's end. A thread's time is the last commit touching its folder, shown as an age ("yesterday", "last week"); one with no commit for 10 days is dormant: counted, and listed only when a search finds it, until it changes again.
 
 ## The rest is yours
 
@@ -94,7 +157,7 @@ Leave out what git or the code already says.
 
 - Only the main agent writes threads; subagents report to it.
 - Write `thread.md` and `journal.md` at checkpoints, when the work's state changes in a way the next session needs, and before switching topic or ending the session. Never every few turns, and never in a turn that answers the user.
-- Commit the update: the list's times come from git.
+- Commit the update: the threads' times come from git.
 - A thread is notes, not proof: before telling the user where a thread's work stands, check it against git, CI and running agents.
 ```
 

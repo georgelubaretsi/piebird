@@ -1,13 +1,17 @@
-// piebird-threads's Claude Code part, a mod: a block in the conversation's context holding the
-// plugin's rule (rules/piebird-threads.md, which points the agent to the threads skill) and the
-// project's open threads (core/update.ts). Claude Code computes it at the start of a conversation
-// and again after compaction or /clear.
+// piebird-threads's Claude Code part, a mod: the threads_list and threads_show tools
+// (core/tools.ts), and a block in the conversation's context holding the plugin's rule
+// (rules/piebird-threads.md, which points the agent to the threads skill) and the card on the
+// project's threads (core/update.ts). Claude Code computes the block at the start of a
+// conversation and again after compaction or /clear.
 import type { Api, Register } from "claude-code";
 import type { Io, Place } from "../../kit/core/io";
 import { contextBlock } from "../../kit/claude/context";
 import { FS_READ_LIMIT, printerOf, stdoutPieces } from "../../kit/claude/pieces";
+import { dispatch, toolArguments, toolNames, toolSpecs } from "../../kit/claude/tools";
 import { joinText } from "../../kit/core/model";
 import { PLUGIN } from "../../core/folder";
+import { operations } from "../../core/operations.gen";
+import { threadsHandlers } from "../../core/tools";
 import { ruleText, threadsUpdate } from "../../core/update";
 
 /** Core's file reads, folder listings and program runs, made of this session's `$`. */
@@ -59,14 +63,24 @@ async function placeOf($: Api): Promise<Place> {
 }
 
 export const register: Register = (on, options) => {
+	// Claude Code reads plugin options from the person's settings only, never a project's.
+	const choice = { person: options.folder };
+	on("session.start", async ($, e, next) => {
+		for (const spec of toolSpecs(operations)) await $.tool.register(spec);
+		return next(e);
+	});
 	on("prompt.context", async ($, e, next) => {
 		const r = await next(e);
 		const rule = ruleText(await $.fs.read(`${$.plugin.root}/rules/piebird-threads.md`));
-		// Claude Code reads plugin options from the person's settings only, never a project's.
-		const at = { choice: { person: options.folder }, last: undefined, now: Date.now() / 1000 };
-		// A list that can't be read leaves the rule alone in the block.
-		const list = await threadsUpdate(ioOf($), await placeOf($), at).catch(() => undefined);
-		const text = joinText(list === undefined ? [rule] : [rule, list], "paragraph");
+		// Claude Code asks for the block afresh at the start and after compaction or /clear: nothing was told yet.
+		const at = { choice, told: { sinceCompaction: false, last: undefined }, now: Date.now() / 1000 };
+		// A card that can't be read leaves the rule alone in the block.
+		const card = await threadsUpdate(ioOf($), await placeOf($), at).catch(() => undefined);
+		const text = joinText(card === undefined ? [rule] : [rule, card], "paragraph");
 		return { ...r, blocks: [...r.blocks, contextBlock(PLUGIN, text)] };
+	});
+	on("tool.call", { tool: toolNames(PLUGIN, operations) }, async ($, e, next) => {
+		const handlers = threadsHandlers(ioOf($), { place: await placeOf($), choice, now: () => Date.now() / 1000 });
+		return (await dispatch(operations, handlers, e.tool, toolArguments(e))) ?? next(e);
 	});
 };

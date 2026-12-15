@@ -1,4 +1,4 @@
 {
-	"description": "piebird-threads's mod: the threads rule and the project's open threads in the context",
+	"description": "piebird-threads's mod: the threads_list and threads_show tools, and the threads rule and a card on the project's threads in the context",
 	"modules": ["./register.ts"]
 }

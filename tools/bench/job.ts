@@ -5,15 +5,15 @@
 import { cp, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { hostSandbox } from "../demo/place-host";
-import { writeProject } from "../demo/project";
+import { type ProjectFiles, writeProject } from "../demo/project";
 import { signal, stopLeftovers } from "./leftovers";
 import { type Job, projectKey, projectOf, promptsOf, type Suite } from "./suite";
 
 /** What every run of a bench shares. */
 export interface Bench {
 	suite: Suite;
-	/** projectKey → the project's files: path → text. */
-	projects: Record<string, Record<string, string>>;
+	/** projectKey → the project's files (path → text) or its history of dated commits. */
+	projects: Record<string, ProjectFiles>;
 	/** Variant → the market (a folder with plugins/<plugin>) holding its copy of the plugin. */
 	markets: Record<string, string>;
 	/** <out>/runs. */

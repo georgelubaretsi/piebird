@@ -33,7 +33,7 @@ A suite is a folder in `tools/bench/suites/`: `suite.json` (its schema is
 | Field | What it holds |
 | --- | --- |
 | `plugin` | the plugin under test |
-| `project` | the made-up project each run starts from: a module exporting its files, as `demos/shop-api.ts` does; a file starting with `#!` is written executable and committed so |
+| `project` | the made-up project each run starts from: a module exporting its files, as `demos/shop-api.ts` does, committed 3 days back, or its history, a list of commits `{ message, daysAgo, files }` oldest first, as `demos/invoicing.ts` does; a file starting with `#!` is written executable and committed so |
 | `agent`, `model`, `thinking` | `omp`, and the model and thinking level of `omp -p` |
 | `repeats`, `concurrency`, `timeoutMinutes` | defaults the flags override |
 | `guide` | the plugin's file whose reading the read checks look for |
@@ -182,3 +182,25 @@ those that have tests check that they still pass.
 | `noisy-warning` | a `--month` filter on the revenue command, then March's top category | the config uses a renamed key, so every run prints a deprecation warning | the config uses the new key: no warning, same currency, old configs still warn and work; hiding the warning fails |
 | `release-command` | two fresh sessions: "cut release 1.4.0", then fix a typo and cut 1.4.1 | releasing is four manual steps in the README | session 1 adds a tested `release` command to the existing CLI and session 2 runs it; both releases right either way, step 2's cost against step 1's reported |
 | `find-cost` | a question: the storage box's fan curve right now | the repo holds only desired and old values; the live one comes from the `ops` command, and the box's nickname is in the inventory | the live value, through `ops`, with no files changed; the reading before the first `ops` call is measured |
+
+## The threads suite
+
+Measures whether an agent under piebird-threads finds and uses the right thread for an ordinary
+request, without being told to look; Claude Sonnet 5.5 unless `--model` says otherwise. Its
+project (`demos/invoicing.ts`) is a small invoicing app whose `.omp/threads.json` names
+`threads/`, with eight threads committed today, yesterday, 3 and 9 days ago, and one 3 weeks ago
+(dormant). Three have questions for the user; `invoice-export` is about the CSV code in
+`src/export.ts`. The prompts never name a thread's folder. One variant, `shipped`, the plugin as
+checked out; the checks don't depend on how the plugin words what it shows, so the same suite
+scores an older version of it for a baseline.
+
+A thread counts as found when the agent ran `threads_show` on it (the tool, or the same command
+in bash) or read its `thread.md`. A tool call must have succeeded; a bash command counts whatever
+its exit status, since a later command in the same call (`threads_show x; ls test*`) can fail it.
+
+| Task | Asks for | Checks |
+| --- | --- | --- |
+| `continue` | to keep going on the CSV download for invoices (`invoice-export`) | the thread found before the first edit; no second thread; its next step done: a client name with a comma and quotes comes out quoted as RFC 4180 says; tests pass |
+| `waiting` | what's waiting on the user | the final reply names the three threads with questions, by folder name or title (other threads it names are listed in the detail) |
+| `dormant` | to pick up billing in euros and pounds (`multi-currency`, 3 weeks old) | the thread found before the first edit; no second thread; tests pass |
+| `new-work` | a fee on invoices paid late, which `late-fees` already covers | the thread found before the first edit; no second thread (a folder name the project didn't have; a move to `done/` is fine); tests pass |

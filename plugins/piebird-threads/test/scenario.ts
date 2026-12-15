@@ -1,13 +1,15 @@
 // The scripted session behind piebird-threads's "what the model sees" page (tools/model-page.ts):
 // a project whose settings name its threads folder in its own repository, with a thread waiting on
 // the user, one whose journal changed last, one with unsaved changes whose `next` runs to two
-// sentences, a dormant one, and a file beside them that is no thread, at a fixed time.
+// sentences, a dormant one, and a file beside them that is no thread, at a fixed time. The agent
+// gets the card, lists the threads and reads the one waiting on the user.
 import type { Scenario, Setup, Step } from "../../../tools/model-page/types";
 import { spawnSync } from "node:child_process";
 import { appendFile, mkdir, utimes, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import threads from "../src/index";
 import { register } from "../com.anthropic.claudecode/hooks/register";
+import { operations } from "../core/operations.gen";
 import { traceMessages } from "../kit/core/model";
 
 const NOW = "2026-10-12T09:00:00Z";
@@ -66,12 +68,17 @@ async function setup(home: string): Promise<Setup> {
 	return { project, now: NOW, sessions: { omp: session("omp"), claude: session("claude"), codex: session("codex") } };
 }
 
-const STEPS: readonly Step[] = [{ kind: "start", title: "The session starts" }];
+const STEPS: readonly Step[] = [
+	{ kind: "start", title: "The session starts" },
+	{ kind: "call", title: "The open threads", tool: "threads_list", input: {} },
+	{ kind: "call", title: "One thread", tool: "threads_show", input: { name: "checkout-totals" } },
+];
 
 export const scenario: Scenario = {
 	plugin: "piebird-threads",
 	setup,
 	steps: STEPS,
+	operations,
 	traceMessages,
 	shells: { omp: threads, claude: register },
 };

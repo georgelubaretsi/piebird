@@ -9,6 +9,12 @@ and this plugin adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Added
 
+- Tools `threads_list` and `threads_show`, in omp (found through tool search) and Claude Code.
+  `threads_list` lists the open threads, waiting ones first: each one's questions for you, age,
+  next step and area, with the count of dormant ones; `search` finds threads whose name, next
+  step or `thread.md` hold every word, dormant ones too, and `waiting` keeps those with questions
+  for you. `threads_show` gives one thread's `thread.md` whole and the end of its `journal.md`
+  (about the last 4,000 characters, from an entry's start), saying how much comes before it.
 - The open threads in front of the agent: before a prompt, when the list changed (and after a
   compaction), the main agent gets a list of the project's open threads: each one's slug, whether
   it waits on you and with how many questions, when it was last updated (uncommitted or by its
@@ -45,6 +51,14 @@ and this plugin adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
+- The agent gets a short card instead of the whole list: how many threads are open, how many wait
+  on you, how many are dormant or unreadable, when the latest changed, and when to call
+  `threads_list` and `threads_show`. omp sends it at the first prompt and once after each
+  compaction, never again because a thread changed; Claude Code's context block holds it in
+  place of the list. omp shows it in the chat as a `threads` card.
+- Times show as coarse ages by calendar day in your time zone (today, yesterday, 3 days ago, last
+  week, 2 weeks ago, last month, 2 months ago) instead of a month-day clock time; the tools' data
+  also gives each time as ISO 8601 with its offset.
 - A thread is a folder, `<name>/` in the threads folder, holding `thread.md` (the front matter
   `next` and `area`, the open questions, where the work stands) and `journal.md` (dated entries,
   appended at checkpoints). The list reads only folders with a `thread.md`; files beside them,
