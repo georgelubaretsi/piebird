@@ -6,7 +6,8 @@ many wait on you, and when the latest changed; omp at your first prompt and afte
 compaction, Claude Code at the start of a conversation and after compaction. For the rest it calls
 two tools: `threads_list` lists the open threads (or, with `search`, finds threads by their words;
 with `waiting`, only those waiting on you), and `threads_show` reads one thread with the end of its
-journal. Codex gets the skill.
+journal, and for each entry shown the session(s) of the commit that added it (its `Agent-Session`
+trailers, which piebird-sessions' commit hook writes) and the commit's short hash. Codex gets the skill.
 
 [![omp lists the open threads and records an answer in one; Claude Code and Codex find the same threads](../../demos/piebird-threads/demo.webp)](../../demos/piebird-threads/demo.mp4)
 
@@ -35,7 +36,7 @@ A thread is a folder in the threads folder, `<name>/`, holding two files:
 
     checkout-totals/
       thread.md     what it's for, where it stands, the next milestone, questions for you
-      journal.md    dated entries: what landed, findings, pull requests, sessions
+      journal.md    dated entries: what landed, findings, pull requests
 
 `thread.md` stays thin:
 

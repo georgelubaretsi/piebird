@@ -124,6 +124,136 @@ export function journalCut(text: string): number {
 	return end < 0 || end + 1 >= text.length ? from : end + 1;
 }
 
+/** A journal entry in the window threads_show gives, with the commit that added its first line. */
+export interface JournalEntry {
+	/** The entry's first line, as written. */
+	readonly heading: string;
+	/** Its line number in journal.md, from 1. */
+	readonly line: number;
+	/** The full hash of the commit that added the line; null while it is not committed. */
+	readonly commit: string | null;
+	readonly short: string | null;
+	/** That commit's `Agent-Session` trailer values. */
+	readonly sessions: readonly string[];
+}
+
+// An entry starts at a heading below the title (`##` and deeper), a title-level heading that starts with a date, or a
+// line that starts with a date; the journal's `# name` title is not an entry.
+const ENTRY_START = /^(?:#{2,}|#\s*\d{4}-\d\d-\d\d|\d{4}-\d\d-\d\d)/;
+
+/** The entries starting at or after character `cut` of `whole`: their first lines and line numbers. */
+function entryStarts(whole: string, cut: number): { heading: string; line: number }[] {
+	let line = 1;
+	for (let at = whole.indexOf("\n"); at >= 0 && at < cut; at = whole.indexOf("\n", at + 1)) line++;
+	return whole
+		.slice(cut)
+		.split("\n")
+		.flatMap((text, index) =>
+			ENTRY_START.test(text) ? [{ heading: text.replace(/\r$/, "").trim(), line: line + index }] : [],
+		);
+}
+
+async function gitOut(io: Io, dir: string, args: readonly string[]): Promise<string> {
+	const run = await io.run(["git", "-C", dir, ...args]);
+	if (run.exitCode === 0) return run.stdout;
+	const said = run.stderr.trim().split("\n")[0] ?? "";
+	throw new Error(said === "" ? model.text("reason-git-exited", { status: run.exitCode }).text : said);
+}
+
+const UNCOMMITTED = /^0+$/;
+
+/**
+ * Each entry's commit (`git blame` of its first line) and that commit's `Agent-Session` trailers,
+ * in at most three git calls. Throws when git can't say.
+ */
+async function journalEntries(io: Io, dir: string, starts: readonly { heading: string; line: number }[]) {
+	if (starts.length === 0) return [];
+	let commits: Map<number, string>;
+	try {
+		const ranges = starts.flatMap(s => ["-L", `${s.line},${s.line}`]);
+		const blame = await gitOut(io, dir, ["blame", "--porcelain", ...ranges, "--", "journal.md"]);
+		commits = new Map();
+		for (const header of blame.matchAll(/^([0-9a-f]{40,64}) \d+ (\d+)/gm))
+			commits.set(Number(header[2]), header[1] ?? "");
+	} catch (error) {
+		// A journal git doesn't track yet (or a repository without commits): nothing is committed.
+		const tracked = await gitOut(io, dir, ["ls-files", "--", "journal.md"]);
+		if (tracked.trim() !== "") throw error;
+		commits = new Map();
+	}
+	const hashes = [...new Set([...commits.values()].filter(h => !UNCOMMITTED.test(h)))];
+	const found = new Map<string, { short: string; sessions: string[] }>();
+	if (hashes.length > 0) {
+		const format = "%H%x00%h%x00%(trailers:key=Agent-Session,valueonly,separator=%x00)%x01";
+		const log = await gitOut(io, dir, ["log", "--no-walk=unsorted", `--format=${format}`, ...hashes]);
+		for (const record of log.split("\x01")) {
+			const [hash, short, ...sessions] = record.replace(/^\n/, "").split("\0");
+			if (hash === undefined || hash === "" || short === undefined) continue;
+			found.set(hash, { short, sessions: sessions.map(s => s.trim()).filter(Boolean) });
+		}
+	}
+	return starts.map((start): JournalEntry => {
+		const hash = commits.get(start.line);
+		const commit = hash === undefined || UNCOMMITTED.test(hash) ? undefined : found.get(hash);
+		return {
+			...start,
+			commit: commit === undefined ? null : (hash ?? null),
+			short: commit?.short ?? null,
+			sessions: commit?.sessions ?? [],
+		};
+	});
+}
+
+/** The sessions section after the journal: one line per entry, or why there is none. */
+function entriesText(entries: readonly JournalEntry[] | string): ModelText | undefined {
+	if (typeof entries === "string") return model.text("show-entries-unknown", { reason: entries });
+	if (entries.length === 0) return undefined;
+	return joinText([
+		model.text("show-entries"),
+		...entries.map(entry =>
+			entry.short === null
+				? model.text("show-entry-uncommitted", { heading: entry.heading })
+				: entry.sessions.length === 0
+					? model.text("show-entry-commit", { heading: entry.heading, commit: entry.short })
+					: model.text("show-entry", {
+							heading: entry.heading,
+							sessions: entry.sessions.join(", "),
+							commit: entry.short,
+						}),
+		),
+	]);
+}
+
+/**
+ * The journal's end as threads_show gives it, with its entries' commits or why git can't say: its
+ * data, and its paragraphs of text.
+ */
+async function journalOf(io: Io, path: string) {
+	const whole = await io.readText(path);
+	if (whole === undefined) return { data: null, text: [model.text("show-no-journal", { path })] };
+	const cut = journalCut(whole);
+	let listed: readonly JournalEntry[] = [];
+	let unknown: string | null = null;
+	try {
+		listed = await journalEntries(io, path.slice(0, path.lastIndexOf("/")), entryStarts(whole, cut));
+	} catch (error) {
+		unknown = error instanceof Error ? error.message : String(error);
+	}
+	const entries = unknown === null ? listed.map(({ short: _, ...entry }) => entry) : null;
+	const text = whole.slice(cut);
+	const sessions = entriesText(unknown ?? listed);
+	return {
+		data: { path, text, earlier: cut, entries, unknown },
+		text: [
+			joinText([
+				model.text("show-journal", { path, earlier: cut }),
+				model.text("file-text", { text: text.trimEnd() }),
+			]),
+			...(sessions === undefined ? [] : [sessions]),
+		],
+	};
+}
+
 async function showOutcome(io: Io, folder: ThreadsFolder, name: string, now: number): Promise<Outcome> {
 	const path = `${folder.path}/${name}/thread.md`;
 	const thread = isThreadName(name) ? await io.readText(path) : undefined;
@@ -134,25 +264,18 @@ async function showOutcome(io: Io, folder: ThreadsFolder, name: string, now: num
 			text: model.text("error-unknown-thread", { name, folder: folder.name }),
 		};
 	const when = await threadTime(io, folder, name);
-	const journalPath = `${folder.path}/${name}/journal.md`;
-	const whole = await io.readText(journalPath);
-	const cut = whole === undefined ? 0 : journalCut(whole);
-	const journal = whole === undefined ? null : { path: journalPath, text: whole.slice(cut), earlier: cut };
+	const journal = await journalOf(io, `${folder.path}/${name}/journal.md`);
 	const age = when === undefined ? null : coarseAge(when.time, now).text;
 	const head =
 		when === undefined
 			? model.text("show-thread-undated", { path })
 			: model.text("show-thread", { path, age: age ?? "", uncommitted: when.uncommitted ? "yes" : "no" });
-	const tail =
-		journal === null
-			? model.text("show-no-journal", { path: journalPath })
-			: joinText([
-					model.text("show-journal", { path: journalPath, earlier: journal.earlier }),
-					model.text("file-text", { text: journal.text.trimEnd() }),
-				]);
-	const text = joinText([joinText([head, model.text("file-text", { text: thread.trimEnd() })]), tail], "paragraph");
+	const text = joinText(
+		[joinText([head, model.text("file-text", { text: thread.trimEnd() })]), ...journal.text],
+		"paragraph",
+	);
 	const updated = when === undefined ? null : localIso(when.time);
-	return { ok: true, text, data: { name, path, age, updated, thread, journal } };
+	return { ok: true, text, data: { name, path, age, updated, thread, journal: journal.data } };
 }
 
 /** The tools' handlers, by operation id, for a session at `at`. */

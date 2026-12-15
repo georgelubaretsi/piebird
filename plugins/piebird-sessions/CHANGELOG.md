@@ -9,6 +9,10 @@ and this plugin adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Added
 
+- `git/prepare-commit-msg.sh`: a git hook that adds `Agent-Session: omp:<session id>` to every
+  commit made in an omp session, once per session (an amend in another session adds a second
+  line); commits outside omp get nothing, and it never stops a commit. Turned on with two
+  `git config --global` keys (git 2.54 or later); see the README.
 - Tool `session_read` (read-only): reads a session journal, omp's, Claude Code's or Codex's, by
   session id, id prefix or `.jsonl` path (also starting with `~`, as the session line shows it);
   a prefix several sessions share fails, listing at most 10 of them. It shows everything the user

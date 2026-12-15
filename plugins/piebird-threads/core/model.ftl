@@ -63,7 +63,7 @@ thread-unreadable = - unreadable: { $source }: { $reason }
 
 ## The threads_show tool.
 
-show = Read one thread: its thread.md whole, then the end of its journal.md (about the last 4,000 characters, from the start of an entry), saying how much comes before it.
+show = Read one thread: its thread.md whole, then the end of its journal.md (about the last 4,000 characters, from the start of an entry), saying how much comes before it; then, for each entry shown, the session(s) and short hash of the commit that added it.
     .name = The thread's folder name, as threads_list gives it
 
 show-thread = { $path }, changed { $age }{ $uncommitted ->
@@ -77,6 +77,11 @@ show-journal = { $earlier ->
        *[other] { $path }, its end ({ $earlier } earlier characters left out; read the file for them):
     }
 show-no-journal = No { $path }.
+show-entries = Sessions of the journal's entries, from the commits that added them:
+show-entry = - { $heading } · { $sessions } · { $commit }
+show-entry-commit = - { $heading } · { $commit }
+show-entry-uncommitted = - { $heading } · not committed yet
+show-entries-unknown = No sessions for the journal's entries: { $reason }
 
 ## Why a thread's "next" was refused.
 

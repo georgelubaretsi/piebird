@@ -1,6 +1,6 @@
 // The scripted session behind piebird-threads's "what the model sees" page (tools/model-page.ts):
 // a project whose settings name its threads folder in its own repository, with a thread waiting on
-// the user, one whose journal changed last, one with unsaved changes whose `next` runs to two
+// the user (its latest journal entry committed in an agent's session), one whose journal changed last, one with unsaved changes whose `next` runs to two
 // sentences, a dormant one, and a file beside them that is no thread, at a fixed time. The agent
 // gets the card, lists the threads and reads the one waiting on the user.
 import type { Scenario, Setup, Step } from "../../../tools/model-page/types";
@@ -19,7 +19,15 @@ function git(repo: string, args: string[], date?: string): void {
 	const committer = { GIT_COMMITTER_NAME: "Ada", GIT_COMMITTER_EMAIL: "ada@example.com" };
 	const dates = date === undefined ? {} : { GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date };
 	const run = spawnSync("git", ["-C", repo, ...args], {
-		env: { ...process.env, ...identity, ...committer, ...dates },
+		// Without the person's git config: a global commit hook would add lines to the commits.
+		env: {
+			...process.env,
+			GIT_CONFIG_GLOBAL: "/dev/null",
+			GIT_CONFIG_NOSYSTEM: "1",
+			...identity,
+			...committer,
+			...dates,
+		},
 	});
 	if (run.status !== 0) throw new Error(`git ${args.join(" ")}: ${run.stderr.toString()}`);
 }
@@ -60,6 +68,10 @@ async function setup(home: string): Promise<Setup> {
 		asked,
 	);
 	commit("2026-10-11T09:12:00Z");
+	await appendFile(join(folder, "checkout-totals", "journal.md"), "\n## 2026-10-11\n\nTax rounds per line for now.\n");
+	git(project, ["add", "-A"]);
+	const message = "checkout-totals: rounding\n\nAgent-Session: omp:0b9e4c1a-7d2f-4e58-9a61-3c5f2d8e7b40";
+	git(project, ["commit", "-q", "--no-verify", "-m", message], "2026-10-11T09:40:00Z");
 	const next = "write the limiter's tests. Then ask whether bursts may pass the limit for a second";
 	await thread(folder, "rate-limits", { next, area: "none" });
 	const edited = new Date("2026-10-12T08:30:00Z");

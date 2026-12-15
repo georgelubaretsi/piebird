@@ -69,9 +69,23 @@
             "properties": {
               "path": { "type": "string" },
               "text": { "type": "string" },
-              "earlier": { "type": "integer", "minimum": 0 }
+              "earlier": { "type": "integer", "minimum": 0 },
+              "entries": {
+                "type": ["array", "null"],
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "heading": { "type": "string" },
+                    "line": { "type": "integer", "minimum": 1 },
+                    "commit": { "type": ["string", "null"] },
+                    "sessions": { "type": "array", "items": { "type": "string" } }
+                  },
+                  "required": ["heading", "line", "commit", "sessions"]
+                }
+              },
+              "unknown": { "type": ["string", "null"] }
             },
-            "required": ["path", "text", "earlier"]
+            "required": ["path", "text", "earlier", "entries", "unknown"]
           }
         },
         "required": ["name", "path", "age", "updated", "thread", "journal"]

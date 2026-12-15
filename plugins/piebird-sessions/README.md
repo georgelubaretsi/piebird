@@ -43,3 +43,31 @@ never held whole.
 
 [What the model sees](../../docs/model/piebird-sessions.md): the tool's description, its answers
 and errors, and the session line, word for word, in each agent.
+
+## Agent-Session commit line
+
+`git/prepare-commit-msg.sh` adds a line naming the session to every commit an agent makes in an
+omp session, so you can trace a commit back to the session that wrote it with `session_read`:
+
+    Agent-Session: omp:01a12345-6789-7abc-8def-0123456789ab
+
+It is a git trailer, the form Claude Code (`Claude-Session:`), GitHub Copilot
+(`Agent-Logs-Url:`), Amp (`Amp-Thread-ID:`) and Entire (`Entire-Checkpoint:`) use for the same
+purpose; `<agent>:<id>` follows Entire's session anchors. omp gives every command it runs its
+session id (`PI_SESSION_ID`), and the script adds the line only when that is set and looks like
+a session id (letters, digits, `-`), with `git interpret-trailers --if-exists addIfDifferent`:
+an amend in the same session adds nothing, one in another session adds a second line. Your own
+commits, outside omp, get nothing. The script never stops a commit.
+
+Turn it on (git 2.54 or later, which runs hooks named in its config alongside a repository's own
+hooks or `core.hooksPath`), with the script's absolute path in your copy of the plugin:
+
+    git config --global hook.piebird-agent-session.event prepare-commit-msg
+    git config --global hook.piebird-agent-session.command /path/to/piebird-sessions/git/prepare-commit-msg.sh
+
+Turn it off:
+
+    git config --global --remove-section hook.piebird-agent-session
+
+Only omp sessions are covered for now: Claude Code and Codex would need to give the commands they
+run their session id the way omp does with `PI_SESSION_ID`.

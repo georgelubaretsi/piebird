@@ -328,6 +328,85 @@ describe("threads_show", () => {
 		expect(small.ok && small.text.text).toContain(`${folder.path}/small/journal.md, whole:\n# small`);
 	});
 
+	test("names each entry's session from the commit that added it, or says it is not committed", async () => {
+		thread("traced", { next: "a", area: "none" });
+		const journal = path.join(folder.path, "traced", "journal.md");
+		git(notes, ["add", "-A"]);
+		git(notes, ["commit", "-q", "--no-verify", "-m", "start"], `@${NOW - DAY} +0000`);
+		fs.appendFileSync(journal, "\n## 2026-10-02\n\nRan the checks.\n");
+		git(notes, ["add", "-A"]);
+		const trailer = "Agent-Session: omp:11111111-aaaa";
+		git(notes, ["commit", "-q", "--no-verify", "-m", `checks\n\n${trailer}`], `@${NOW} +0000`);
+		// An amend in another session adds a second line.
+		git(notes, [
+			"commit",
+			"-q",
+			"--amend",
+			"--no-verify",
+			"-m",
+			`checks\n\n${trailer}\nAgent-Session: omp:22222222-bbbb`,
+		]);
+		fs.appendFileSync(journal, "\n2026-10-03 still open\n\n# 2026-10-04\n\nA dated heading at the title's level.\n");
+		const outcome = await handlers().show({ name: "traced" });
+		const short = (rev: string) => {
+			const run = spawnSync("git", ["-C", notes, "rev-parse", "--short", rev]);
+			return run.stdout.toString().trim();
+		};
+		const full = (rev: string) => spawnSync("git", ["-C", notes, "rev-parse", rev]).stdout.toString().trim();
+		expect(outcome).toMatchObject({
+			ok: true,
+			data: {
+				journal: {
+					text: fs.readFileSync(journal, "utf8"),
+					unknown: null,
+					entries: [
+						{ heading: "## 2026-10-01", line: 3, commit: full("HEAD~1"), sessions: [] },
+						{
+							heading: "## 2026-10-02",
+							line: 7,
+							commit: full("HEAD"),
+							sessions: ["omp:11111111-aaaa", "omp:22222222-bbbb"],
+						},
+						{ heading: "2026-10-03 still open", line: 11, commit: null, sessions: [] },
+						{ heading: "# 2026-10-04", line: 13, commit: null, sessions: [] },
+					],
+				},
+			},
+		});
+		expect(outcome.text.text).toEndWith(
+			[
+				"A dated heading at the title's level.",
+				"",
+				"Sessions of the journal's entries, from the commits that added them:",
+				`- ## 2026-10-01 · ${short("HEAD~1")}`,
+				`- ## 2026-10-02 · omp:11111111-aaaa, omp:22222222-bbbb · ${short("HEAD")}`,
+				"- 2026-10-03 still open · not committed yet",
+				"- # 2026-10-04 · not committed yet",
+			].join("\n"),
+		);
+	});
+
+	test("says every entry is not committed while git doesn't track the journal", async () => {
+		thread("fresh", { next: "a", area: "none" });
+		const outcome = await handlers().show({ name: "fresh" });
+		expect(outcome).toMatchObject({
+			data: { journal: { unknown: null, entries: [{ commit: null }] } },
+		});
+		expect(outcome.text.text).toEndWith("- ## 2026-10-01 · not committed yet");
+	});
+
+	test("gives the journal with one line saying why when it lies outside git", async () => {
+		const outside = path.join(home, "loose");
+		name("../loose");
+		thread("loose", { next: "a", area: "none" }, outside);
+		const outcome = await handlers().show({ name: "loose" });
+		expect(outcome).toMatchObject({ ok: true, data: { journal: { entries: null } } });
+		expect(outcome.text.text).toContain("Started.");
+		const last = outcome.text.text.split("\n").at(-1) ?? "";
+		expect(last).toStartWith("No sessions for the journal's entries: ");
+		expect(last).toContain("git");
+	});
+
 	test("refuses a name that is no thread, pointing to threads_list's search", async () => {
 		thread("real", { next: "a", area: "none" });
 		for (const asked of ["missing", "../threads/real", "done", ".git", ""]) {

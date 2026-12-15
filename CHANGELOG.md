@@ -21,6 +21,8 @@ change in a new month moves them into a section for the month they were last cha
   instead of one commit.
 - `docs/model/piebird-threads.md` shows the threads card and a call of `threads_list` and
   `threads_show`; the catalogs carry piebird-threads' new description.
+- `docs/model/piebird-threads.md` shows `threads_show` naming each journal entry's session, from
+  the `Agent-Session` line of the commit that added it.
 - Bench suite `instructions` (`docs/bench.md`): where an agent under piebird-workflow-rules keeps
   what later agents must know (a test with the fix rather than a rule or a paragraph in
   `AGENTS.md`, nothing when it's already written down, a linked page, never a log), and how

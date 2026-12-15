@@ -9,6 +9,11 @@ and this plugin adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Added
 
+- `threads_show` names, after the journal's end, each shown entry's session(s) and short commit,
+  from the commit that added the entry's first line and its `Agent-Session` trailers; an entry not
+  committed yet says so. When git can't say (a journal outside git), one line says why. The
+  `threads` skill no longer asks for session ids in the journal: commit journal updates instead.
+
 - Tools `threads_list` and `threads_show`, in omp (found through tool search) and Claude Code.
   `threads_list` lists the open threads, waiting ones first: each one's questions for you, age,
   next step and area, with the count of dormant ones; `search` finds threads whose name, next
