@@ -1,4 +1,4 @@
-// omp's own choices for a plugin's settings (`omp plugin config <plugin> set <key> <value>`), the
+// omp's own choices for a plugin's settings (`omp plugin config set <plugin> <key> <value>`), the
 // agent level of core's settings (../core/settings.ts). omp gives extensions no way to read them,
 // so they are read where omp writes them: the person's plugins lock file, and the project's
 // .omp/plugin-overrides.json, which a repo can hold, so it ranks with the project's settings file,

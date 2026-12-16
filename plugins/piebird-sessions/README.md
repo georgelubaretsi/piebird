@@ -55,7 +55,7 @@ setting, by omp's names for them, separated by commas (a plugin's server is `plu
 
     {"piebird-sessions": {"mcp_session_servers": "lab:vm-pool"}}
 
-in `~/.agents/piebird/settings.json`, or `omp plugin config piebird-sessions set
+in `~/.agents/piebird/settings.json`, or `omp plugin config set piebird-sessions
 mcp_session_servers lab:vm-pool`. Every call omp makes to their tools then carries two more
 arguments; other servers get nothing.
 
