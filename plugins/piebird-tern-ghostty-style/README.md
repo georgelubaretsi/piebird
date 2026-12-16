@@ -4,7 +4,8 @@ omp in [Tern](https://docs.stencil.so/tern/), drawn the way omp looks in Ghostty
 tool call that Ghostty boxes (bash with its title, command, output and foot), thoughts in full as
 plain paragraphs (or folded, at a keystroke), bash as `$ command` where omp shows the plain
 command (your own `!` runs, or with omp's Shell Visualization off), compact diffs and replies, and
-a composer wide enough that a full composer bar has room for the session cost.
+a composer wide enough that a full composer bar has room for the session cost, its status items
+on a row of their own in a wide pane.
 Rendered Markdown files get room for wide tables. Made for Tern 0.9.57.
 
 [![The same omp session in Tern's own look, then in the Ghostty style](../../demos/piebird-tern-ghostty-style/demo.webp)](../../demos/piebird-tern-ghostty-style/demo.mp4)

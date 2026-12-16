@@ -42,6 +42,12 @@ and this plugin adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   old switch never reached. Shown in full, a finished thought has no "Thought for Ns" line: Tern
   leaves it out. A choice to fold made with the old switch isn't carried over: press ⌥⌘T once.
   Version 0.3.0.
+- In a pane at least 960px wide, omp's composer bar puts its status items (tokens, cache, plan
+  usage, clock, session and the rest of `composer.bar`) on a row of their own under the model,
+  folder, branch, cost and Send, with the composer's full width to themselves; what still
+  doesn't fit drops as Tern drops it. Before, they shared the one row with those and lost most
+  of their room, so long items such as the plan usage dropped first. A narrower pane keeps
+  Tern's one row. Version 0.4.0, so omp replaces 0.3.0 in Tern.
 
 ### Removed
 

@@ -234,3 +234,35 @@
 .sf-chat-reader[data-surface^="omp."] .sf-col[data-role^="omp.editor"] {
 	max-width: 1200px;
 }
+
+/* The composer bar's status items on a row of their own, in a pane wide enough for it. omp's bar
+   is one row (omp 19.7's `composer.bar`) shared by the chips and the status items, and Tern's
+   status strip hides its lowest-priority items while they don't fit. Here the status items get
+   the composer's full width on a second row, below the chips (model, effort, folder, branch,
+   cost, mic and Send, the cost pushed to the end); what still doesn't fit there drops as Tern
+   drops it. A narrower pane keeps Tern's one row: there the chips alone (about 800px with a long
+   folder) would wrap Send onto a line of its own. */
+@container pane (width >= 960px) {
+	.sf-chat-reader[data-surface^="omp."] .sf-row[data-role="omp.composer.bar"] {
+		flex-wrap: wrap;
+	}
+
+	.sf-chat-reader[data-surface^="omp."] [data-role="omp.composer.bar"] > [data-role="omp.composer.usage"] {
+		margin-left: auto;
+	}
+
+	/* Send and Stop push themselves to the end once nothing grows between; the cost does that
+	   now. */
+	.sf-chat-reader[data-surface^="omp."]
+		[data-role="omp.composer.bar"]
+		> :is([data-role="omp.composer.send"], [data-role="omp.composer.stop"]) {
+		margin-left: 0;
+	}
+
+	.sf-chat-reader[data-surface^="omp."]
+		.sf-row[data-role="omp.composer.bar"]
+		> .sf-status[data-role="omp.composer.extras"] {
+		order: 1;
+		flex-basis: 100%;
+	}
+}
