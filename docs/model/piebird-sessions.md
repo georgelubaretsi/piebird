@@ -35,6 +35,9 @@ Don't edit it: change the catalog or the scenario.
 | 22. before without a line | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e | session 01a2b3c4-5d6e |
 | 23. A line in a search across sessions | error: without a session, session_read lists this project… | error: without a session, session_read lists this project… | error: without a session, session_read lists this project… |
 | 24. An argument of the wrong kind | error: line takes a whole number of 1 or more | error: line takes a whole number of 1 or more | error: the arguments don't fit session_read: data/line mu… |
+| 25. A call to the MCP server set to receive the session's ids | {"image":"ubuntu-26.04","ai.omp/rootSessionID":"01… | nothing | nothing |
+| 26. A tool of that server that takes no other arguments | error: Not sent: lab:vm-pool is set to receive this sessi… | nothing | nothing |
+| 27. A call to another MCP server | nothing | nothing | nothing |
 
 ## 1. The session starts
 
@@ -687,3 +690,31 @@ the arguments don't fit session_read: data/line must be integer
 ```
 
 From [`error-arguments`](../../plugins/piebird-sessions/core/model.ftl#L208).
+
+## 25. A call to the MCP server set to receive the session's ids
+
+The agent calls `mcp__lab_vm_pool_create`, a tool of the MCP server `lab:vm-pool`, with `{"image":"ubuntu-26.04","ai.omp/rootSessionID":"made up by the model"}`.
+
+### The call's arguments, as the conversation keeps them in omp
+
+```text
+{"image":"ubuntu-26.04","ai.omp/rootSessionID":"01a2b3d0-1111-7222-8333-444455556666","ai.omp/sessionID":"01a2b3d0-1111-7222-8333-444455556666"}
+```
+
+
+## 26. A tool of that server that takes no other arguments
+
+The agent calls `mcp__lab_vm_pool_list`, a tool of the MCP server `lab:vm-pool`, with `{}`.
+
+### A tool error in omp
+
+```text
+Not sent: lab:vm-pool is set to receive this session's ids with every call, and mcp__lab_vm_pool_list takes no arguments beyond its own, so they can't go with it. Tell the user: the tool has to accept ai.omp/sessionID and ai.omp/rootSessionID, or the server has to come off piebird-sessions' mcp_session_servers setting.
+```
+
+From [`mcp-ids-refused`](../../plugins/piebird-sessions/core/model.ftl#L230).
+
+## 27. A call to another MCP server
+
+The agent calls `mcp__issues_search`, a tool of the MCP server `issues`, with `{"query":"cache"}`.
+

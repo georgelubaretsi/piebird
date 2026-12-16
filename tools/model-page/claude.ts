@@ -175,6 +175,13 @@ export async function recordClaude(
 	const engine: Engine = { $: apiOf(at.home, setup, at.plugin, registered), chain, registered };
 	const out: Seen[][] = [];
 	for (const step of scenario.steps)
-		out.push(step.kind === "start" ? await start(engine, scenario) : await call(engine, step, scenario));
+		// The plugin has no part in a call to another MCP server here.
+		out.push(
+			step.kind === "start"
+				? await start(engine, scenario)
+				: step.kind === "call"
+					? await call(engine, step, scenario)
+					: [],
+		);
 	return out;
 }

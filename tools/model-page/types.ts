@@ -8,7 +8,10 @@ export type Harness = "omp" | "claude" | "codex";
 
 export const HARNESSES: readonly Harness[] = ["omp", "claude", "codex"];
 
-/** One step of the session: its start, or a call of one of the plugin's tools. */
+/**
+ * One step of the session: its start, a call of one of the plugin's tools, or a call of another
+ * MCP server's tool, which the plugin's omp part may change or block on its way (omp's tool_call).
+ */
 export type Step =
 	| { readonly kind: "start"; readonly title: string }
 	| {
@@ -16,6 +19,16 @@ export type Step =
 			readonly title: string;
 			readonly tool: string;
 			readonly input: Readonly<Record<string, unknown>>;
+	  }
+	| {
+			readonly kind: "mcp";
+			readonly title: string;
+			/** omp's name for the server, and for the tool (`mcp__<server>_<tool>`). */
+			readonly server: string;
+			readonly tool: string;
+			readonly input: Readonly<Record<string, unknown>>;
+			/** The tool's input schema, as the server declares it. */
+			readonly schema: Readonly<Record<string, unknown>>;
 	  };
 
 /** What the model gets at a step, with the catalog messages it is made of. */

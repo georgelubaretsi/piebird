@@ -101,6 +101,13 @@ export async function recordProgram(
 	const parts = await partsOf(setup);
 	const out: Seen[][] = [];
 	for (const step of scenario.steps)
-		out.push(step.kind === "start" ? await start(parts, scenario, setup) : await call(parts, step, scenario));
+		// The plugin has no part in a call to another MCP server here.
+		out.push(
+			step.kind === "start"
+				? await start(parts, scenario, setup)
+				: step.kind === "call"
+					? await call(parts, step, scenario)
+					: [],
+		);
 	return out;
 }

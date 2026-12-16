@@ -24,6 +24,10 @@ async function journal(file: string, entries: unknown[], when: string): Promise<
 async function setup(home: string) {
 	const project = `${home}/shop-api`;
 	await mkdir(project, { recursive: true });
+	// The person's piebird settings name one MCP server, a plugin's, to receive the session's ids.
+	await mkdir(`${home}/.agents/piebird`, { recursive: true });
+	const settings = { "piebird-sessions": { mcp_session_servers: "lab:vm-pool" } };
+	await writeFile(`${home}/.agents/piebird/settings.json`, JSON.stringify(settings));
 	const omp = `${home}/.omp/agent/sessions/-shop-api`;
 	await journal(`${omp}/2026-10-11T09-00-00-000Z_${SAMPLE_ID}.jsonl`, sampleJournal(project), "2026-10-11T09:12:00Z");
 	const other = "01a2b3c4-9999-7aaa-8bbb-ccccdddd0000";
@@ -149,6 +153,30 @@ const STEPS: readonly Step[] = [
 		title: "An argument of the wrong kind",
 		tool: "session_read",
 		input: { session: SESSION, line: "ten" },
+	},
+	{
+		kind: "mcp",
+		title: "A call to the MCP server set to receive the session's ids",
+		server: "lab:vm-pool",
+		tool: "mcp__lab_vm_pool_create",
+		input: { image: "ubuntu-26.04", "ai.omp/rootSessionID": "made up by the model" },
+		schema: { type: "object", properties: { image: { type: "string" } }, required: ["image"] },
+	},
+	{
+		kind: "mcp",
+		title: "A tool of that server that takes no other arguments",
+		server: "lab:vm-pool",
+		tool: "mcp__lab_vm_pool_list",
+		input: {},
+		schema: { type: "object", properties: {}, additionalProperties: false },
+	},
+	{
+		kind: "mcp",
+		title: "A call to another MCP server",
+		server: "issues",
+		tool: "mcp__issues_search",
+		input: { query: "cache" },
+		schema: { type: "object", properties: { query: { type: "string" } } },
 	},
 ];
 

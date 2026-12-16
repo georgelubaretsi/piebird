@@ -37,12 +37,54 @@ Codex, ChatGPT and Claude on a Mac or a Windows PC: the piebird installer
   something: in omp, in the chat before the agent's first turn and after a fork or compaction,
   and for a subagent with the session it runs under; in Claude Code, in the conversation's
   context.
+- In omp, the session's ids on every call to the MCP servers you name
+  ([below](#session-ids-for-mcp-servers-omp)).
 
 It reads; it never changes a journal. Journals of hundreds of megabytes are read as they stream,
 never held whole.
 
 [What the model sees](../../docs/model/piebird-sessions.md): the tool's description, its answers
-and errors, and the session line, word for word, in each agent.
+and errors, the session line, and what becomes of a call to an MCP server you named, word for
+word, in each agent.
+
+## Session ids for MCP servers (omp)
+
+omp runs MCP servers in its daemon, one process for every session, so a server can't tell from a
+call which session made it. Name the servers that need to know in the `mcp_session_servers`
+setting, by omp's names for them, separated by commas (a plugin's server is `plugin:server`):
+
+    {"piebird-sessions": {"mcp_session_servers": "lab:vm-pool"}}
+
+in `~/.agents/piebird/settings.json`, or `omp plugin config piebird-sessions set
+mcp_session_servers lab:vm-pool`. Every call omp makes to their tools then carries two more
+arguments; other servers get nothing.
+
+| Argument | Value |
+| --- | --- |
+| `ai.omp/sessionID` | The calling session's id: a subagent's own. |
+| `ai.omp/rootSessionID` | The top-level session's id at the time of the call, for its subagents too; after `/new`, a fork or a resume, the new one. It is the `sessionId` omp's `agent://peers` shows for that omp, so an agent can find the session to message. |
+
+The names and meanings are the ones omp issue
+[#21927](https://github.com/can1357/oh-my-pi/issues/21927) proposes for a request's `_meta`; until
+omp sends them there, they travel as arguments. On the server's side:
+
+- Read `_meta` first, then `arguments`: once omp sends them in `_meta`, nothing changes.
+- Accept the two arguments without declaring them in the schema the model reads, and take them out
+  before anything that refuses unknown fields. omp drops arguments a tool's schema doesn't allow
+  (`additionalProperties: false`), so the plugin blocks a call to such a tool instead, and tells
+  the agent why.
+- They say who calls, not who may. The plugin always replaces what the model writes there, but
+  anything else that reaches the server can claim any id.
+
+A call is blocked, the agent told why, whenever the ids can't go with it: the tool's schema turns
+them away, the top-level session can't be found (a subagent with no journal of its own while one
+omp runs several top-level sessions, as ACP does), or adding them fails. Two limits:
+
+- omp runs a tool with the input the last extension to change it returned. Another extension that
+  changes a call to one of these servers after this one replaces the ids; you get a warning when
+  the tool starts, but the call goes on.
+- The arguments stay in the conversation: the session's journal, the tool's card in the chat, and
+  what the model reads in later turns.
 
 ## Agent-Session commit line
 

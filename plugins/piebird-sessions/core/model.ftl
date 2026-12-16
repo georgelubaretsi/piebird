@@ -222,3 +222,11 @@ error-bad-argument = { $name } takes { $kind ->
         [count] a whole number of 1 or more
        *[flag] true or false
     }
+
+## In omp, a call to an MCP server the person set to receive the session's ids, blocked because
+## they can't go with it.
+
+# The tool's schema takes no arguments beyond its own, and omp would drop the ids.
+mcp-ids-refused = Not sent: { $server } is set to receive this session's ids with every call, and { $tool } takes no arguments beyond its own, so they can't go with it. Tell the user: the tool has to accept ai.omp/sessionID and ai.omp/rootSessionID, or the server has to come off piebird-sessions' mcp_session_servers setting.
+mcp-ids-no-root = Not sent: { $server } is set to receive this session's ids with every call, and the top-level session's id can't be found here. Tell the user.
+mcp-ids-failed = Not sent: adding this session's ids to the call to { $server } failed: { $cause }. Tell the user.

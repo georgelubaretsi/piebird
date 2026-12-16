@@ -13,7 +13,7 @@
     "fmt:check": "oxfmt --check '**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css}' && golangci-lint fmt --diff ./... && uv run --locked ruff format --check",
     "typecheck": "tsc -p . && bun run --filter './plugins/*' typecheck && uv run --locked mypy",
     "test": "bun test ./tools ./kit ./installer && bun run --filter './plugins/*' test && go test -race ./... && uv run --locked pytest",
-    "audit": "bun audit --ignore GHSA-hp3w-g68c-fv3c && go tool govulncheck ./... && uv audit --locked --preview-features audit-command",
+    "audit": "bun audit && go tool govulncheck ./... && uv audit --locked --preview-features audit-command",
     "check": "bun tools/build.ts --check && bun tools/model-page.ts --check && bun run lint && bun run fmt:check && bun run typecheck && bun run test"
   },
   "dependencies": {
@@ -23,7 +23,7 @@
     "@fluent/bundle": "0.19.1",
     "@humanwhocodes/momoa": "3.3.13",
     "@napi-rs/canvas": "1.0.9",
-    "@oh-my-pi/pi-utils": "18.8.9",
+    "@oh-my-pi/pi-utils": "19.7.0",
     "@types/bun": "1.4.0",
     "ajv": "8.20.0",
     "keep-a-changelog": "3.2.0",
@@ -32,11 +32,6 @@
     "oxlint-tsgolint": "7.0.2003",
     "typescript": "5.9.3",
     "yaml": "2.9.1"
-  },
-  "overrides": {
-    "adm-zip": "0.6.1",
-    "sharp": "0.35.5",
-    "zod": "4.6.6"
   },
   "trustedDependencies": []
 }

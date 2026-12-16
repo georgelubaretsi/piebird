@@ -88,7 +88,9 @@ settings read from their settings files (no host passes the program settings of 
   tool's schema itself and answers ones that don't fit with `error-arguments`. A result
   is the outcome's text only, what the model reads in every shell: Codex shows a result's
   structured content instead of its text, so the tools declare no output schema. `afterCall`
-  hears each outcome with the call's `_meta` (Codex sends its session id there).
+  hears each outcome with the call's `_meta` (Codex puts its session id there, in
+  `x-codex-turn-metadata`: `session_id`, which a session's subagents share, and the calling
+  thread's `thread_id`).
 - `hook`: one Codex hook event on stdin, answered with `deny`, `addContext` or `allow`.
 - `call <operation>`: one operation, JSON input on stdin, `{"output": …}` or `{"error": {"id",
   "text"}}` on stdout: how plugins and scripts use each other's operations.

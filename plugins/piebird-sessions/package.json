@@ -14,14 +14,21 @@
     "typecheck": "tsc --noEmit && tsc -p com.anthropic.claudecode"
   },
   "devDependencies": {
-    "@oh-my-pi/pi-coding-agent": "18.8.9",
-    "@oh-my-pi/pi-utils": "18.8.9",
+    "@oh-my-pi/pi-coding-agent": "19.7.0",
+    "@oh-my-pi/pi-utils": "19.7.0",
     "@types/bun": "1.4.0",
     "typescript": "5.9.3"
   },
   "omp": {
     "extensions": [
       "./src/index.ts"
-    ]
+    ],
+    "settings": {
+      "mcp_session_servers": {
+        "type": "string",
+        "description": "In omp: the MCP servers whose tool calls carry the calling session's id and its top-level session's id, as the arguments ai.omp/sessionID and ai.omp/rootSessionID. Their names as omp configures them (a plugin's server is plugin:server), separated by commas; none by default. Empty (the default here): as your piebird settings files say (~/.agents/piebird/settings.json, and a project's .agents/piebird/settings.json), which every agent reads.",
+        "default": ""
+      }
+    }
   }
 }

@@ -1,6 +1,7 @@
 // The sessions plugin in omp: the session_read tool, its description pointing at omp's own archive
-// for searches across sessions, and a line before the agent's prompt, shown in the chat, that
-// names its own session.
+// for searches across sessions, a line before the agent's prompt, shown in the chat, that names
+// its own session, and the session's ids on calls to the MCP servers the person names
+// (src/mcp-session.ts).
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
@@ -15,26 +16,20 @@ import { bunIo } from "../kit/bun/io";
 import { joinText } from "../kit/core/model";
 import type { Operations } from "../kit/core/operations";
 import { registerOperations } from "../kit/omp/tools";
-
-/** Session folders inside session folders followed up at most, as omp does for its breadcrumbs. */
-const NESTING_LIMIT = 8;
+import { journalAbove } from "./journals";
+import { sessionIdsForMcp } from "./mcp-session";
 
 /**
  * The sessions to list from a session folder. A subagent's folder is the parent session's own
  * (beside `<folder>.jsonl`): the project's folder above it is listed, marking that session.
  */
 function listSourceOf(folder: string, current: string | undefined): ListSource {
-	let parent: string | undefined;
-	let project = folder;
-	for (let depth = 0; depth < NESTING_LIMIT && existsSync(`${project}.jsonl`); depth++) {
-		parent = `${project}.jsonl`;
-		project = dirname(project);
-	}
+	const { top, folder: project } = journalAbove(folder);
 	return {
 		kind: "folder",
 		folder: project,
 		...(current === undefined ? {} : { current }),
-		...(parent === undefined ? {} : { parent }),
+		...(top === undefined ? {} : { parent: top }),
 	};
 }
 
@@ -83,4 +78,6 @@ export default function sessions(pi: ExtensionAPI): void {
 		if (!isNewIn(line, manager.getBranch())) return undefined;
 		return { message: { customType: SELF_TYPE, content: line.text, display: true } };
 	});
+
+	sessionIdsForMcp(pi, io);
 }

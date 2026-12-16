@@ -12,6 +12,9 @@ change in a new month moves them into a section for the month they were last cha
 
 ### Added
 
+- The "what the model sees" pages can show a call of another MCP server's tool (a scenario step
+  of kind `mcp`) and what a plugin's omp part makes of it: the arguments it sends, or the error
+  it blocks the call with. `docs/model/piebird-sessions.md` shows its session ids on such calls.
 - Bench suite `threads` (`docs/bench.md`): does an agent under piebird-threads find and use the
   right thread for an ordinary request? An invoicing project (`demos/invoicing.ts`) keeps eight
   threads of different ages, one dormant and three waiting on the user; the tasks continue a

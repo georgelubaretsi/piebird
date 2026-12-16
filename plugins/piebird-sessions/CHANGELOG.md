@@ -9,6 +9,13 @@ and this plugin adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Added
 
+- In omp, every call to the tools of the MCP servers named in the new `mcp_session_servers`
+  setting carries the arguments `ai.omp/sessionID` (the calling session's id) and
+  `ai.omp/rootSessionID` (its top-level session's id at the time of the call), named as omp
+  issue #21927 proposes for `_meta`. Other servers get nothing. Whatever the model wrote there is
+  replaced; a call the ids can't go with (a tool whose schema turns them away, a top-level session
+  that can't be found) is blocked, telling the agent why; and another extension that changes the
+  ids afterwards gets you a warning. See the README.
 - `git/prepare-commit-msg.sh`: a git hook that adds `Agent-Session: omp:<session id>` to every
   commit made in an omp session, once per session (an amend in another session adds a second
   line); commits outside omp get nothing, and it never stops a commit. Turned on with two
