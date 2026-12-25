@@ -175,7 +175,7 @@ export async function recordClaude(
 	const engine: Engine = { $: apiOf(at.home, setup, at.plugin, registered), chain, registered };
 	const out: Seen[][] = [];
 	for (const step of scenario.steps)
-		// The plugin has no part in a call to another MCP server here.
+		// The plugin has no part in a call to another MCP server, or in omp's `wait`, here.
 		out.push(
 			step.kind === "start"
 				? await start(engine, scenario)

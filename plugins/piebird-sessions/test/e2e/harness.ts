@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Recorded } from "./recorder";
-import { parseAs } from "./json";
+import { parseAs } from "../../../../tools/e2e/json";
 
 export const SESSION_KEY = "ai.omp/sessionID";
 export const ROOT_KEY = "ai.omp/rootSessionID";

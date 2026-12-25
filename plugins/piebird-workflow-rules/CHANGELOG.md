@@ -9,6 +9,8 @@ and this plugin adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Added
 
+- In omp, a `wait` written beside other calls no longer keeps their results from the agent: once
+  they have finished and the `wait` has gone on for 20 seconds more, it ends, in subagents too.
 - In Claude Code, a mod (`com.anthropic.claudecode/`) puts the rules in a block of the
   conversation's context, at its start and after compaction or `/clear`: the always-applied ones
   for the main agent in full, the others by name and file, for the agent to read when one fits.

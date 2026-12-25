@@ -1,6 +1,7 @@
 // omp's side of a scripted session: the plugin's extension loaded with a stand-in for omp's
 // extension API; what it registers, what it adds before the agent's first turn, its tools'
-// answers, and what its tool_call handlers make of a call to another MCP server's tool.
+// answers, what its tool_call handlers make of a call to another MCP server's tool, and what it
+// sends when a call ends beside a running `wait`.
 import { dirname } from "node:path";
 import { describedTool } from "./tools";
 import type { Scenario, Seen, Setup, Step } from "./types";
@@ -31,6 +32,7 @@ function contextOf(setup: Setup) {
 		hasUI: false,
 		agent: { kind: "main" },
 		ui: { notify: () => undefined },
+		setTimeout,
 		sessionManager: {
 			getSessionDir: () => dirname(setup.sessions.omp.file),
 			getSessionFile: () => setup.sessions.omp.file,
@@ -55,6 +57,8 @@ type ToolCall = (
 	ctx: unknown,
 ) => Promise<ToolCallResult | undefined> | ToolCallResult | undefined;
 
+type StepEvent = (event: object, ctx: unknown) => unknown;
+
 /** A tool omp knows of, as getAllTools lists it: an MCP server's. */
 interface ToolInfo {
 	readonly name: string;
@@ -69,25 +73,40 @@ interface Loaded {
 	readonly toolCalls: ToolCall[];
 	/** The MCP tool the step being run calls. */
 	readonly mcpTools: ToolInfo[];
+	/** The handlers of the events around a step's calls, by event. */
+	readonly stepEvents: Map<string, StepEvent[]>;
+	/** Takes the next message the extension sends. */
+	onSent: (content: string) => void;
 }
 
-/** The extension loaded: the tools it registers and its session_start, before_agent_start and tool_call handlers. */
+/** The extension loaded: the tools it registers and its handlers of the events a session here has. */
 function load(extension: (pi: never, setup: Setup) => void, setup: Setup): Loaded {
-	const loaded: Loaded = { tools: new Map(), sessionStarts: [], starts: [], toolCalls: [], mcpTools: [] };
+	const loaded: Loaded = {
+		tools: new Map(),
+		sessionStarts: [],
+		starts: [],
+		toolCalls: [],
+		mcpTools: [],
+		stepEvents: new Map(),
+		onSent: () => undefined,
+	};
 	let active = ["read", "write", "web_search"];
 	const pi = {
 		setLabel: () => undefined,
 		registerTool: (tool: OmpTool) => void loaded.tools.set(tool.name, tool),
-		on: (event: string, handler: BeforeStart & SessionStart & ToolCall) => {
+		on: (event: string, handler: BeforeStart & SessionStart & ToolCall & StepEvent) => {
 			if (event === "before_agent_start") loaded.starts.push(handler);
 			if (event === "session_start") loaded.sessionStarts.push(handler);
 			if (event === "tool_call") loaded.toolCalls.push(handler);
+			if (event === "assistant_message" || event === "tool_execution_end")
+				loaded.stepEvents.set(event, [...(loaded.stepEvents.get(event) ?? []), handler]);
 		},
 		getActiveTools: () => [...active],
 		setActiveTools: async (names: string[]) => {
 			active = [...names];
 		},
 		getAllTools: () => [...loaded.mcpTools],
+		sendMessage: (message: { content: string }) => loaded.onSent(message.content),
 		logger: { warn: () => undefined },
 	};
 	// The extension's parameter is omp's ExtensionAPI; this stand-in has the part the shells use.
@@ -157,6 +176,27 @@ async function mcp(loaded: Loaded, step: Step & { kind: "mcp" }, scenario: Scena
 	return [{ kind: "text", label, text: JSON.stringify(value.input), ids }];
 }
 
+/** A call that ended beside a `wait` still running: the message the extension ends the `wait` with. */
+async function besideWait(
+	loaded: Loaded,
+	step: Step & { kind: "beside-wait" },
+	scenario: Scenario,
+	ctx: unknown,
+): Promise<Seen[]> {
+	const emit = async (type: string, event: object) => {
+		for (const handler of loaded.stepEvents.get(type) ?? []) await handler({ type, ...event }, ctx);
+	};
+	const calls = [step.tool, "wait"].map((name, i) => ({ type: "toolCall", id: `call-${i}`, name, arguments: {} }));
+	const { value: text, ids } = await scenario.traceMessages(async () => {
+		const sent = Promise.withResolvers<string>();
+		loaded.onSent = sent.resolve;
+		await emit("assistant_message", { message: { role: "assistant", content: calls } });
+		await emit("tool_execution_end", { toolCallId: "call-0", toolName: step.tool, result: {}, isError: false });
+		return sent.promise;
+	});
+	return [{ kind: "text", label: "a message after the step's results", text, ids }];
+}
+
 /** What omp gives the model at each step. */
 export async function recordOmp(
 	extension: (pi: never, setup: Setup) => void,
@@ -172,7 +212,9 @@ export async function recordOmp(
 				? await start(loaded, scenario, ctx, loadIds)
 				: step.kind === "call"
 					? await call(loaded.tools.get(step.tool), step, scenario, ctx)
-					: await mcp(loaded, step, scenario, ctx),
+					: step.kind === "mcp"
+						? await mcp(loaded, step, scenario, ctx)
+						: await besideWait(loaded, step, scenario, ctx),
 		);
 	}
 	return out;

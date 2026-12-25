@@ -12,6 +12,10 @@ change in a new month moves them into a section for the month they were last cha
 
 ### Added
 
+- `tools/e2e/`: what an end-to-end test of any plugin runs omp with: a scripted model, which can
+  make several calls at once, a throwaway profile and a driver of omp's RPC mode.
+- The "what the model sees" pages can show what a plugin's omp part sends when a call ends beside a
+  running `wait` (a scenario step of kind `beside-wait`).
 - The "what the model sees" pages can show a call of another MCP server's tool (a scenario step
   of kind `mcp`) and what a plugin's omp part makes of it: the arguments it sends, or the error
   it blocks the call with. `docs/model/piebird-sessions.md` shows its session ids on such calls.
@@ -58,6 +62,7 @@ change in a new month moves them into a section for the month they were last cha
 - pytest imports test files by their path (`--import-mode=importlib`), so each bench suite keeps
   its own `checks_test.py`.
 - README: piebird-threads keeps one folder per thread, its `thread.md` and `journal.md`.
+- README: in omp, piebird-workflow-rules also ends a `wait` that holds back other calls' results.
 
 ### Fixed
 

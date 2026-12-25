@@ -20,9 +20,9 @@ export class Rpc {
 	#waiters: Array<() => void> = [];
 	#next = 0;
 
-	constructor(profile: Profile, extensions: readonly string[]) {
-		const { bun, cli } = ompCommand();
-		const cmd = [bun, cli, "--mode", "rpc", "--model", "fake/scripted"];
+	/** Starts the omp pinned by the plugin in folder `plugin`, with `extensions` loaded. */
+	constructor(plugin: string, profile: Profile, extensions: readonly string[]) {
+		const cmd = [...ompCommand(plugin), "--mode", "rpc", "--model", "fake/scripted"];
 		for (const extension of extensions) cmd.push("-e", extension);
 		this.#proc = Bun.spawn(cmd, {
 			cwd: profile.project,

@@ -7,9 +7,11 @@
 // gets plain text.
 
 /** One tool call of a plan: a tool and its arguments, or a subagent with its own plan. */
-export type Step =
+export type Move =
 	| { readonly tool: string; readonly args: Readonly<Record<string, unknown>> }
 	| { readonly task: Plan };
+/** One answer of the model: a call, or several made together. */
+export type Step = Move | { readonly together: readonly Move[] };
 export type Plan = readonly Step[];
 
 import type { JsonObject } from "./json";
@@ -89,7 +91,7 @@ function taskArgs(plan: Plan, schema: JsonObject | undefined): JsonObject {
 }
 
 /** The tool call a step makes, its arguments completed against the tools the request offers. */
-function callOf(step: Step, tools: readonly ChatTool[]): { name: string; args: JsonObject } {
+function callOf(step: Move, tools: readonly ChatTool[]): { name: string; args: JsonObject } {
 	const schemaOf = (name: string) => tools.find(t => t.function?.name === name)?.function?.parameters;
 	if ("task" in step) return { name: "task", args: taskArgs(step.task, schemaOf("task")) };
 	return { name: step.tool, args: withRequired(step.args, schemaOf(step.tool)) };
@@ -112,10 +114,11 @@ function answer(request: ChatRequest): string {
 		const text = "<summary>E2E summary.</summary> Done.";
 		return chunk({ role: "assistant", content: text }, null) + chunk({}, "stop") + usage + "data: [DONE]\n\n";
 	}
-	const { name, args } = callOf(step, request.tools ?? []);
-	const id = `call_${++calls}`;
-	const call = { index: 0, id, type: "function", function: { name, arguments: JSON.stringify(args) } };
-	return chunk({ role: "assistant", tool_calls: [call] }, null) + chunk({}, "tool_calls") + usage + "data: [DONE]\n\n";
+	const tool_calls = ("together" in step ? step.together : [step]).map((move, index) => {
+		const { name, args } = callOf(move, request.tools ?? []);
+		return { index, id: `call_${++calls}`, type: "function", function: { name, arguments: JSON.stringify(args) } };
+	});
+	return chunk({ role: "assistant", tool_calls }, null) + chunk({}, "tool_calls") + usage + "data: [DONE]\n\n";
 }
 
 export interface FakeModel {

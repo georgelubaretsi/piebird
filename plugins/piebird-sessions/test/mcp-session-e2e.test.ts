@@ -7,10 +7,13 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { FakeModel, Plan } from "./e2e/fake-model";
-import type { Frame } from "./e2e/rpc";
-import type { Profile } from "./e2e/profile";
-import { planText, startFakeModel } from "./e2e/fake-model";
+import type { FakeModel, Plan } from "../../../tools/e2e/fake-model";
+import type { Frame } from "../../../tools/e2e/rpc";
+import type { RecorderProfile } from "./e2e/profile";
+import { planText, startFakeModel } from "../../../tools/e2e/fake-model";
+import { isRecord } from "../../../tools/e2e/json";
+import { ompCommand } from "../../../tools/e2e/profile";
+import { Rpc } from "../../../tools/e2e/rpc";
 import {
 	callWith,
 	idsOf,
@@ -21,9 +24,7 @@ import {
 	subagentIdWith,
 	untilRecorded,
 } from "./e2e/harness";
-import { isRecord } from "./e2e/json";
-import { EXTENSION, makeProfile, ompCommand, OTHER_EXTENSION } from "./e2e/profile";
-import { Rpc } from "./e2e/rpc";
+import { EXTENSION, makeRecorderProfile, OTHER_EXTENSION, PLUGIN } from "./e2e/profile";
 
 // Each step waits on omp turns, a subagent or a compaction; a step's own waits time out at 30 s.
 setDefaultTimeout(60_000);
@@ -55,16 +56,15 @@ describe.each([
 	["in-process", false],
 ])("MCP session ids, servers hosted %s", (_label, shared) => {
 	let model: FakeModel;
-	let profile: Profile;
+	let profile: RecorderProfile;
 	let rpc: Rpc;
 	let first: { sessionId: string; sessionFile: string };
 	const run = (plan: Plan) => rpc.prompt(planText(plan));
 
 	beforeAll(async () => {
-		ompCommand();
 		model = startFakeModel();
-		profile = makeProfile(model.baseUrl, shared);
-		rpc = new Rpc(profile, [EXTENSION, OTHER_EXTENSION]);
+		profile = makeRecorderProfile(model.baseUrl, shared);
+		rpc = new Rpc(PLUGIN, profile, [EXTENSION, OTHER_EXTENSION]);
 		await rpc.waitFor(f => f.type === "ready");
 		first = await rpc.state();
 	});
@@ -96,7 +96,7 @@ describe.each([
 	});
 
 	test("the servers ran where mcp.shared puts them: the pinned CLI's daemon, or the omp process", () => {
-		const { cli } = ompCommand();
+		const [, cli] = ompCommand(PLUGIN);
 		for (const call of recorded(profile.log)) {
 			if (shared) {
 				expect(call.ppid).not.toBe(rpc.pid);

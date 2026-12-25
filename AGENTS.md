@@ -21,7 +21,7 @@ for any user, with no project, client, host or person names and no personal path
   project's `.omp/threads.json` names) for omp and Claude Code, its rule and the `threads`
   skill.
 - `plugins/piebird-workflow-rules/`: rules and the `failure-classes` skill on how to work, the rules
-  in Claude Code through its mod.
+  in Claude Code through its mod, and in omp a hook that ends a `wait` holding back results.
 - `plugins/piebird-tern-ghostty-style/`: the look, a Tern plugin of style sheets in `so.stencil.tern/`.
 - A plugin with the `tern` host keeps its Tern plugin in `so.stencil.tern/` (the Agent Plugins
   extension directory for Tern's namespace) and needs the `omp` host: its omp part installs the
@@ -48,7 +48,8 @@ for any user, with no project, client, host or person names and no personal path
   `docs/model/`: what the model sees from each plugin, from its scripted session
   (`plugins/<name>/test/scenario.ts`) in each harness, run through its real shells
   (`tools/model-page/`), and `bench/`, which measures whether a model follows a plugin's rule:
-  a TypeScript runner and Python analysis ([Bench](docs/bench.md)).
+  a TypeScript runner and Python analysis ([Bench](docs/bench.md)), and `e2e/`, which runs omp with a
+  scripted model for the plugins' end-to-end tests.
 - `kit/`: code plugins share, with its tests, by shell: `core/` (pure), `bun/`, `omp/`, `claude/`,
   `program/` ([The kit](docs/kit.md)). A plugin can't import from outside its folder, so the build
   copies each part into `plugins/<name>/kit/` of the plugins with that shell (`src/`,

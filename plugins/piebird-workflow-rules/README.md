@@ -31,6 +31,12 @@ Claude on a Mac or a Windows PC: the piebird installer ([Install](../../README.m
 | `workspace-layout` | where repos, worktrees, upstream sources, data and program state go | listed, the main agent; it reads it when it applies |
 | `nix-copies-folder`, `worktree-beside-repo` | Nix given a folder instead of a git repo; a worktree inside a checkout | watched, every agent: a tool call that breaks one stops before it runs, and the agent gets the rule |
 
+In omp, a `wait` also stops holding back results: an agent often writes `wait` beside other calls,
+and omp hands it all their results together, when the `wait` ends. Once the others have finished
+and the `wait` has gone on for 20 seconds more, the plugin ends it, and the agent acts on what it
+has or waits again. A `wait` beside calls that only started something (a background job,
+subagents) or sent something goes on, unless one of them failed.
+
 Claude Code doesn't load rules from a plugin, so the plugin's mod puts them in a block of the
 conversation's context: the always-applied ones for the main agent in full, the others by name
 and file, the watched ones too (nothing stops a call there); the reviewer's rule stays out.

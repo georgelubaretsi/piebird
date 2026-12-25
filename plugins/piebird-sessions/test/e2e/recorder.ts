@@ -7,8 +7,8 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { appendFileSync } from "node:fs";
-import type { JsonObject } from "./json";
-import { isRecord } from "./json";
+import type { JsonObject } from "../../../../tools/e2e/json";
+import { isRecord } from "../../../../tools/e2e/json";
 
 type Schema = Record<string, unknown>;
 

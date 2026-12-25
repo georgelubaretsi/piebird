@@ -101,7 +101,7 @@ export async function recordProgram(
 	const parts = await partsOf(setup);
 	const out: Seen[][] = [];
 	for (const step of scenario.steps)
-		// The plugin has no part in a call to another MCP server here.
+		// The plugin has no part in a call to another MCP server, or in omp's `wait`, here.
 		out.push(
 			step.kind === "start"
 				? await start(parts, scenario, setup)
