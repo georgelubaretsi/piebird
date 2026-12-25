@@ -12,7 +12,7 @@ Don't edit it: change the catalog or the scenario.
 | Step | omp | Claude Code |
 | --- | --- | --- |
 | 1. The session starts | nothing | # Ask for decisions |
-| 2. A `wait` holds back another call's result | `wait` was ended: the calls you made beside it had… | nothing |
+| 2. A `wait` holds back another call's result | `wait` was ended: it was holding back the calls yo… | nothing |
 
 ## 1. The session starts
 
@@ -141,7 +141,7 @@ The agent calls `bash` and `wait` together; `bash` has ended, `wait` goes on.
 ### A message after the step's results in omp
 
 ```text
-`wait` was ended: the calls you made beside it had finished, and it was holding back their results, which are above. If they leave you nothing to do, call `wait` again, by itself.
+`wait` was ended: it was holding back the calls you made beside it. omp starts a call written after a `wait` only once that ends, and gives you the results of all together; they are above. If they leave you nothing to do, call `wait` again, by itself.
 ```
 
 From [`wait-ended`](../../plugins/piebird-workflow-rules/core/model.ftl#L9).

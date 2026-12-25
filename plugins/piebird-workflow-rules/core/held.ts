@@ -1,6 +1,6 @@
 // Whether a `wait` holds back results the agent could act on. omp gives the model a step's results
 // together, when the step's last call ends, so a `wait` beside other calls keeps theirs from the
-// agent until something ends the wait.
+// agent until something ends the wait. It also starts no call written after a `wait` before that.
 
 /** A call of a step, as the model wrote it. */
 export interface Call {
@@ -17,9 +17,8 @@ export interface End {
 
 /** A step with a `wait` beside other calls. */
 export interface Step {
-	readonly waits: ReadonlySet<string>;
-	/** The other calls still running, by id. */
-	readonly others: ReadonlyMap<string, string>;
+	/** The calls that haven't ended, in the order the model wrote them. */
+	readonly running: readonly Call[];
 	/** Whether one that ended has something for the agent. */
 	readonly news: boolean;
 }
@@ -38,24 +37,28 @@ function leftJob(result: unknown): boolean {
 	return record(details.async).state === "running" || (Array.isArray(jobs) && jobs.length > 0);
 }
 
+const isWait = (call: Call): boolean => call.name === "wait";
+
 /** The step `calls` make, or undefined when no `wait` in it can hold anything back. */
 export function stepOf(calls: readonly Call[]): Step | undefined {
-	const waits = new Set(calls.filter(call => call.name === "wait").map(call => call.id));
-	const others = new Map(calls.filter(call => call.name !== "wait").map(call => [call.id, call.name]));
-	return waits.size > 0 && others.size > 0 ? { waits, others, news: false } : undefined;
+	return calls.some(isWait) && !calls.every(isWait) ? { running: calls, news: false } : undefined;
 }
 
 /** The step once a call ended; one of no concern to it (a call inside another) changes nothing. */
 export function afterEnd(step: Step, end: End): Step {
-	if (step.waits.has(end.id)) return { ...step, waits: new Set([...step.waits].filter(id => id !== end.id)) };
-	const name = step.others.get(end.id);
-	if (name === undefined) return step;
-	const others = new Map([...step.others].filter(([id]) => id !== end.id));
-	const tells = end.isError || (!Object.hasOwn(ACKNOWLEDGE, name) && !leftJob(end.result));
-	return { ...step, others, news: step.news || tells };
+	const ended = step.running.find(call => call.id === end.id);
+	if (ended === undefined) return step;
+	const tells = end.isError || (!Object.hasOwn(ACKNOWLEDGE, ended.name) && !leftJob(end.result));
+	return { running: step.running.filter(call => call !== ended), news: step.news || (!isWait(ended) && tells) };
 }
 
-/** Whether only a `wait` still runs while a result for the agent is there. */
+/**
+ * Whether a `wait` holds something back: a call written after it, which omp starts only once the
+ * `wait` ends, or, when nothing but a `wait` still runs, a result for the agent.
+ */
 export function holds(step: Step): boolean {
-	return step.waits.size > 0 && step.others.size === 0 && step.news;
+	const first = step.running.findIndex(isWait);
+	if (first < 0) return false;
+	if (!step.running.slice(first).every(isWait)) return true;
+	return first === 0 && step.news;
 }

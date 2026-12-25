@@ -39,14 +39,15 @@ function resultText(frame: Frame): string {
 	return content.map(part => (isRecord(part) && typeof part.text === "string" ? part.text : "")).join("");
 }
 
-/** What each `wait` of the plan said, in order, and how many messages told the agent one was ended. */
-async function run(plan: Plan): Promise<{ waits: string[]; told: number }> {
+/** What each `wait` and each command of the plan said, in order, and how many messages told the agent one was ended. */
+async function run(plan: Plan): Promise<{ waits: string[]; ran: string[]; told: number }> {
 	const frames = await rpc.prompt(planText(plan));
 	const waits = frames.filter(f => f.type === "tool_execution_end" && f.toolName === "wait").map(resultText);
+	const ran = frames.filter(f => f.type === "tool_execution_end" && f.toolName === "bash").map(resultText);
 	const told = frames.filter(
 		f => f.type === "message_end" && isRecord(f.message) && f.message.content === text.text("wait-ended").text,
 	).length;
-	return { waits, told };
+	return { waits, ran, told };
 }
 
 test("a wait beside a finished call ends, the agent is told, and its next wait gets the job", async () => {
@@ -59,6 +60,21 @@ test("a wait beside a finished call ends, the agent is told, and its next wait g
 	expect(told).toBe(1);
 	expect(waits[0]).toContain("interrupted");
 	expect(waits[1]).toContain("Completed");
+});
+
+test("wherever the wait stands among the calls", async () => {
+	const found = bash("echo found");
+	const orders = [
+		[WAIT, found],
+		[found, WAIT, found],
+	];
+	for (const [n, together] of orders.entries()) {
+		const { waits, ran, told } = await run([jobUntil(`place${n}`), { together }, bash(`touch place${n}`), WAIT]);
+		expect(told).toBe(1);
+		expect(ran.filter(said => said.includes("found"))).toHaveLength(together.length - 1);
+		expect(waits[0]).toContain("interrupted");
+		expect(waits[1]).toContain("Completed");
+	}
 });
 
 test("a wait beside a failed call ends", async () => {

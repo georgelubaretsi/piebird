@@ -1,4 +1,4 @@
-// When a `wait` holds back results (core/held.ts), over every order in which a step's calls can end.
+// When a `wait` holds something back (core/held.ts), over every order in which a step's calls can end.
 import { describe, expect, test } from "bun:test";
 import { afterEnd, type Call, type End, holds, type Step, stepOf } from "../core/held";
 
@@ -45,6 +45,17 @@ test("in every order, a wait holds exactly from the last other end until its own
 		});
 		expect({ order, seen }).toEqual({ order, seen: expected });
 	}
+});
+
+test("a wait holds the calls written after it from the start until its own end, whatever they are", () => {
+	for (const name of ["bash", "read", "write", "task"]) {
+		const calls = step(call("a", "bash"), call("w", "wait"), call("b", name));
+		expect(holds(calls)).toBe(true);
+		expect(after(calls, [end("a", RUNNING), end("w"), end("b")])).toEqual([true, false, false]);
+	}
+	// The second `wait` holds nothing before the first has ended and what stands between them too.
+	const two = step(call("v", "wait"), call("b", "bash"), call("w", "wait"));
+	expect(after(two, [end("v"), end("b"), end("w")])).toEqual([false, true, false]);
 });
 
 describe("a result that leaves the agent nothing to act on is not held back", () => {
