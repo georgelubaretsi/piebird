@@ -12,6 +12,10 @@ change in a new month moves them into a section for the month they were last cha
 
 ### Added
 
+- The catalog has `piebird-mac-load`: in omp on a Mac, a record of when agents' programs overload it.
+- The "what the model sees" pages can show a message a plugin's omp part sends by itself.
+- Bench suite `overload`: whether a main agent told that its programs overload the Mac asks the
+  person and leaves its work whole (docs/bench.md).
 - `tools/e2e/`: what an end-to-end test of any plugin runs omp with: a scripted model, which can
   make several calls at once, a throwaway profile and a driver of omp's RPC mode.
 - The "what the model sees" pages can show what a plugin's omp part sends when a call ends beside a

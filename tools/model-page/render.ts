@@ -137,7 +137,9 @@ function stepSection(recording: Recording, step: Step, index: number): string {
 				? `The agent calls \`${step.tool}\`, a tool of the MCP server \`${step.server}\`, with \`${JSON.stringify(step.input)}\`.\n\n`
 				: step.kind === "beside-wait"
 					? `The agent calls \`${step.tool}\` and \`wait\` together; \`${step.tool}\` has ended, \`wait\` goes on.\n\n`
-					: "";
+					: step.kind === "sent"
+						? `${step.when}\n\n`
+						: "";
 	const blocks = groups(recording, index).map(group =>
 		group.items[0]?.seen.kind === "tool" ? toolBlock(recording, group) : textBlock(recording, group),
 	);

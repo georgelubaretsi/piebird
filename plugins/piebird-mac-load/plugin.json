@@ -1,0 +1,14 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "piebird-mac-load",
+	"version": "0.1.0",
+	"description": "Records when agents' programs overload your Mac: which program, from which session, how much and for how long",
+	"author": {
+		"name": "George Lubaretsi",
+		"email": "george@lubaretsi.com"
+	},
+	"homepage": "https://github.com/georgelubaretsi/piebird/tree/main/plugins/piebird-mac-load",
+	"repository": "https://github.com/georgelubaretsi/piebird",
+	"license": "MIT",
+	"keywords": ["omp", "macos", "performance"]
+}

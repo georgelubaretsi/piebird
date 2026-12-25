@@ -22,6 +22,7 @@ for any user, with no project, client, host or person names and no personal path
   skill.
 - `plugins/piebird-workflow-rules/`: rules and the `failure-classes` skill on how to work, the rules
   in Claude Code through its mod, and in omp a hook that ends a `wait` holding back results.
+- `plugins/piebird-mac-load/`: in omp on a Mac, the record of when agents' programs overload it.
 - `plugins/piebird-tern-ghostty-style/`: the look, a Tern plugin of style sheets in `so.stencil.tern/`.
 - A plugin with the `tern` host keeps its Tern plugin in `so.stencil.tern/` (the Agent Plugins
   extension directory for Tern's namespace) and needs the `omp` host: its omp part installs the

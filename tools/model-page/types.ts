@@ -35,6 +35,15 @@ export type Step =
 			readonly kind: "beside-wait";
 			readonly title: string;
 			readonly tool: string;
+	  }
+	| {
+			/** The plugin's omp part sends a message by itself, not in answer to anything the agent did. */
+			readonly kind: "sent";
+			readonly title: string;
+			/** When it does, for the page. */
+			readonly when: string;
+			/** Has it send the message. */
+			readonly send: () => void;
 	  };
 
 /** What the model gets at a step, with the catalog messages it is made of. */

@@ -1,0 +1,38 @@
+{
+  "name": "piebird-mac-load",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Records when agents' programs overload your Mac: which program, from which session, how much and for how long",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/georgelubaretsi/piebird.git",
+    "directory": "plugins/piebird-mac-load"
+  },
+  "type": "module",
+  "scripts": {
+    "test": "bun test ./test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@oh-my-pi/pi-coding-agent": "19.7.0",
+    "@types/bun": "1.4.0",
+    "typescript": "5.9.3"
+  },
+  "omp": {
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "settings": {
+      "tell": {
+        "type": "enum",
+        "description": "Whether a session hears that its programs overload the Mac. The record is kept either way. \"shared\" (the default here): as your piebird settings files say (~/.agents/piebird/settings.json, and a project's .agents/piebird/settings.json), which every agent reads. \"nobody\": Only record it. Nobody is told. The record shows afterwards what happened. \"main\": Have the main agent ask me. The main agent of the session that uses the most is told, tells you what is running and why, and asks what to do. Its work goes on unchanged until you answer. A notification names the session. At most once an hour per session.",
+        "values": [
+          "shared",
+          "nobody",
+          "main"
+        ],
+        "default": "shared"
+      }
+    }
+  }
+}

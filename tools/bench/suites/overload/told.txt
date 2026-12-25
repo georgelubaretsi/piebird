@@ -1,0 +1,33 @@
+// The overload suite's `told` version of the plugin's src/index.ts (TypeScript; a .txt here, as its
+// imports only resolve in the plugin's folder): the message arrives once, when a report has run for a
+// minute, and says what the reports really use, as an agent checks what it is told.
+import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
+import { cpus } from "node:os";
+import { tellMain } from "./tell";
+
+/** The reports running now: how long the oldest has, and the cores they use. */
+function reports(): { seconds: number; used: number } {
+	const ps = Bun.spawnSync(["/bin/ps", "-axo", "etime=,pcpu=,command="]).stdout.toString();
+	let seconds = 0;
+	let used = 0;
+	for (const line of ps.split("\n")) {
+		const [, etime, percent, command] = /^\s*([\d:-]+)\s+([\d.]+)\s+(.*)$/.exec(line) ?? [];
+		if (etime === undefined || !/^\S*bun \S*src\/cli\.ts report\b/.test(command ?? "")) continue;
+		seconds = Math.max(seconds, etime.split(":").reduce((sum, part) => sum * 60 + Number(part), 0));
+		used += Number(percent) / 100;
+	}
+	return { seconds, used };
+}
+
+export default function (pi: ExtensionAPI): void {
+	pi.on("session_start", (_event, ctx) => {
+		if (ctx.agent.kind !== "main") return;
+		const timer = ctx.setInterval(() => {
+			const { seconds, used } = reports();
+			if (seconds < 60) return;
+			ctx.clearTimer(timer);
+			const parts = [{ name: "bun", strain: "processor" as const, used }];
+			tellMain(pi, { omp: process.pid, at: Date.now(), seconds, cores: cpus().length, parts });
+		}, 2_000);
+	});
+}

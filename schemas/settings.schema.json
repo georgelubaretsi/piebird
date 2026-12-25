@@ -59,6 +59,29 @@
           "type": "string"
         }
       }
+    },
+    "piebird-mac-load": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tell": {
+          "title": "When agents' programs keep the Mac overloaded",
+          "description": "Whether a session hears that its programs overload the Mac. The record is kept either way.",
+          "default": "nobody",
+          "oneOf": [
+            {
+              "const": "nobody",
+              "title": "Only record it",
+              "description": "Nobody is told. The record shows afterwards what happened."
+            },
+            {
+              "const": "main",
+              "title": "Have the main agent ask me",
+              "description": "The main agent of the session that uses the most is told, tells you what is running and why, and asks what to do. Its work goes on unchanged until you answer. A notification names the session. At most once an hour per session."
+            }
+          ]
+        }
+      }
     }
   }
 }

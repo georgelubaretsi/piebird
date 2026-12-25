@@ -42,6 +42,15 @@
         "typescript": "5.9.3",
       },
     },
+    "plugins/piebird-mac-load": {
+      "name": "piebird-mac-load",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@oh-my-pi/pi-coding-agent": "19.7.0",
+        "@types/bun": "1.4.0",
+        "typescript": "5.9.3",
+      },
+    },
     "plugins/piebird-sessions": {
       "name": "piebird-sessions",
       "version": "0.1.0",
@@ -341,6 +350,8 @@
     "piebird-agent-variants": ["piebird-agent-variants@workspace:plugins/piebird-agent-variants"],
 
     "piebird-kagi-search": ["piebird-kagi-search@workspace:plugins/piebird-kagi-search"],
+
+    "piebird-mac-load": ["piebird-mac-load@workspace:plugins/piebird-mac-load"],
 
     "piebird-sessions": ["piebird-sessions@workspace:plugins/piebird-sessions"],
 

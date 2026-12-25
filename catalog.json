@@ -65,6 +65,13 @@
       ]
     },
     {
+      "name": "piebird-mac-load",
+      "category": "development",
+      "hosts": [
+        "omp"
+      ]
+    },
+    {
       "name": "piebird-tern-ghostty-style",
       "category": "appearance",
       "hosts": [

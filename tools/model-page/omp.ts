@@ -197,6 +197,17 @@ async function besideWait(
 	return [{ kind: "text", label: "a message after the step's results", text, ids }];
 }
 
+/** The message the extension sends by itself. */
+async function sentByItself(loaded: Loaded, step: Step & { kind: "sent" }, scenario: Scenario): Promise<Seen[]> {
+	const { value: text, ids } = await scenario.traceMessages(async () => {
+		const sent = Promise.withResolvers<string>();
+		loaded.onSent = sent.resolve;
+		step.send();
+		return sent.promise;
+	});
+	return [{ kind: "text", label: "a message, between two of the agent's steps", text, ids }];
+}
+
 /** What omp gives the model at each step. */
 export async function recordOmp(
 	extension: (pi: never, setup: Setup) => void,
@@ -214,7 +225,9 @@ export async function recordOmp(
 					? await call(loaded.tools.get(step.tool), step, scenario, ctx)
 					: step.kind === "mcp"
 						? await mcp(loaded, step, scenario, ctx)
-						: await besideWait(loaded, step, scenario, ctx),
+						: step.kind === "sent"
+							? await sentByItself(loaded, step, scenario)
+							: await besideWait(loaded, step, scenario, ctx),
 		);
 	}
 	return out;
