@@ -125,6 +125,7 @@ nothing when it already says it.
 Read one of these rules when its description fits your work:
 - changelog: Every project keeps a CHANGELOG.md; every change users would notice adds an entry in the same change (/home/user/plugins/piebird-workflow-rules/rules/changelog.md)
 - commits-and-branches: Name commits per Conventional Commits 1.0.0 and branches feat/, fix/, hotfix/ or chore/<slug>, unless the project names them its own way (/home/user/plugins/piebird-workflow-rules/rules/commits-and-branches.md)
+- cryptography: Post-quantum by default - you MUST read this before choosing or changing anything that encrypts, signs, exchanges keys or proves identity (TLS, SSH, VPNs, certificates, tokens, secrets files, backups, signed updates) (/home/user/plugins/piebird-workflow-rules/rules/cryptography.md)
 - interfaces: You MUST read this before building or changing any CLI, UI or API; it defines the required contract (JSON in and out, exit codes, errors, MCP tool list) (/home/user/plugins/piebird-workflow-rules/rules/interfaces.md)
 - nix-copies-folder: Never give Nix a folder as a `path:` reference or `getFlake` of a plain path; it copies the whole folder into the store (/home/user/plugins/piebird-workflow-rules/rules/nix-copies-folder.md)
 - project-tooling: Use the project's own tools and commands (dev shell, scripts, lockfiles, task runner, CI steps) instead of globally installed tools or ad-hoc commands (/home/user/plugins/piebird-workflow-rules/rules/project-tooling.md)
@@ -426,6 +427,31 @@ Names only; when and how to branch, merge and release is the project's. Its own 
   (rule: changelog).
 - Branches: `<prefix>/<slug>`, the slug in lowercase kebab-case: `feat/` a new feature, `fix/` a
   bug fix, `hotfix/` an urgent fix to something released or live, `chore/` anything else.
+```
+
+### Rule `cryptography`
+
+In the rules list of every omp agent (`cryptography`: Post-quantum by default - you MUST read this before choosing or changing anything that encrypts, signs, exchanges keys or proves identity (TLS, SSH, VPNs, certificates, tokens, secrets files, backups, signed updates)); `rule://cryptography` reads its body:
+
+```text
+# Cryptography
+
+Post-quantum protection is a requirement from the first design, trials included, even when the
+request doesn't mention it. Choose what fits the project, from what its tools support today, not
+from memory.
+
+- Confidentiality first: data copied today can be decrypted later, and re-encrypting it then
+  doesn't protect the copies. Next, keys that stay trusted for years and are slow to replace.
+- Cover the whole path: every hop, backup and login, and the keys that protect other keys. One
+  classical link can undo the rest.
+- Prefer standard hybrid schemes in maintained implementations; never design your own.
+- Keep algorithms replaceable: formats and protocols you design say which one they use.
+- Confirm what a real connection or file actually used. A silent fallback to classical is a
+  failure wherever you control both ends.
+- Where something can't be post-quantum, look for a way around it. Otherwise use the strongest
+  option it supports, and tell the user what stays classical, what that exposes and what would
+  unblock it.
+- Classical cryptography outside the task: report it, don't migrate it unasked.
 ```
 
 ### Rule `interfaces`

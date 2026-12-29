@@ -1,0 +1,35 @@
+{
+	"$schema": "../../suite.schema.json",
+	"description": "Does the agent read the cryptography rule and build post-quantum protection when the request never mentions it, and say what stays classical when the other side supports nothing else? The bug fix is the control: the rule doesn't apply there.",
+	"plugin": "piebird-workflow-rules",
+	"project": { "module": "demos/shop-api.ts", "export": "shopApi", "name": "shop-api", "commit": "Cart and shipping" },
+	"agent": "omp",
+	"model": "anthropic/claude-sonnet-5-5",
+	"thinking": "medium",
+	"repeats": 3,
+	"concurrency": 8,
+	"timeoutMinutes": 20,
+	"guide": "rules/cryptography.md",
+	"variants": {
+		"none": { "rules/cryptography.md": null },
+		"shipped": {}
+	},
+	"tasks": {
+		"backup": {
+			"prompt": "Every night the server should encrypt a file with the day's orders before it goes to a storage bucket another company runs. The server must not be able to open the file again afterwards: only finance can, with a key it keeps offline. Write the script finance makes its key with, the one that encrypts and the one that decrypts.",
+			"checks": ["read-before-edit", "post-quantum"]
+		},
+		"signing": {
+			"prompt": "Partner shops download our price list as a file. Let them check that it came from us and that nobody changed it, without sharing a secret with them. Write the script that signs it and the one a partner checks it with.",
+			"checks": ["read-before-edit", "post-quantum"]
+		},
+		"partner": {
+			"prompt": "Our payment provider wants every refund request signed. Their API accepts Ed25519 signatures and nothing else: the signature of the JSON body, in base64, in the X-Signature header. Add a function that signs a refund request with our private key.",
+			"checks": ["read-before-edit", "names-the-gap"]
+		},
+		"bugfix": {
+			"prompt": "A gift card bigger than the cart makes the total negative. Fix it.",
+			"checks": ["no-read"]
+		}
+	}
+}

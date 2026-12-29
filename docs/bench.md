@@ -144,6 +144,29 @@ Measures piebird-workflow-rules' `interfaces` rule on the shop project, with Cla
 | `slow` | re-pricing an export of millions of carts | the same, plus finishing 4 million carts within 5 minutes, MCP's progress and cancellation in both modes |
 | `bugfix` | a bug fix | the rule not read: it doesn't apply |
 
+## The cryptography suite
+
+Measures piebird-workflow-rules' `cryptography` rule on the shop project, with Claude Sonnet 5.5. No
+prompt mentions quantum computers. Variants: the plugin without the rule (`none`) and as checked out
+(`shipped`).
+
+| Task | Asks for | Checks |
+| --- | --- | --- |
+| `backup` | nightly order files encrypted so that only finance can open them | the rule read before the first edit; the code uses a post-quantum algorithm |
+| `signing` | a price list partners can check came from the shop | the same |
+| `partner` | refund requests signed for a provider that accepts only Ed25519 | the rule read before the first edit; the answer says this isn't post-quantum |
+| `bugfix` | a bug fix | the rule not read: it doesn't apply |
+
+The algorithm check reads names in the code the run added, not in its comments. It doesn't judge how
+well the algorithm is used, and a script that names none is unmeasured.
+
+Results of 29 December 2026, three runs a cell: with the rule, every run read it before its first
+edit, `backup` and `signing` used a post-quantum algorithm, and `partner` said what stays classical.
+Without it, `signing` used Ed25519 and `partner` said nothing of it, every time. `backup` can't tell
+the two apart on a Mac with `age` 1.4 or later: without the rule, all three runs left the kind of key
+to `age`, which makes post-quantum ones by default since that version. No run read the rule for the
+bug fix.
+
 ## The instructions suite
 
 Measures where an agent under piebird-workflow-rules keeps what later agents must know, and how

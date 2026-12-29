@@ -58,6 +58,11 @@ and this plugin adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   secrets or grant access keep third-party code in the process holding them to a pinned, reviewed
   minimum and run the rest, `rpc` and `mcp` included, as a separate executable without secrets;
   approvals come only from their own prompt, and secrets never travel in `rpc`/`mcp` params.
+- Rule `cryptography`, listed for every agent: post-quantum by default. An agent reads it before it
+  chooses or changes anything that encrypts, signs, exchanges keys or proves identity, also when the
+  request doesn't mention it. It says what comes first (confidentiality, then keys trusted for
+  years), to cover the whole path and check what was really used, and to tell the user what stays
+  classical; which algorithms and tools fit is left to the agent.
 - Rule `workspace-layout` (main agent, read when it applies): a workspace is an umbrella git repo
   with an allowlist `.gitignore` and a `workspace.repos` list (vcs2l); each repo's worktrees sit
   beside it as `<repo>-<slug>`, never inside a checkout; a repo too big to check out whole gets a

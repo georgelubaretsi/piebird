@@ -27,7 +27,7 @@ Claude on a Mac or a Windows PC: the piebird installer ([Install](../../README.m
 | `piebird-workflow-rules` | think before building, proportion, recurring corrections (and questioning the approach when they repeat), what later agents must know | in full, every agent |
 | `piebird-workflow-rules-main` | asking for decisions, messages that stand alone, advice on an answer | in full, the main agent |
 | `piebird-workflow-rules-reviewer` | what a reviewer reports | in full, the `reviewer` agent |
-| `project-tooling`, `changelog`, `commits-and-branches`, `interfaces` | the project's own tools; changelogs; commit and branch names; program interfaces | listed; the agent reads one when it applies |
+| `project-tooling`, `changelog`, `commits-and-branches`, `interfaces`, `cryptography` | the project's own tools; changelogs; commit and branch names; program interfaces; post-quantum by default | listed; the agent reads one when it applies |
 | `workspace-layout` | where repos, worktrees, upstream sources, data and program state go | listed, the main agent; it reads it when it applies |
 | `nix-copies-folder`, `worktree-beside-repo` | Nix given a folder instead of a git repo; a worktree inside a checkout | watched, every agent: a tool call that breaks one stops before it runs, and the agent gets the rule |
 

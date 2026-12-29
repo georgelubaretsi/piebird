@@ -16,6 +16,7 @@
 			"rules/piebird-workflow-rules.md": "owner/piebird-workflow-rules.md",
 			"rules/changelog.md": null,
 			"rules/commits-and-branches.md": null,
+			"rules/cryptography.md": null,
 			"rules/interfaces.md": null,
 			"rules/nix-copies-folder.md": null,
 			"rules/piebird-workflow-rules-main.md": null,

@@ -12,6 +12,9 @@ change in a new month moves them into a section for the month they were last cha
 
 ### Added
 
+- Bench suite `cryptography` (`docs/bench.md`): does an agent under piebird-workflow-rules protect
+  against quantum computers when the request doesn't mention them, and say so when the other side
+  supports only classical signatures?
 - The catalog has `piebird-mac-load`: in omp on a Mac, a record of when agents' programs overload it.
 - The "what the model sees" pages can show a message a plugin's omp part sends by itself.
 - Bench suite `overload`: whether a main agent told that its programs overload the Mac asks the
