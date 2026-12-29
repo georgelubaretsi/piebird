@@ -40,7 +40,7 @@ declare module "claude-code" {
 	}
 
 	/** `$`: what a hook calls on Claude Code. */
-	export interface Api {
+	export interface EngineInterface {
 		readonly fs: {
 			read(path: string): Promise<string>;
 			exists(path: string): Promise<boolean>;
@@ -121,7 +121,7 @@ declare module "claude-code" {
 	}
 
 	export type Hook<K extends keyof Events> = (
-		$: Api,
+		$: EngineInterface,
 		e: Events[K]["input"],
 		next: (e: Events[K]["input"]) => Promise<Events[K]["result"]>,
 	) => Events[K]["result"] | Promise<Events[K]["result"]>;

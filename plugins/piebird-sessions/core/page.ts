@@ -81,17 +81,25 @@ async function collect(journal: Journal, params: ReadParams, flags: Flags): Prom
 	return found;
 }
 
+/** The item at `index`, which the caller knows is there. */
+function at<T>(items: readonly T[], index: number): T {
+	const item = items[index];
+	if (item === undefined) throw new RangeError(`no item ${index} of ${items.length}`);
+	return item;
+}
+
 // Grows the page outward from the line, one entry a side at a time, until the cap.
 function pageRange(blocks: string[], pivot: number): { low: number; high: number } {
 	let [low, high] = [pivot, pivot];
-	let size = blocks[pivot].length;
-	const fits = (index: number) => index >= 0 && index < blocks.length && size + 2 + blocks[index].length <= PAGE_CAP;
+	let size = at(blocks, pivot).length;
+	const fits = (index: number) =>
+		index >= 0 && index < blocks.length && size + 2 + at(blocks, index).length <= PAGE_CAP;
 	let [earlier, later] = [true, true];
 	while (earlier || later) {
 		earlier &&= fits(low - 1);
-		if (earlier) size += 2 + blocks[--low].length;
+		if (earlier) size += 2 + at(blocks, --low).length;
 		later &&= fits(high + 1);
-		if (later) size += 2 + blocks[++high].length;
+		if (later) size += 2 + at(blocks, ++high).length;
 	}
 	return { low, high };
 }
@@ -109,8 +117,8 @@ function leftOut({ entries, low, high }: Page): ModelText | undefined {
 	if (low === 0 && high === end) return undefined;
 	const span = (from: number, to: number) => ({
 		count: to - from + 1,
-		first: entries[from].line,
-		last: entries[to].line,
+		first: at(entries, from).line,
+		last: at(entries, to).line,
 	});
 	const spans = [
 		...(low > 0 ? [model.text("page-span-earlier", span(0, low - 1))] : []),
@@ -121,7 +129,7 @@ function leftOut({ entries, low, high }: Page): ModelText | undefined {
 
 // The call for the entries before the page; undefined at the start of the session.
 function earlierCall(page: Page, params: ReadParams): Call | undefined {
-	const first = page.entries[page.low].line;
+	const first = at(page.entries, page.low).line;
 	const [wantBefore, wantAfter] = [params.before ?? 0, params.after ?? 0];
 	const fullBefore = wantBefore === 0 ? first > 1 : page.found.before.length === wantBefore;
 	const more = page.low > 0 || ((params.line !== undefined || fromEnd(params)) && fullBefore);
@@ -132,7 +140,7 @@ function earlierCall(page: Page, params: ReadParams): Call | undefined {
 function laterCall(page: Page, params: ReadParams): Call | undefined {
 	const more = page.high < page.entries.length - 1 || !page.found.reachedEnd;
 	const after = params.after ?? params.before ?? PAGE;
-	return more ? callOf(params, { line: page.entries[page.high].line, after }) : undefined;
+	return more ? callOf(params, { line: at(page.entries, page.high).line, after }) : undefined;
 }
 
 function navigation(earlier: Call | undefined, later: Call | undefined, length: number): ModelText {
@@ -178,10 +186,11 @@ export async function pageEntries(journal: Journal, params: ReadParams, heading:
 		pivot,
 	);
 	const page: Page = { entries, low, high, found };
+	const [first, last] = [at(entries, low).line, at(entries, high).line];
 	const shown = joinText(blocks.slice(low, high + 1), raw ? "line" : "paragraph");
 	const range = model.text("page-lines", {
-		first: entries[low].line,
-		last: entries[high].line,
+		first,
+		last,
 		count: high - low + 1,
 	});
 	const cap = leftOut(page);
@@ -201,8 +210,8 @@ export async function pageEntries(journal: Journal, params: ReadParams, heading:
 		data: {
 			...pageRecord(journal, params),
 			entries: records,
-			first: entries[low].line,
-			last: entries[high].line,
+			first,
+			last,
 			earlier: earlier ?? null,
 			later: later ?? null,
 		},

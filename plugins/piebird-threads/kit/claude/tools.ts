@@ -42,13 +42,16 @@ export function toolSpecs(operations: Operations): ToolSpec[] {
 	}));
 }
 
+/** A plugin's tool as the model and `tool.call` hooks name it. */
+export type ToolName = `mcp__${string}__${string}`;
+
 /** The name the model and `tool.call` hooks see for the plugin's tool `name`. */
-export function toolName(plugin: string, name: string): string {
+export function toolName(plugin: string, name: string): ToolName {
 	return `mcp__${plugin}__${name}`;
 }
 
 /** Every tool's full name, for the `tool.call` hook's matcher. */
-export function toolNames(plugin: string, operations: Operations): string[] {
+export function toolNames(plugin: string, operations: Operations): ToolName[] {
 	return operations.tools.map(({ tool }) => toolName(plugin, tool.name));
 }
 
@@ -79,8 +82,9 @@ export async function dispatch(
 	const op = operations.tools.find(o => o.tool.name === name);
 	if (op === undefined) return undefined;
 	try {
-		if (!Object.hasOwn(handlers, op.id)) throw new Error(`no handler for operation ${op.id}`);
-		return callResult(await handlers[op.id](withoutNulls(input)));
+		const handler = Object.hasOwn(handlers, op.id) ? handlers[op.id] : undefined;
+		if (handler === undefined) throw new Error(`no handler for operation ${op.id}`);
+		return callResult(await handler(withoutNulls(input)));
 	} catch (error) {
 		return { deny: crashText(operations, error).text };
 	}

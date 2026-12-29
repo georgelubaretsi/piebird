@@ -3,7 +3,7 @@
 // (rules/piebird-threads.md, which points the agent to the threads skill) and the card on the
 // project's threads (core/update.ts). Claude Code computes the block at the start of a
 // conversation and again after compaction or /clear.
-import type { Api, Register } from "claude-code";
+import type { EngineInterface, Register } from "claude-code";
 import type { Io, Place } from "../../kit/core/io";
 import { contextBlock } from "../../kit/claude/context";
 import { FS_READ_LIMIT, printerOf, stdoutPieces } from "../../kit/claude/pieces";
@@ -15,7 +15,7 @@ import { threadsHandlers } from "../../core/tools";
 import { ruleText, threadsUpdate } from "../../core/update";
 
 /** Core's file reads, folder listings and program runs, made of this session's `$`. */
-function ioOf($: Api): Io {
+function ioOf($: EngineInterface): Io {
 	return {
 		async readText(path) {
 			try {
@@ -56,7 +56,7 @@ function ioOf($: Api): Io {
 }
 
 /** The person's home, the session's project root (it follows /cd), and the plugin's folder. */
-async function placeOf($: Api): Promise<Place> {
+async function placeOf($: EngineInterface): Promise<Place> {
 	const home = (await $.env.get("HOME")) ?? (await $.env.get("USERPROFILE"));
 	if (home === undefined) throw new Error("neither HOME nor USERPROFILE is set");
 	return { home, project: await $.session.root(), plugin: $.plugin.root };

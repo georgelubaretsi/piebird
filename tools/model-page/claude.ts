@@ -1,7 +1,14 @@
 // Claude Code's side of a scripted session: the plugin's mod registered with a stand-in for Claude
 // Code's engine, whose `$` works on the real files of the scenario's home; the tools it registers,
 // the context blocks it adds, and what its tool.call hook answers.
-import type { Api, HookStream, ProcessSpawnChunk, ProcessSpawnResult, Register, ToolSpec } from "claude-code";
+import type {
+	EngineInterface,
+	HookStream,
+	ProcessSpawnChunk,
+	ProcessSpawnResult,
+	Register,
+	ToolSpec,
+} from "claude-code";
 import { existsSync } from "node:fs";
 import { lstat, readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
@@ -12,7 +19,7 @@ type Next = (e: unknown) => Promise<unknown>;
 
 /** The stand-in engine: `$`, the hooks the mod registered by event, and the tools it registered. */
 interface Engine {
-	readonly $: Api;
+	readonly $: EngineInterface;
 	readonly chain: Map<string, Function[]>;
 	readonly registered: ToolSpec[];
 }
@@ -56,7 +63,7 @@ function kindOf(entry: { isFile(): boolean; isDirectory(): boolean }): "file" | 
 }
 
 /** `$` for the scenario's session: its home, project and id, the plugin's folder, real files. */
-function apiOf(home: string, setup: Setup, plugin: string, registered: ToolSpec[]): Api {
+function apiOf(home: string, setup: Setup, plugin: string, registered: ToolSpec[]): EngineInterface {
 	return {
 		fs: {
 			read: path => readFile(path, "utf8"),

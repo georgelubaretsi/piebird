@@ -85,7 +85,7 @@ export class Catalog<M extends Record<string, Variables | undefined>> {
 	}
 
 	#format(id: string, variables: Variables | undefined): ModelText {
-		const [name, attribute] = id.split(".", 2);
+		const [name = id, attribute] = id.split(".", 2);
 		const message = this.#bundle.getMessage(name);
 		if (!message) throw new Error(`no message ${name} in the catalog`);
 		const pattern = attribute === undefined ? message.value : message.attributes[attribute];

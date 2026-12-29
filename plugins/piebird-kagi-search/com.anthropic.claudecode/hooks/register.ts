@@ -4,7 +4,7 @@
 // on what to use instead; it also runs while the vault isn't there. The model's instructions about
 // searching are a block in its context. A hook that fails is skipped, so a broken mod lets
 // WebSearch run.
-import type { Api, Register } from "claude-code";
+import type { EngineInterface, Register } from "claude-code";
 import type { Io, Place } from "../../kit/core/io";
 import type { Search } from "../../core/search";
 import { contextBlock } from "../../kit/claude/context";
@@ -25,7 +25,7 @@ let kagiFailed = false;
 let search: Promise<Search> | undefined;
 
 /** Core's file reads, folder listings and program runs, made of this session's `$`. */
-function ioOf($: Api): Io {
+function ioOf($: EngineInterface): Io {
 	return {
 		async readText(path) {
 			try {
@@ -66,13 +66,13 @@ function ioOf($: Api): Io {
 }
 
 /** The person's home, the session's project root (it follows /cd), and the plugin's folder. */
-async function placeOf($: Api): Promise<Place> {
+async function placeOf($: EngineInterface): Promise<Place> {
 	const home = (await $.env.get("HOME")) ?? (await $.env.get("USERPROFILE"));
 	if (home === undefined) throw new Error("neither HOME nor USERPROFILE is set");
 	return { home, project: await $.session.root(), plugin: $.plugin.root };
 }
 
-async function vaultOf($: Api): Promise<string> {
+async function vaultOf($: EngineInterface): Promise<string> {
 	return vaultPath($.plugin.root, VAULT, (await $.env.get("OS")) === "Windows_NT");
 }
 
@@ -80,7 +80,7 @@ async function vaultOf($: Api): Promise<string> {
  * The setting, given Claude Code's own choice (read from the person's settings only, never a
  * project's); "offered" when it can't be read, so nothing is held back.
  */
-function setting($: Api, choice: unknown): Promise<Search> {
+function setting($: EngineInterface, choice: unknown): Promise<Search> {
 	search ??= placeOf($)
 		.then(place => readSearch(ioOf($), place, { person: choice }))
 		.catch((): Search => "offered");
@@ -88,7 +88,7 @@ function setting($: Api, choice: unknown): Promise<Search> {
 }
 
 /** Whether Kagi can't be used here: a call failed, or the plugin has no vault built. */
-async function kagiOut($: Api): Promise<boolean> {
+async function kagiOut($: EngineInterface): Promise<boolean> {
 	return kagiFailed || !(await $.fs.exists(await vaultOf($)));
 }
 

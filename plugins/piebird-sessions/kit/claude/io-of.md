@@ -8,7 +8,7 @@ copies kit/ to `<plugin>/kit/`, so the imports are `../../kit/...` from `hooks/`
 
 ```ts
 /** Core's file reads, folder listings and program runs, made of this session's `$`. */
-function ioOf($: Api): Io {
+function ioOf($: EngineInterface): Io {
 	return {
 		async readText(path) {
 			try {
@@ -49,7 +49,7 @@ function ioOf($: Api): Io {
 }
 
 /** The person's home, the session's project root (it follows /cd), and the plugin's folder. */
-async function placeOf($: Api): Promise<Place> {
+async function placeOf($: EngineInterface): Promise<Place> {
 	const home = (await $.env.get("HOME")) ?? (await $.env.get("USERPROFILE"));
 	if (home === undefined) throw new Error("neither HOME nor USERPROFILE is set");
 	return { home, project: await $.session.root(), plugin: $.plugin.root };
@@ -76,10 +76,10 @@ running after <n>ms`). The namespace is documented as CLI only.
   `type` on Windows) through `$.process.spawn`, which hands the output over in pieces as it
   comes, with no limit, and stops the program when the loop leaves early.
 
-`Api` is `$`'s type in [`claude-code.d.ts`](claude-code.d.ts), the part of Claude Code's mod API the
-kit and the hooks modules use, declared from its documentation. Claude Code's own declarations,
-written into `.claude-plugin/types/` when a mod loads with `--plugin-dir`, are the reference; the
-snippet typechecks against both.
+`EngineInterface` is `$`'s type in [`claude-code.d.ts`](claude-code.d.ts), the part of Claude
+Code's mod API the kit and the hooks modules use, declared from its documentation. Claude Code's
+own declarations, written into `.claude-plugin/types/` when a mod loads with `--plugin-dir`, are
+the reference; the snippet typechecks against both.
 
 ## A hooks module that serves core's operations
 
@@ -90,7 +90,7 @@ plugin's folder: given `com.anthropic.claudecode`, Claude Code takes that as the
 and refuses the imports of `kit/` and `core/` as outside it.
 
 ```ts
-import type { Api, Register } from "claude-code";
+import type { EngineInterface, Register } from "claude-code";
 import type { Io, Place } from "../../kit/core/io";
 import { contextBlock } from "../../kit/claude/context";
 import { FS_READ_LIMIT, printerOf, stdoutPieces } from "../../kit/claude/pieces";

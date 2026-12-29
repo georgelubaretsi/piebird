@@ -129,8 +129,9 @@ function sessionRecord(journal: Journal, found: Head, marks: Marks): SessionReco
 /** The list's line for a session; the agent and project only in a list of every agent's. */
 function itemText(record: SessionRecord, home: string): ModelText {
 	const { title, prompt, agent, project } = record;
+	const first = model.text("list-item", { id: record.id, started: record.started ?? "" });
 	const parts = [
-		model.text("list-item", { id: record.id, started: record.started ?? "" }),
+		first,
 		...(record.current ? [model.text("list-this")] : []),
 		...(record.parent ? [model.text("list-parent")] : []),
 		...(agent ? [model.text("list-agent", { agent })] : []),
@@ -138,7 +139,7 @@ function itemText(record: SessionRecord, home: string): ModelText {
 		...(title ? [model.text("list-title", { title })] : []),
 		...(prompt ? [model.text("list-prompt", { prompt })] : []),
 	];
-	return joinItems(parts, "join-dot") ?? parts[0];
+	return joinItems(parts, "join-dot") ?? first;
 }
 
 /** A session as a list shows it, and its record. */

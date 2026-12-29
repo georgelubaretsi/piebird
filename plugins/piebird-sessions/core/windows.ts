@@ -70,8 +70,9 @@ export class Windows {
 	/** A match with the entries before it: a window of its own, or more of the last one. */
 	#open(match: Placed): void {
 		const lead = [...this.#ring, match];
+		const first = this.#ring[0] ?? match;
 		this.#ring = [];
-		if (lead[0].ordinal !== this.#lastShown + 1) this.#windows.push([]);
+		if (first.ordinal !== this.#lastShown + 1) this.#windows.push([]);
 		for (const placed of lead) {
 			if (this.#show(placed)) continue;
 			this.#next = match.entry.line;
@@ -88,8 +89,10 @@ export class Windows {
 			this.#full = true;
 			return false;
 		}
-		if (this.#windows.length === 0) this.#windows.push([]);
-		this.#windows[this.#windows.length - 1].push({ ...placed, block });
+		const shown = { ...placed, block };
+		const window = this.#windows.at(-1);
+		if (window === undefined) this.#windows.push([shown]);
+		else window.push(shown);
 		this.#size += size;
 		this.#lastShown = placed.ordinal;
 		return true;

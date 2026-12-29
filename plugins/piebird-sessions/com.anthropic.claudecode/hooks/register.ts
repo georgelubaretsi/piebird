@@ -1,7 +1,7 @@
 // piebird-sessions's Claude Code part, a mod: the session_read tool, and a block in the
 // conversation's context that names this session and its journal, for the agent to read or cite.
 // Claude Code keeps a session's journal as <id>.jsonl in its project's folder under projects/.
-import type { Api, Register } from "claude-code";
+import type { EngineInterface, Register } from "claude-code";
 import type { Io, Place } from "../../kit/core/io";
 import { contextBlock } from "../../kit/claude/context";
 import { FS_READ_LIMIT, printerOf, stdoutPieces } from "../../kit/claude/pieces";
@@ -14,7 +14,7 @@ import { selfLine } from "../../core/self";
 const PLUGIN = "piebird-sessions";
 
 /** Core's file reads, folder listings and program runs, made of this session's `$`. */
-function ioOf($: Api): Io {
+function ioOf($: EngineInterface): Io {
 	return {
 		async readText(path) {
 			try {
@@ -55,7 +55,7 @@ function ioOf($: Api): Io {
 }
 
 /** The person's home, the session's project root (it follows /cd), and the plugin's folder. */
-async function placeOf($: Api): Promise<Place> {
+async function placeOf($: EngineInterface): Promise<Place> {
 	const home = (await $.env.get("HOME")) ?? (await $.env.get("USERPROFILE"));
 	if (home === undefined) throw new Error("neither HOME nor USERPROFILE is set");
 	return { home, project: await $.session.root(), plugin: $.plugin.root };
@@ -63,7 +63,7 @@ async function placeOf($: Api): Promise<Place> {
 
 /** Where every agent keeps its journals, and this session's journal with the folder it's in. */
 async function sessionOf(
-	$: Api,
+	$: EngineInterface,
 	io: Io,
 	home: string,
 ): Promise<{ roots: Roots; folder: string; id: string; file: string }> {

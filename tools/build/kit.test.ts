@@ -91,7 +91,7 @@ describe("kit", () => {
 });
 
 describe("a mod's ioOf", () => {
-	const BLOCK = "function ioOf($: Api): Io {\n\treturn { readText: path => $.fs.read(path) };\n}\n";
+	const BLOCK = "function ioOf($: EngineInterface): Io {\n\treturn { readText: path => $.fs.read(path) };\n}\n";
 	const MODULE = "plugins/demo/com.anthropic.claudecode/hooks/register.ts";
 
 	async function snippetProblems(register: string): Promise<string[]> {

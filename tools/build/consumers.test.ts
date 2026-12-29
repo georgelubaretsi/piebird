@@ -12,6 +12,12 @@ import { TERN_DIR } from "./tern";
 const MACOS_TERN = "/Applications/Tern.app/Contents/MacOS/tern";
 const TERN = Bun.which("tern") ?? (existsSync(MACOS_TERN) ? MACOS_TERN : undefined);
 
+const PLUGINS = join(import.meta.dir, "../../plugins");
+/** The plugins that ship a Claude Code mod. */
+const MODS = [...new Bun.Glob("*/com.anthropic.claudecode/hooks/hooks.json").scanSync(PLUGINS)]
+	.map(path => path.slice(0, path.indexOf("/")))
+	.toSorted();
+
 afterEach(cleanup);
 
 /** `v` as a JSON object; throws otherwise. */
@@ -40,6 +46,23 @@ async function runIsolated(
 		proc.exited,
 	]);
 	return { code, stdout, stderr };
+}
+
+/** What `claude plugin validate --strict` says of the plugin or marketplace at `target`. */
+async function claudeValidate(
+	target: string,
+	state: string,
+): Promise<{ code: number; success: unknown; findings: unknown[]; notes: unknown[] }> {
+	const env = { CLAUDE_CONFIG_DIR: join(state, "claude") };
+	const r = await runIsolated(["claude", "plugin", "validate", "--strict", "--json", target], state, env);
+	const report = object(JSON.parse(r.stdout));
+	const parts = [report.manifest, ...(Array.isArray(report.contents) ? report.contents : [])].map(object);
+	return {
+		code: r.code,
+		success: report.success,
+		findings: parts.flatMap(part => [part.errors, part.warnings].flat()),
+		notes: parts.flatMap(part => (Array.isArray(part.notes) ? part.notes : [])),
+	};
 }
 
 /**
@@ -73,7 +96,7 @@ async function consumerTree(): Promise<{ root: string; state: string }> {
 	await put(
 		root,
 		"plugins/demo/com.anthropic.claudecode/hooks/register.ts",
-		"export function register(on) {\n\ton('session.start', async ($, e, next) => next(e))\n}\n",
+		'import type { Register } from "claude-code";\n\nexport const register: Register = on => {\n\ton("session.start", async ($, e, next) => next(e));\n};\n',
 	);
 	await put(root, "catalog.json", {
 		...CATALOG,
@@ -138,24 +161,25 @@ describe("generated catalogs in their consumers (skipped when the CLI is missing
 		"claude plugin validate --strict passes the marketplace, the plugin, its .mcp.json and its mod",
 		async () => {
 			const { root, state } = await consumerTree();
-			const env = { CLAUDE_CONFIG_DIR: join(state, "claude") };
 			for (const target of [root, join(root, "plugins/demo")]) {
-				const r = await runIsolated(["claude", "plugin", "validate", "--strict", "--json", target], state, env);
-				const report = object(JSON.parse(r.stdout));
-				const parts = [report.manifest, ...(Array.isArray(report.contents) ? report.contents : [])].map(object);
-				const findings = parts.flatMap(part => [part.errors, part.warnings].flat());
-				expect({ target, code: r.code, success: report.success, findings }).toEqual({
-					target,
-					code: 0,
-					success: true,
-					findings: [],
-				});
-				if (target === root) continue;
+				const { notes, ...verdict } = await claudeValidate(target, state);
+				expect({ target, ...verdict }).toEqual({ target, code: 0, success: true, findings: [] });
 				// The hooks file the generated manifest names, read with its module.
-				expect(parts.flatMap(part => (Array.isArray(part.notes) ? part.notes : []))).toContain(
-					"./register.ts hooks: session.start",
-				);
+				if (target !== root) expect(notes).toContain("./register.ts hooks: session.start");
 			}
+		},
+		60_000,
+	);
+
+	// Claude Code type-checks a mod, and what it imports, against its own declarations: kit/claude/claude-code.d.ts
+	// only stands in for them.
+	test.skipIf(!Bun.which("claude")).each(MODS)(
+		"claude plugin validate --strict passes %s as shipped",
+		async plugin => {
+			const state = await mkdtemp(join(tmpdir(), "piebird-consumer-"));
+			track(state);
+			const { code, success, findings } = await claudeValidate(join(PLUGINS, plugin), state);
+			expect({ code, success, findings }).toEqual({ code: 0, success: true, findings: [] });
 		},
 		60_000,
 	);
@@ -200,7 +224,12 @@ describe("generated catalogs in their consumers (skipped when the CLI is missing
 			const state = await mkdtemp(join(tmpdir(), "piebird-consumer-"));
 			track(state);
 			await mkdir(join(state, "home"));
+			const project = await realpath(state);
 			const env = { CLAUDE_CONFIG_DIR: join(state, "claude") };
+			// Claude Code starts a plugin's servers only in a folder the person trusts.
+			await put(env.CLAUDE_CONFIG_DIR, ".claude.json", {
+				projects: { [project]: { hasTrustDialogAccepted: true } },
+			});
 			for (const cmd of [
 				["claude", "plugin", "marketplace", "add", root],
 				["claude", "plugin", "install", "demo@demo-market"],
@@ -213,7 +242,6 @@ describe("generated catalogs in their consumers (skipped when the CLI is missing
 			for (const file of new Bun.Glob("plugins/data/*/*.txt").scanSync(env.CLAUDE_CONFIG_DIR)) {
 				reports[basename(file, ".txt")] = (await readFile(join(env.CLAUDE_CONFIG_DIR, file), "utf8")).split("\n");
 			}
-			const project = await realpath(state);
 			const pluginRoot = join(root, "plugins/demo");
 			// ${CLAUDE_PLUGIN_DATA}: `<id>` is demo@demo-market with characters other than letters, digits, _ and - replaced by -.
 			const data = join(env.CLAUDE_CONFIG_DIR, "plugins/data/demo-demo-market");
