@@ -24,15 +24,25 @@ export function callWith(log: string, text: string): Recorded {
 }
 
 /**
- * Waits until a call with `text` is in the log. The log is another process's file with no event to
- * await, so it is read again every 50 ms, up to `ms`.
+ * Waits until `there` says so, looking again every 50 ms for up to 20 s: what the tests wait for is
+ * a file another process writes, with no event to await.
  */
-export async function untilRecorded(log: string, text: string, ms = 20_000): Promise<void> {
-	const deadline = Date.now() + ms;
-	while (!recorded(log).some(call => call.args.text === text)) {
-		if (Date.now() > deadline) throw new Error(`no call with text ${text} within ${ms} ms`);
+async function until(there: () => boolean, what: string): Promise<void> {
+	const deadline = Date.now() + 20_000;
+	while (!there()) {
+		if (Date.now() > deadline) throw new Error(`no ${what} within 20 s`);
 		await Bun.sleep(50);
 	}
+}
+
+/** Waits until a call with `text` is in the log. */
+export function untilRecorded(log: string, text: string): Promise<void> {
+	return until(() => recorded(log).some(call => call.args.text === text), `call with text ${text}`);
+}
+
+/** Waits until the file is there. */
+export function untilThere(file: string): Promise<void> {
+	return until(() => existsSync(file), file);
 }
 
 /** The ids a call carried, absent keys as undefined. */

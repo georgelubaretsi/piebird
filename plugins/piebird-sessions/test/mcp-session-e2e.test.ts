@@ -23,6 +23,7 @@ import {
 	stopDaemon,
 	subagentIdWith,
 	untilRecorded,
+	untilThere,
 } from "./e2e/harness";
 import { EXTENSION, makeRecorderProfile, OTHER_EXTENSION, PLUGIN } from "./e2e/profile";
 
@@ -162,14 +163,14 @@ describe.each([
 	// #cancelOwnAsyncJobs), so only a fork leaves one running under a new top-level session.
 	test("a subagent still running when the main session forks sends the fork's id as the root", async () => {
 		const before = await rpc.state();
-		// The subagent waits for this file, which the test writes once the main session has moved on.
+		// The subagent says it runs, then waits for the gate, which the test writes once the main session
+		// has moved on. A subagent that starts only after the fork is the fork's own: its journal is there.
+		const running = join(profile.project, "running");
 		const gate = join(profile.project, "gate");
-		const { settled } = await rpc.yielded(
-			planText([
-				{ task: [{ tool: "bash", args: { command: `until [ -f ${gate} ]; do sleep 0.05; done` } }, note("late")] },
-			]),
-		);
+		const command = `touch ${running}; until [ -f ${gate} ]; do sleep 0.05; done`;
+		const { settled } = await rpc.yielded(planText([{ task: [{ tool: "bash", args: { command } }, note("late")] }]));
 		expect(settled).toBe(false);
+		await untilThere(running);
 		await rpc.request("fork");
 		const after = await rpc.state();
 		expect(after.sessionId).not.toBe(before.sessionId);
